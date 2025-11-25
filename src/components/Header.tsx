@@ -21,70 +21,46 @@ const Header: React.FC = () => {
           : "bg-white border-b border-transparent"
       }`}
     >
-      <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo - Far Left */}
-          <div className="shrink-0">
-            <img
-              className="h-8 w-auto"
-              src="/logo.png" // Replace with your logo
-              alt="Logo"
+      <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 relative">
+        {/* Left: Logo */}
+        <div className="shrink-0">
+          <img className="h-8 w-auto" src="/logo.png" alt="Logo" />
+        </div>
+
+        {/* Center: Nav (perfectly centered on screen, not affected by logo/buttons) */}
+        <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center space-x-10">
+          {["Features", "what Pikoo can do", "FAQs"].map((item) => (
+            <a
+              key={item}
+              href="#"
+              className="text-gray-700 hover:text-gray-900 font-medium transition"
+            >
+              {item}
+            </a>
+          ))}
+        </nav>
+
+        {/* Right: Buttons */}
+        <div className="hidden md:flex space-x-4">
+          <button>
+            <Image
+              src="/downloadand.png"
+              alt="Install Android"
+              width={180}
+              height={60}
+              className="rounded-lg"
             />
-          </div>
+          </button>
 
-          {/* Centered Navigation */}
-          <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center space-x-10">
-            {["Features", "what Pikoo can do", "FAQs"].map((item) => (
-              <a
-                key={item}
-                href="#"
-                className="text-gray-700 hover:text-gray-900 font-medium transition"
-              >
-                {item}
-              </a>
-            ))}
-          </nav>
-
-          {/* Install Button - Far Right */}
-          <div className="hidden md:flex space-x-4">
-            <button>
-              <Image
-                src="/downloadand.png"
-                alt="Install"
-                width={226}
-                height={60}
-                className="rounded-xl"
-              />
-            </button>
-            <button>
-              <Image
-                src="/downloadios.png"
-                alt="Install"
-                width={226}
-                height={60}
-                className="rounded-xl"
-              />
-            </button>
-          </div>
-
-          {/* Mobile Menu */}
-          <div className="md:hidden">
-            <button className="text-gray-700 hover:text-gray-900">
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              </svg>
-            </button>
-          </div>
+          <button>
+            <Image
+              src="/downloadios.png"
+              alt="Install iOS"
+              width={180}
+              height={60}
+              className="rounded-lg"
+            />
+          </button>
         </div>
       </div>
     </header>
