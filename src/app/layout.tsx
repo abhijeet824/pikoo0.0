@@ -9,6 +9,7 @@ const martianMono = Martian_Mono({
 });
 
 
+
 export const metadata: Metadata = {
   title: "Pikoo AI",
   description: "Something amazing is coming soon.",
