@@ -8,6 +8,7 @@ const martianMono = Martian_Mono({
   display: "swap",
 });
 
+
 export const metadata: Metadata = {
   title: "Pikoo AI",
   description: "Something amazing is coming soon.",
@@ -26,3 +27,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+
