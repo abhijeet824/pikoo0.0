@@ -15,7 +15,7 @@ const Header: React.FC = () => {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 mt-7 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 py-5 ${
         scrolled
           ? "bg-white/70 backdrop-blur-xl border-b border-gray-200/50 shadow-sm"
           : "bg-white border-b border-transparent"
@@ -53,6 +53,7 @@ const Header: React.FC = () => {
                 alt="Install"
                 width={226}
                 height={60}
+                className="rounded-xl"
               />
             </button>
             <button>
@@ -61,6 +62,7 @@ const Header: React.FC = () => {
                 alt="Install"
                 width={226}
                 height={60}
+                className="rounded-xl"
               />
             </button>
           </div>
