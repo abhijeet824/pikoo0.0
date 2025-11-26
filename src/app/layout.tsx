@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Martian_Mono } from "next/font/google";
 import Script from "next/script";      // ✅ add this
 import "./globals.css";
+import Head from 'next/head'
 
 const martianMono = Martian_Mono({
   subsets: ["latin"],
@@ -36,6 +37,12 @@ export default function RootLayout({
             gtag('config', 'G-C8GJWDXE2X');
           `}
         </Script>
+
+        <meta
+          name="google-site-verification"
+          content="VZ8ok6y_UZ43XmfsaJmlj921bjtD1WLr1pZumg0ybhQ"
+        />
+        
       </head>
 
       <body className={martianMono.className}>
