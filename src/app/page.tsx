@@ -2,7 +2,13 @@
 
 import Header from "@/components/Header";
 import Image from "next/image";
-
+import {
+  FaInstagram,
+  FaTwitter,
+  FaYoutube,
+  FaTiktok,
+  FaFacebookF,
+} from "react-icons/fa";
 export default function Home() {
   return (
     <>
@@ -321,8 +327,6 @@ export default function Home() {
         </div>
       </section>
 
-     
-
       {/* Final CTA / Footer Section */}
       <section className="pt-14 pb-10 lg:pb-18 bg-blue-500 w-full text-white">
         <div className="max-w-11/12 mx-auto px-6 sm:px-8 lg:px-10">
@@ -356,6 +360,7 @@ export default function Home() {
                 className="w-[90px] h-auto"
               />
             </div>
+
             <div>
               <nav className="hidden md:flex items-center space-x-10">
                 {["Features", "What Pikoo can do", "FAQs"].map((item) => (
@@ -365,6 +370,36 @@ export default function Home() {
                     className="text-white hover:text-gray-200 font-medium transition"
                   >
                     {item}
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <div>
+              <nav className="hidden md:flex items-center space-x-12">
+                {[
+                  {
+                    Icon: FaInstagram,
+                    url: "https://www.instagram.com/pikoo.ai",
+                  },
+                  { Icon: FaTwitter, url: "https://x.com/PikooAi" },
+                  { Icon: FaYoutube, url: "https://www.youtube.com/@PikooAI" },
+                  {
+                    Icon: FaTiktok,
+                    url: "https://www.tiktok.com/@pikooai?lang=en",
+                  },
+                  {
+                    Icon: FaFacebookF,
+                    url: "https://www.facebook.com/pikooai",
+                  },
+                ].map(({ Icon, url }, i) => (
+                  <a
+                    key={i}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white hover:text-gray-300 transition transform hover:scale-110"
+                  >
+                    <Icon size={26} />
                   </a>
                 ))}
               </nav>
