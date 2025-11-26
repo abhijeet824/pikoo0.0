@@ -104,18 +104,18 @@ export default function Home() {
                   a real playable game.
                 </p>
               </div>
-               <div className="flex flex-col md:items-start items-center justify-start ">
+              <div className="flex flex-col md:items-start items-center justify-start ">
                 <Image
                   src="/feature3.png"
                   width={230}
                   height={268}
-                  alt="Add your friends"
+                  alt="Add your friends as Characters"
                   className="w-full max-w-[230px] h-auto"
                 />
                 <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono md:text-left text-center font-bold">
                   Add Your Friends as Characters
                 </h3>
-               <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
+                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
                   Upload photos of your friends and Pikoo instantly converts
                   them into funny, cute, or heroic game avatars.
                 </p>
@@ -126,7 +126,7 @@ export default function Home() {
             <div className="flex flex-col items-center justify-center text-center lg:scale-110 mt-10 lg:mt-0">
               <Image
                 src="/feature5.png"
-                alt="Plus Icon"
+                alt="Retro Boxman"
                 width={527}
                 height={748}
                 className="mb-8 w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[527px] h-auto"
@@ -135,7 +135,7 @@ export default function Home() {
 
             {/* Right Column */}
             <div className="space-y-12 lg:space-y-16 text-center flex-col justify-between mt-10 lg:mt-0">
-               <div className="flex flex-col md:items-start items-center justify-start ">
+              <div className="flex flex-col md:items-start items-center justify-start ">
                 <Image
                   src="/feature2.png"
                   width={230}
@@ -146,12 +146,12 @@ export default function Home() {
                 <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono text-left font-bold">
                   Edit & Personalize
                 </h3>
-              <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
+                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
                   Move objects, change levels, tweak characters, add power-ups —
                   no coding needed. Make the game truly yours.
                 </p>
               </div>
-               <div className="flex flex-col md:items-start items-center justify-start ">
+              <div className="flex flex-col md:items-start items-center justify-start ">
                 <Image
                   src="/feature4.png"
                   width={230}
@@ -162,7 +162,7 @@ export default function Home() {
                 <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono text-left font-bold">
                   Share the Game
                 </h3>
-               <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
+                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
                   Send your game to your group chat, challenge your squad, and
                   see who scores the highest. More plays = more creator credits
                   for you!
@@ -188,7 +188,7 @@ export default function Home() {
                   src="/fig2.png"
                   width={200}
                   height={200}
-                  alt="Game example"
+                  alt="Game example 1"
                   className="w-full max-w-[200px] h-auto"
                 />
               </div>
@@ -198,7 +198,7 @@ export default function Home() {
                   src="/fig3.png"
                   width={422}
                   height={422}
-                  alt="Game example"
+                  alt="Game example 2"
                   className="w-full max-w-[422px] h-auto"
                 />
               </div>
@@ -224,23 +224,23 @@ export default function Home() {
                   />
                 </div>
 
-                <div className="hidden md:flex items-center justify-center space-x-4">
+                <div className="hidden  items-center justify-center space-x-4">
                   <button>
                     <Image
                       src="/downloadand.png"
-                      alt="Install"
+                      alt="Install for Android"
                       width={226}
                       height={60}
-                      className="w-[180px] lg:w-[226px] h-auto"
+                      className="w-[180px] lg:w-[226px] h-auto rounded-lg pointer"
                     />
                   </button>
                   <button>
                     <Image
                       src="/downloadios.png"
-                      alt="Install"
+                      alt="Install for iOS"
                       width={226}
                       height={60}
-                      className="w-[180px] lg:w-[226px] h-auto"
+                      className="w-[180px] lg:w-[226px] h-auto rounded-lg pointer "
                     />
                   </button>
                 </div>
@@ -254,7 +254,7 @@ export default function Home() {
                   src="/fig4.png"
                   width={422}
                   height={670}
-                  alt="Describe your game"
+                  alt="Game example 3"
                   className="w-full max-w-[422px] h-auto"
                 />
               </div>
@@ -272,8 +272,8 @@ export default function Home() {
                 src="/fig5.png"
                 width={200}
                 height={200}
-                alt="FAQ Icon"
-                className="mr-0 sm:mr-2 w-[120px] sm:w-[160px] lg:w-[200px] h-auto mx-auto"
+                alt="FAQ retro man can Cheers Icon"
+                className="mr-0 sm:mr-2 w-[120px] sm:w-40 lg:w-[200px] h-auto mx-auto"
               />
             </div>
             <div>
@@ -313,7 +313,7 @@ export default function Home() {
                 src="/fig6.png"
                 width={527}
                 height={748}
-                alt="FAQ Illustration"
+                alt="Child playing on mobile instead of studying"
                 className="w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[527px] h-auto"
               />
             </div>
@@ -321,22 +321,24 @@ export default function Home() {
         </div>
       </section>
 
+     
+
       {/* Final CTA / Footer Section */}
       <section className="pt-14 pb-10 lg:pb-18 bg-blue-500 w-full text-white">
         <div className="max-w-11/12 mx-auto px-6 sm:px-8 lg:px-10">
           <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-8 lg:gap-0">
             <div className="text-center lg:text-left">
-              <h1 className="text-3xl sm:text-5xl lg:text-8xl leading-tight">
+              <h2 className="text-3xl sm:text-5xl lg:text-8xl leading-tight">
                 Let the <br />
                 creativity begin!
-              </h1>
+              </h2>
             </div>
             <div className="flex justify-center">
               <Image
                 src="/fig7.png"
                 width={527}
                 height={748}
-                alt="Describe your game"
+                alt="Mobile man"
                 className="w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[527px] h-auto"
               />
             </div>
