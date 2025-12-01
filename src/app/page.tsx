@@ -9,7 +9,44 @@ import {
   FaTiktok,
   FaFacebookF,
 } from "react-icons/fa";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+
+const faqs = [
+  {
+    id: "01",
+    question: "How does Pikoo create a game from text?",
+    answer:
+      "Pikoo uses a sophisticated AI game generator from a text model. When you describe your game, the AI processes the language, determines the genre, characters, and rules, and then instantly generates the game code and assets.",
+  },
+  {
+    id: "02",
+    question: "Do I need any coding or game experience?",
+    answer:
+      "Absolutely not! Pikoo is designed to be a no-code, game generating AI tool. You only need to type your idea. You can then edit and personalize the game with simple drag-and-drop tools.",
+  },
+  {
+    id: "03",
+    question: "Is this truly a free tool?",
+    answer:
+      "Yes! You can absolutely make your own game for free. We offer a powerful AI game generator for free so you can create and share games without cost.",
+  },
+  {
+    id: "04",
+    question: "Can I edit the game that Pikoo creates?",
+    answer:
+      "Yes. While the initial creation is done via our text to game tool, you have complete control to modify environments, characters, and game logic after generation. This ensures the AI generated game is precisely what you envisioned.",
+  },
+  {
+    id: "05",
+    question: "What kind of games can I make?",
+    answer:
+      "Our AI game generator from a text is a free tool that is also versatile. You can create adventure games, simple racers, platformers, and more. The possibilities are limited only by your imagination!",
+  },
+];
+
 export default function Home() {
+  const [openId, setOpenId] = useState<string | null>("01"); // optional: open first by default
   return (
     <>
       <Header />
@@ -33,18 +70,19 @@ export default function Home() {
             <div className="lg:col-span-9 relative z-10">
               <div className="max-w-6xl mix-blend-difference">
                 <h1 className="text-black text-4xl sm:text-5xl lg:text-[100px] font-medium leading-tight">
-                  Create Games
+                  Your Ultimate
                   <br />
-                  With Your
+                  AI Game
                   <br />
-                  Friends in
+                  Generator
                   <br />
-                  Seconds
+                  From Text
                 </h1>
 
-                <p className="mt-8 sm:mt-12 lg:mt-28 text-base sm:text-lg text-white mix-blend-difference font-medium leading-relaxed max-w-sm">
-                  Turn your wild ideas into real playable games. Add your
-                  friends as characters using Pikoo AI’s magic.
+                <p className="mt-8 sm:mt-12 lg:mt-28 text-base sm:text-lg text-black mix-blend-difference font-medium leading-relaxed max-w-sm">
+                  Turn your wild ideas into a playable AI generated game
+                  instantly. Make Your Own Game for Free with the world’s best
+                  AI Game Generator!
                 </p>
               </div>
             </div>
@@ -56,7 +94,9 @@ export default function Home() {
                   <span className="text-3xl sm:text-5xl lg:text-6xl font-bold">
                     20K+
                   </span>{" "}
-                  <span className="ml-2">creators already building</span>
+                  <span className="ml-2">
+                    creators are already building with Pikoo AI.{" "}
+                  </span>
                 </p>
               </div>
 
@@ -73,9 +113,10 @@ export default function Home() {
                   In addition to fast game creation
                 </h3>
                 <p className="text-sm sm:text-base text-black/60 mt-3">
-                  Pikoo empowers anyone to customize worlds, add characters, and
-                  create unique stories. No coding, no rules — just creativity
-                  turned into a real game.
+                  Our platform is the fastest way to turn a simple concept into
+                  a finished game, leveraging the best gaming AI technology
+                  available. Start Creating Now - It’s the easiest text-to-game
+                  AI & free of cost platform!
                 </p>
               </div>
             </div>
@@ -87,8 +128,15 @@ export default function Home() {
       <section className="py-16 sm:py-24 lg:py-48 bg-white">
         <div className="max-w-11/12 mx-auto px-6 sm:px-8 lg:px-16">
           <h2 className="text-center text-3xl sm:text-4xl lg:text-7xl tracking-tighter mb-14 sm:mb-20 lg:mb-32 font-martian-mono text-black">
-            Creating with Pikoo is easy
+            The Power of Text to Game Made Simple
           </h2>
+           <p className="text-center text-black max-w-7xl mx-auto mb-18">
+              Pikoo is a revolutionary AI game maker free platform that empowers
+              anyone to become a game developer. Our three-step process
+              harnesses our cutting-edge AI game generator to bring your vision
+              to life.
+            </p>
+         
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-24">
             {/* Left Column */}
@@ -105,9 +153,11 @@ export default function Home() {
                   Describe Your Game
                 </h3>
                 <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
-                  Type any idea you want — from “a ghost chasing my friends in
-                  school” to “a racing game on Mars.” Pikoo turns your text into
-                  a real playable game.
+                  Type any idea you can imagine - Our text to game AI engine
+                  immediately interprets your prompt and builds a complete,
+                  playable AI text game. The ultimate text-to-game generator is
+                  more than capable of handling all the coding and design for
+                  you.
                 </p>
               </div>
               <div className="flex flex-col md:items-start items-center justify-start ">
@@ -122,8 +172,10 @@ export default function Home() {
                   Add Your Friends as Characters
                 </h3>
                 <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
-                  Upload photos of your friends and Pikoo instantly converts
-                  them into funny, cute, or heroic game avatars.
+                  Create a truly personalized artificial intelligence game.
+                  Upload photos of your friends, and our cutting-edge game AI
+                  generator converts them into funny, cute, or heroic in-game
+                  avatars. It’s game creation with a personal twist.
                 </p>
               </div>
             </div>
@@ -150,11 +202,14 @@ export default function Home() {
                   className="w-full max-w-[230px] h-auto"
                 />
                 <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono text-left font-bold">
-                  Edit & Personalize
+                  Edit, Play & Share
                 </h3>
                 <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
-                  Move objects, change levels, tweak characters, add power-ups —
-                  no coding needed. Make the game truly yours.
+                  The resulting AI generated game is fully customizable. Tweak
+                  levels, move objects, and add power-ups - all without writing
+                  a single line of code. Once it's perfect, share the game and
+                  challenge your squad! wer-ups — no coding needed. Make the
+                  game truly yours.
                 </p>
               </div>
               <div className="flex flex-col md:items-start items-center justify-start ">
@@ -270,59 +325,86 @@ export default function Home() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-20 sm:py-32 bg-white w-full h-full text-black">
-        <div className="max-w-11/12 mx-auto px-6 sm:px-8 lg:px-16">
-          <div className="flex flex-col gap-6 sm:gap-8 items-center justify-center">
-            <div>
-              <Image
-                src="/fig5.png"
-                width={200}
-                height={200}
-                alt="FAQ retro man can Cheers Icon"
-                className="mr-0 sm:mr-2 w-[120px] sm:w-40 lg:w-[200px] h-auto mx-auto"
-              />
-            </div>
-            <div>
-              <h2 className="text-black text-3xl sm:text-4xl lg:text-7xl text-center font-medium leading-tight">
-                Frequently asked <br /> questions
-              </h2>
-            </div>
+      <section className="py-20 sm:py-32 bg-white">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+          {/* Header */}
+          <div className="text-center mb-12 sm:mb-16">
+            <Image
+              src="/fig5.png"
+              width={200}
+              height={200}
+              alt="FAQ retro man cheers icon"
+              className="w-32 sm:w-40 lg:w-52 mx-auto mb-6"
+            />
+            <h2 className="text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-medium leading-tight text-black">
+              Frequently asked <br className="sm:hidden lg:block" /> questions
+            </h2>
           </div>
 
-          <div className="flex flex-col-reverse lg:flex-row items-center justify-between mt-10 sm:mt-14 gap-10 lg:gap-16">
-            <div className="space-y-4 sm:space-y-6 flex flex-col items-start justify-start w-full max-w-md">
-              <hr className="border-gray-300 w-full" />
-              <div className="flex items-center space-x-2 text-sm sm:text-base">
-                <span>01:</span>
-                <p>How does Pikoo create a game from text?</p>
+          {/* Main Layout: Accordion Left — Image Right (Desktop) */}
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
+            {/* Accordion - Left Side */}
+            <div className="w-full max-w-xl mx-auto lg:mx-0 lg:max-w-none">
+              <div className="space-y-0">
+                {faqs.map((faq) => (
+                  <div key={faq.id} className="border-b border-gray-300">
+                    <button
+                      onClick={() =>
+                        setOpenId(openId === faq.id ? null : faq.id)
+                      }
+                      className="w-full py-5 sm:py-6 flex items-center justify-between text-left hover:bg-gray-50 transition-colors rounded-t-lg"
+                    >
+                      <div className="flex items-center space-x-3">
+                        <span className="text-sm sm:text-base font-medium text-gray-500">
+                          {faq.id}:
+                        </span>
+                        <p className="text-sm sm:text-base font-medium text-gray-900 pr-4">
+                          {faq.question}
+                        </p>
+                      </div>
+                      <ChevronDown
+                        className={`w-5 h-5 text-gray-500 transition-transform duration-300 flex-shrink-0 ${
+                          openId === faq.id ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    <div
+                      className={`overflow-hidden transition-all duration-500 ease-in-out ${
+                        openId === faq.id ? "max-h-96 pb-6" : "max-h-0"
+                      }`}
+                    >
+                      <div className="px-8 sm:px-12 text-sm sm:text-base text-gray-600 leading-relaxed">
+                        {faq.answer}
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
-              <hr className="border-gray-300 w-full" />
-              <div className="flex items-center space-x-2 text-sm sm:text-base">
-                <span>02:</span>
-                <p>Can I add my friends into the game?</p>
-              </div>
-              <hr className="border-gray-300 w-full" />
-              <div className="flex items-center space-x-2 text-sm sm:text-base">
-                <span>03:</span>
-                <p>Do I need coding or game experience?</p>
-              </div>
-              <hr className="border-gray-300 w-full" />
-              <div className="flex items-center space-x-2 text-sm sm:text-base">
-                <span>04:</span>
-                <p>Can I edit the game Pikoo creates?</p>
-              </div>
-              <hr className="border-gray-300 w-full" />
             </div>
 
-            <div className="flex justify-center">
+            {/* Image - Right Side (Hidden on mobile, appears on lg+) */}
+            <div className="hidden lg:flex justify-center items-start">
               <Image
                 src="/fig6.png"
                 width={527}
                 height={748}
                 alt="Child playing on mobile instead of studying"
-                className="w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[527px] h-auto"
+                className="w-full max-w-lg xl:max-w-xl h-auto drop-shadow-2xl"
+                priority
               />
             </div>
+          </div>
+
+          {/* Mobile-only image (below accordion) */}
+          <div className="flex justify-center mt-12 lg:hidden">
+            <Image
+              src="/fig6.png"
+              width={527}
+              height={748}
+              alt="Child playing on mobile instead of studying"
+              className="w-full max-w-sm mx-auto h-auto"
+            />
           </div>
         </div>
       </section>
@@ -336,7 +418,12 @@ export default function Home() {
                 Let the <br />
                 creativity begin!
               </h2>
+              <p className="mt-4">
+                Get the app and start building your AI game generator
+                masterpiece today.
+              </p>
             </div>
+
             <div className="flex justify-center">
               <Image
                 src="/fig7.png"
