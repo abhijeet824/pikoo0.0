@@ -92,7 +92,7 @@ export default function Home() {
   return (
     <div className="flex flex-col h-screen bg-gray-50 text-gray-900">
       <header className="bg-white border-b border-gray-200 px-6 py-5 shadow-sm">
-        <h1 className="text-2xl font-semibold text-center">Chao AI</h1>
+        <h1 className="text-2xl font-semibold text-center">Pikoo AI</h1>
         <p className="text-sm text-gray-500 text-center mt-1">
           Your Personal AI Game Creator
         </p>
