@@ -19,6 +19,7 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [generatedHtml, setGeneratedHtml] = useState<string | null>(null); // 👈 NEW: holds latest index.html
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -27,7 +28,11 @@ export default function Home() {
       setMessages(JSON.parse(saved));
     } else {
       setMessages([
-        { role: "ai", content: "Hello! I'm your **ChaoAI** — the AI Game Maker!  Tell me what kind of game you'd like to create, and I'll build it step by step with full code, assets, and instructions." }
+        {
+          role: "ai",
+          content:
+            "Hello! I'm your **ChaoAI** — the AI Game Maker!  Tell me what kind of game you'd like to create, and I'll build it step by step with full code, assets, and instructions.",
+        },
       ]);
     }
   }, []);
@@ -47,43 +52,73 @@ export default function Home() {
     if (!input.trim() || isLoading) return;
 
     const userMessage: Message = { role: "user", content: input };
-    setMessages(prev => [...prev, userMessage]);
+    setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsLoading(true);
 
-    const API_KEY = process.env.NEXT_PUBLIC_OPENAI_API_KEY || "YOUR_KEY_HERE";
-
-    if (!API_KEY || API_KEY === "YOUR_KEY_HERE") {
-      setTimeout(() => {
-        setMessages(prev => [...prev, { role: "ai", content: "Please add your OpenAI API key in `.env.local` as `NEXT_PUBLIC_OPENAI_API_KEY=sk-...`" }]);
-        setIsLoading(false);
-      }, 1000);
-      return;
-    }
-
     try {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      // 👇 CHANGE: call your Django API instead of OpenAI directly from frontend
+      // You can put this base URL into an env var if backend is on different domain.
+      const backendUrl =
+        process.env.NEXT_PUBLIC_GAME_API_URL || "http://localhost:8000/api/game-html/";
+
+      const res = await fetch(backendUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${API_KEY}`,
         },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
-          messages: [...messages, userMessage].map(m => ({
-            role: m.role === "user" ? "user" : "assistant",
-            content: m.content
-          })),
-          temperature: 0.8,
-        }),
+        body: JSON.stringify({ prompt: input }),
       });
 
-      const data = await res.json();
-      const aiReply = data.choices?.[0]?.message?.content || "No response from AI.";
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        const detail =
+          (errBody && errBody.detail) ||
+          `Backend error: ${res.status} ${res.statusText}`;
+        setMessages((prev) => [
+          ...prev,
+          { role: "ai", content: `Error from game generator API: ${detail}` },
+        ]);
+        return;
+      }
 
-      setMessages(prev => [...prev, { role: "ai", content: aiReply }]);
-    } catch (err) {
-      setMessages(prev => [...prev, { role: "ai", content: "Error: Failed to connect to OpenAI. Check your API key and internet connection." }]);
+      const data = await res.json();
+      const html = data.html as string | undefined;
+
+      if (!html) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "ai",
+            content:
+              "The backend did not return any HTML (`data.html` was missing).",
+          },
+        ]);
+        return;
+      }
+
+      // Save HTML for live preview
+      setGeneratedHtml(html);
+
+      // Show as a nicely highlighted code block in the chat
+      const aiReply: Message = {
+        role: "ai",
+        content:
+          "Here is your generated **index.html** for the game:\n\n```html\n" +
+          html +
+          "\n```",
+      };
+
+      setMessages((prev) => [...prev, aiReply]);
+    } catch (err: any) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "ai",
+          content:
+            "Error: Failed to connect to the game generator backend. Check that your Django server is running and CORS/URL are configured.",
+        },
+      ]);
     } finally {
       setIsLoading(false);
     }
@@ -103,7 +138,9 @@ export default function Home() {
           {messages.map((msg, i) => (
             <div
               key={i}
-              className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+              className={`flex ${
+                msg.role === "user" ? "justify-end" : "justify-start"
+              }`}
             >
               <div
                 className={` px-6 py-4 rounded-3xl shadow-sm prose prose-sm max-w-none ${
@@ -171,19 +208,47 @@ export default function Home() {
                       );
                     }) as Components["code"],
 
-                    // Styling for other markdown elements
-                    h1: ({ children }) => <h1 className="text-2xl font-bold mt-6 mb-3 text-gray-800">{children}</h1>,
-                    h2: ({ children }) => <h2 className="text-xl font-bold mt-5 mb-2 text-gray-800">{children}</h2>,
-                    h3: ({ children }) => <h3 className="text-lg font-semibold mt-4 mb-2 text-gray-700">{children}</h3>,
-                    ul: ({ children }) => <ul className="list-disc pl-6 my-3 space-y-1">{children}</ul>,
-                    ol: ({ children }) => <ol className="list-decimal pl-6 my-3 space-y-1">{children}</ol>,
-                    li: ({ children }) => <li className="text-gray-700">{children}</li>,
+                    h1: ({ children }) => (
+                      <h1 className="text-2xl font-bold mt-6 mb-3 text-gray-800">
+                        {children}
+                      </h1>
+                    ),
+                    h2: ({ children }) => (
+                      <h2 className="text-xl font-bold mt-5 mb-2 text-gray-800">
+                        {children}
+                      </h2>
+                    ),
+                    h3: ({ children }) => (
+                      <h3 className="text-lg font-semibold mt-4 mb-2 text-gray-700">
+                        {children}
+                      </h3>
+                    ),
+                    ul: ({ children }) => (
+                      <ul className="list-disc pl-6 my-3 space-y-1">
+                        {children}
+                      </ul>
+                    ),
+                    ol: ({ children }) => (
+                      <ol className="list-decimal pl-6 my-3 space-y-1">
+                        {children}
+                      </ol>
+                    ),
+                    li: ({ children }) => (
+                      <li className="text-gray-700">{children}</li>
+                    ),
                     a: ({ href, children }) => (
-                      <a href={href} className="text-blue-600 underline hover:text-blue-800 font-medium">
+                      <a
+                        href={href}
+                        className="text-blue-600 underline hover:text-blue-800 font-medium"
+                      >
                         {children}
                       </a>
                     ),
-                    p: ({ children }) => <p className="my-3 text-gray-800 leading-relaxed">{children}</p>,
+                    p: ({ children }) => (
+                      <p className="my-3 text-gray-800 leading-relaxed">
+                        {children}
+                      </p>
+                    ),
                     blockquote: ({ children }) => (
                       <blockquote className="border-l-4 border-blue-500 pl-4 italic text-gray-600 my-4">
                         {children}
@@ -205,6 +270,24 @@ export default function Home() {
               </div>
             </div>
           )}
+
+          {/* 👇 NEW: Live preview of generated game using iframe srcDoc */}
+          {generatedHtml && (
+            <div className="mt-6">
+              <h2 className="text-lg font-semibold mb-3 text-gray-800">
+                Live Game Preview
+              </h2>
+              <div className="border border-gray-300 rounded-xl overflow-hidden bg-white shadow-sm">
+                <iframe
+                  title="Generated Game Preview"
+                  srcDoc={generatedHtml}
+                  sandbox="allow-scripts allow-same-origin"
+                  className="w-full h-[600px] bg-white"
+                />
+              </div>
+            </div>
+          )}
+
           <div ref={messagesEndRef} />
         </div>
       </div>
@@ -225,7 +308,11 @@ export default function Home() {
               disabled={isLoading || !input.trim()}
               className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white rounded-2xl px-7 py-4 flex items-center gap-2 transition shadow-md disabled:cursor-not-allowed"
             >
-              {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+              {isLoading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Send className="w-5 h-5" />
+              )}
               {isLoading ? "" : "Send"}
             </button>
           </div>
