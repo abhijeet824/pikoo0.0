@@ -57,28 +57,56 @@ export default function Home() {
     setIsLoading(true);
 
     try {
-      // 👇 CHANGE: call your Django API instead of OpenAI directly from frontend
-      // You can put this base URL into an env var if backend is on different domain.
       const backendUrl =
-        process.env.NEXT_PUBLIC_GAME_API_URL || "http://localhost:8000/api/game-html/";
+        process.env.NEXT_PUBLIC_GAME_API_URL ||
+        "http://localhost:8000/game-html/";
 
       const res = await fetch(backendUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ prompt: input }),
+        body: JSON.stringify({
+          messages: [
+            ...messages.map((m) => ({
+              role: m.role === "user" ? "user" : "assistant",
+              content: m.content,
+            })),
+            { role: "user", content: input },
+          ],
+        }),
       });
 
       if (!res.ok) {
-        const errBody = await res.json().catch(() => ({}));
-        const detail =
-          (errBody && errBody.detail) ||
-          `Backend error: ${res.status} ${res.statusText}`;
-        setMessages((prev) => [
-          ...prev,
-          { role: "ai", content: `Error from game generator API: ${detail}` },
-        ]);
+        const errBody: any = await res.json().catch(() => ({}));
+
+        // 👇 If backend sent a `raw` field (like your Sausi_Dev interview),
+        // show that as the AI's message instead of a generic error.
+        if (
+          errBody &&
+          typeof errBody.raw === "string" &&
+          errBody.raw.length > 0
+        ) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "ai",
+              content: errBody.raw, // markdown text with questions
+            },
+          ]);
+        } else {
+          const detail =
+            (errBody && errBody.detail) ||
+            `Backend error: ${res.status} ${res.statusText}`;
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "ai",
+              content: `Error from game generator API: ${detail}`,
+            },
+          ]);
+        }
+
         return;
       }
 
@@ -97,10 +125,8 @@ export default function Home() {
         return;
       }
 
-      // Save HTML for live preview
       setGeneratedHtml(html);
 
-      // Show as a nicely highlighted code block in the chat
       const aiReply: Message = {
         role: "ai",
         content:
@@ -127,7 +153,7 @@ export default function Home() {
   return (
     <div className="flex flex-col h-screen bg-gray-50 text-gray-900">
       <header className="bg-white border-b border-gray-200 px-6 py-5 shadow-sm">
-        <h1 className="text-2xl font-semibold text-center">Pikoo AI</h1>
+        <h1 className="text-2xl font-semibold text-center">AI game creator</h1>
         <p className="text-sm text-gray-500 text-center mt-1">
           Your Personal AI Game Creator
         </p>
