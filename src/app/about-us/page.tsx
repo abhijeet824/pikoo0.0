@@ -1,7 +1,40 @@
-import React from "react";
+// src/app/about-us/page.tsx
 import Image from "next/image";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "About us - pikoo.ai",
+  description:
+    "pikoo.ai combines creativity and AI innovation to transform how games are made. Explore our journey and commitment to empowering creators worldwide.",
+  openGraph: {
+    type: "website",
+    url: "https://pikoo.ai/about-us",
+    title: "About us - pikoo.ai",
+    description:
+      "pikoo.ai combines creativity and AI innovation to transform how games are made. Explore our journey and commitment to empowering creators worldwide.",
+    images: [
+      {
+        url: "https://pikoo.ai/og-image-about-us.jpg", // Update with a specific image if available
+        width: 1200,
+        height: 630,
+        alt: "About us - pikoo.ai",
+      },
+    ],
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About us - pikoo.ai",
+    description:
+      "pikoo.ai combines creativity and AI innovation to transform how games are made. Explore our journey and commitment to empowering creators worldwide.",
+    images: ["https://pikoo.ai/twitter-image-aboutus.jpg"], // Update with a specific image if available
+  },
+  alternates: {
+    canonical: "https://pikoo.ai/about-us",
+  },
+};
 
 const AboutUsPage = () => {
   return (

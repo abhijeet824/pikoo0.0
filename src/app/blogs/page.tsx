@@ -1,5 +1,3 @@
-"use client"
-
 import Link from "next/link";
 import { Metadata } from "next";
 import Header from "@/components/Header";
@@ -114,9 +112,7 @@ export default async function PostsPage() {
               {/* Subheading */}
               <p className="mt-6 text-lg sm:text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
                 Explore insights, product updates, and stories from the{" "}
-                <span className="font-semibold text-indigo-600">
-                  Pikoo AI
-                </span>{" "}
+                <span className="font-semibold text-indigo-600">Pikoo AI</span>{" "}
                 team.
               </p>
 
@@ -127,10 +123,6 @@ export default async function PostsPage() {
                     type="text"
                     placeholder="Search posts..."
                     className="w-full rounded-2xl border border-slate-200 bg-white/90 backdrop-blur-md py-4 pl-14 pr-6 text-base shadow-lg focus:outline-none focus:ring-4 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all duration-300 placeholder-slate-400"
-                    onChange={(e) => {
-                      // Optional: Add live search filtering here later
-                      console.log("Search:", e.target.value);
-                    }}
                   />
                   <svg
                     className="absolute left-5 top-1/2 -translate-y-1/2 h-6 w-6 text-slate-400"

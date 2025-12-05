@@ -6,7 +6,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 
 export async function generateStaticParams() {
-  const res = await fetch(`https://blogs.pikoo.com/wp-json/wp/v2/posts?_fields=slug`, {
+  const res = await fetch(`https://blogs.pikoo.ai/wp-json/wp/v2/posts?_fields=slug`, {
     next: { revalidate: 3600 },
   });
   const posts = await res.json();
@@ -68,7 +68,7 @@ export async function generateMetadata({
 // Reusable helper — fetches post only once
 async function getPostBySlug(slug: string) {
   const res = await fetch(
-    `https://blogs.pikoo.com/wp-json/wp/v2/posts?slug=${slug}&_embed`,
+    `https://blogs.pikoo.ai/wp-json/wp/v2/posts?slug=${slug}&_embed`,
     { next: { revalidate: 3600 } }
   );
 
@@ -84,8 +84,8 @@ export default async function PostPage({ params }: { params: { slug: string } })
 
   // Clean internal IPs from content
   const contentHtml = post.content.rendered.replace(
-    /http:\/\/(13\.204\.16\.124|13\.235\.23\.113)/g,
-    "https://blogs.pikoo.com"
+    /http:\/\/(172\.26\.9\.130|3\.110\.252\.159)/g,
+    "https://blogs.pikoo.ai"
   );
 
   const featuredMedia = post._embedded?.["wp:featuredmedia"]?.[0];
