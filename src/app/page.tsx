@@ -126,7 +126,7 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="py-16 sm:py-24 lg:py-48 bg-white">
+      <section id="#what-pikoo-can-do" className="py-16 sm:py-24 lg:py-48 bg-white">
         <div className="max-w-11/12 mx-auto px-6 sm:px-8 lg:px-16">
           <h2 className="text-center text-3xl sm:text-4xl lg:text-7xl tracking-tighter mb-14 sm:mb-20 lg:mb-32 font-martian-mono text-black">
             The Power of Text to Game Made Simple
@@ -326,7 +326,7 @@ export default function Home() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-20 sm:py-32 bg-white">
+      <section id="faqs" className="py-20 sm:py-32 bg-white">
         <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
           {/* Header */}
           <div className="text-center mb-12 sm:mb-16">

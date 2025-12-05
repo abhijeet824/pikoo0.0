@@ -34,9 +34,10 @@ const Header: React.FC = () => {
   }, [mobileMenuOpen]);
 
   const NAV_ITEMS = [
-    { label: "Features", href: "#features" },
+    
     { label: "what Pikoo can do", href: "#what-pikoo-can-do" },
-    { label: "FAQs", href: "#faqs" },
+    { label: "About us", href: "/about-us" },
+    { label: "FAQs", href: "/#faqs" },
   ];
 
   return (
@@ -51,6 +52,7 @@ const Header: React.FC = () => {
       >
         <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 md:h-20 relative">
           {/* Left: Logo */}
+          <Link href="/">
           <div className="shrink-0 flex items-center">
             {/* Desktop logo */}
             <img
@@ -65,6 +67,7 @@ const Header: React.FC = () => {
               alt="Logo"
             />
           </div>
+          </Link>
 
           {/* Center: Nav (desktop only, perfectly centered) */}
           <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center space-x-10">
@@ -80,7 +83,7 @@ const Header: React.FC = () => {
           </nav>
 
           {/* Right: Download buttons (desktop) */}
-          <div className="hidden md:flex space-x-4">
+          {/* <div className="hidden md:flex space-x-4">
             <button>
               <Image
                 src="/downloadand.png"
@@ -100,7 +103,7 @@ const Header: React.FC = () => {
                 className="rounded-lg"
               />
             </button>
-          </div>
+          </div> */}
 
           {/* Mobile hamburger */}
           <button
@@ -147,7 +150,7 @@ const Header: React.FC = () => {
             </Link>
           ))}
 
-          <div className="mt-8 text-lg">Download App</div>
+          {/* <div className="mt-8 text-lg">Download App</div>
           <div className="flex flex-col sm:flex-row gap-4 mt-4">
             <button onClick={() => setMobileMenuOpen(false)}>
               <Image
@@ -167,7 +170,7 @@ const Header: React.FC = () => {
                 className="rounded-lg"
               />
             </button>
-          </div>
+          </div> */}
         </nav>
       </div>
     </>
