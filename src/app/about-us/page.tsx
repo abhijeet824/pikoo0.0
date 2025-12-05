@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 const AboutUsPage = () => {
   return (
     <>
-    <Header />
+      <Header />
       <section className="bg-white">
         <div className="flex items-center justify-between">
           <div className="w-3/5 h-full px-18">
@@ -54,7 +54,6 @@ const AboutUsPage = () => {
           </div>
         </div>
       </section>
-      
       <section className="bg-white px-18 py-32">
         <div className="flex flex-row-reverse items-center justify-between">
           <div className="text-black w-1/2 flex items-center justify-center">
@@ -100,7 +99,7 @@ const AboutUsPage = () => {
           </div>
         </div>
       </section>
-      <Footer/>
+      <Footer />
     </>
   );
 };

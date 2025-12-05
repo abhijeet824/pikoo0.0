@@ -19,7 +19,7 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const [generatedHtml, setGeneratedHtml] = useState<string | null>(null); // 👈 NEW: holds latest index.html
+  const [generatedHtml, setGeneratedHtml] = useState<string | null>(null); // 👈 holds latest index.html
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export default function Home() {
         {
           role: "ai",
           content:
-            "Hello! I'm your **ChaoAI** — the AI Game Maker!  Tell me what kind of game you'd like to create, and I'll build it step by step with full code, assets, and instructions.",
+            "Hello! I'm your **ChaoAI** — the AI Game Maker!  Tell me what kind of game you'd like to create, and I'll build it step by step.",
         },
       ]);
     }
@@ -59,7 +59,7 @@ export default function Home() {
     try {
       const backendUrl =
         process.env.NEXT_PUBLIC_GAME_API_URL ||
-        "http://localhost:8000/game-html/";
+        "https://staging.qrksee.com/game-html/";
 
       const res = await fetch(backendUrl, {
         method: "POST",
@@ -80,8 +80,6 @@ export default function Home() {
       if (!res.ok) {
         const errBody: any = await res.json().catch(() => ({}));
 
-        // 👇 If backend sent a `raw` field (like your Sausi_Dev interview),
-        // show that as the AI's message instead of a generic error.
         if (
           errBody &&
           typeof errBody.raw === "string" &&
@@ -125,16 +123,25 @@ export default function Home() {
         return;
       }
 
+      // 🔥 This updates the iframe preview only
       setGeneratedHtml(html);
 
+      // ❌ OLD: this was showing the full index.html as a giant code block
+      // const aiReply: Message = {
+      //   role: "ai",
+      //   content:
+      //     "Here is your generated **index.html** for the game:\n\n```html\n" +
+      //     html +
+      //     "\n```",
+      // };
+      // setMessages((prev) => [...prev, aiReply]);
+
+      // ✅ NEW: just a small confirmation message (no code)
       const aiReply: Message = {
         role: "ai",
         content:
-          "Here is your generated **index.html** for the game:\n\n```html\n" +
-          html +
-          "\n```",
+          "Your game has been generated/updated. Scroll down to play it in the preview below. 🎮👇",
       };
-
       setMessages((prev) => [...prev, aiReply]);
     } catch (err: any) {
       setMessages((prev) => [
@@ -178,7 +185,7 @@ export default function Home() {
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
                   components={{
-                    // @ts-ignore react-markdown always passes `inline` and `className` to code components
+                    // @ts-ignore
                     code: (({ inline, className, children, ...props }) => {
                       const match = /language-(\w+)/.exec(className || "");
                       const codeString = String(children).replace(/\n$/, "");
@@ -233,7 +240,6 @@ export default function Home() {
                         </code>
                       );
                     }) as Components["code"],
-
                     h1: ({ children }) => (
                       <h1 className="text-2xl font-bold mt-6 mb-3 text-gray-800">
                         {children}
@@ -297,7 +303,7 @@ export default function Home() {
             </div>
           )}
 
-          {/* 👇 NEW: Live preview of generated game using iframe srcDoc */}
+          {/* Live preview of generated game using iframe srcDoc */}
           {generatedHtml && (
             <div className="mt-6">
               <h2 className="text-lg font-semibold mb-3 text-gray-800">
