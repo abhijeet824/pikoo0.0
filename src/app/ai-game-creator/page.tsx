@@ -31,7 +31,7 @@ export default function Home() {
         {
           role: "ai",
           content:
-            "Hello! I'm your **ChaoAI** — the AI Game Maker!  Tell me what kind of game you'd like to create, and I'll build it step by step.",
+            "Hello! I'm your **GamegenAI** — the AI Game Maker!  Tell me what kind of game you'd like to create, and I'll build it step by step.",
         },
       ]);
     }
@@ -298,7 +298,7 @@ export default function Home() {
             <div className="flex justify-start">
               <div className="bg-white border border-gray-200 px-6 py-4 rounded-3xl flex items-center gap-3 shadow-sm">
                 <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-                <span className="text-gray-600">ChaoAI is thinking...</span>
+                <span className="text-gray-600">GamegenAI is thinking...</span>
               </div>
             </div>
           )}
