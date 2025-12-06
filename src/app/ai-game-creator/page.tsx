@@ -563,20 +563,35 @@ export default function Home() {
             )}
 
             {generatedHtml && (
-              <div className="mt-4 sm:mt-6">
-                <h2 className="text-base sm:text-lg font-semibold mb-2 sm:mb-3 text-gray-800">
-                  Live Game Preview
-                </h2>
-                <div className="border border-gray-300 rounded-xl overflow-hidden bg-white shadow-sm">
-                  <iframe
-                    title="Generated Game Preview"
-                    srcDoc={generatedHtml}
-                    sandbox="allow-scripts allow-same-origin"
-                    className="w-full h-[360px] sm:h-[450px] md:h-[600px] bg-white"
-                  />
-                </div>
-              </div>
-            )}
+  <div className="mt-4 sm:mt-6 space-y-3">
+    <div className="flex items-center justify-between">
+      <h2 className="text-base sm:text-lg font-semibold text-gray-800">
+        Live Game Preview
+      </h2>
+
+      {/* 👉 Open Game Button */}
+      <button
+        onClick={() => {
+          const blob = new Blob([generatedHtml], { type: "text/html" });
+          const url = URL.createObjectURL(blob);
+          window.open(url, "_blank"); // opens in new tab
+        }}
+        className="bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm px-4 py-2 rounded-full shadow"
+      >
+        Open Game
+      </button>
+    </div>
+
+    <div className="border border-gray-300 rounded-xl overflow-hidden bg-white shadow-sm">
+      <iframe
+        title="Generated Game Preview"
+        srcDoc={generatedHtml}
+        sandbox="allow-scripts allow-same-origin"
+        className="w-full h-[360px] sm:h-[450px] md:h-[600px] bg-white"
+      />
+    </div>
+  </div>
+)}
 
             <div ref={messagesEndRef} />
           </div>
