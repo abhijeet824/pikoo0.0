@@ -71,10 +71,7 @@ export default function Home() {
         if (parsed.length > 0) {
           setSessions(parsed);
           const storedActiveId = localStorage.getItem(ACTIVE_SESSION_KEY);
-          if (
-            storedActiveId &&
-            parsed.some((s) => s.id === storedActiveId)
-          ) {
+          if (storedActiveId && parsed.some((s) => s.id === storedActiveId)) {
             setActiveSessionId(storedActiveId);
           } else {
             setActiveSessionId(parsed[0].id);
@@ -142,9 +139,7 @@ export default function Home() {
         if (s.id !== sessionId) return s;
         const hadUserBefore =
           s.messages.filter((m) => m.role === "user").length > 0;
-        const newTitle = hadUserBefore
-          ? s.title
-          : makeTitleFromPrompt(input);
+        const newTitle = hadUserBefore ? s.title : makeTitleFromPrompt(input);
 
         return {
           ...s,
@@ -300,12 +295,8 @@ export default function Home() {
     <div className="flex flex-col h-full">
       <div className="px-4 pt-4 pb-3 border-b border-gray-200 flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">
-            GamegenAI
-          </h2>
-          <p className="text-xs text-gray-500">
-            AI Game Creator chats
-          </p>
+          <h2 className="text-lg font-semibold text-gray-900">GamegenAI</h2>
+          <p className="text-xs text-gray-500">AI Game Creator chats</p>
         </div>
         <button
           type="button"
@@ -373,9 +364,7 @@ export default function Home() {
         <div className="fixed inset-0 z-40 flex md:hidden">
           <div className="w-64 bg-white h-full border-r border-gray-200 shadow-xl">
             <div className="flex items-center justify-between px-4 pt-4 pb-2 border-b border-gray-200">
-              <h2 className="text-sm font-semibold text-gray-900">
-                GamegenAI
-              </h2>
+              <h2 className="text-sm font-semibold text-gray-900">GamegenAI</h2>
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
@@ -448,13 +437,12 @@ export default function Home() {
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
-                      // @ts-ignore
                       code: (({
                         inline,
                         className,
                         children,
                         ...props
-                      }) => {
+                      }: any) => {
                         const match = /language-(\w+)/.exec(className || "");
                         const codeString = String(children).replace(/\n$/, "");
 
@@ -508,6 +496,7 @@ export default function Home() {
                           </code>
                         );
                       }) as Components["code"],
+
                       h1: ({ children }) => (
                         <h1 className="text-2xl font-bold mt-4 mb-2 text-gray-800">
                           {children}
