@@ -107,194 +107,18 @@ export default function Home() {
   const messages: Message[] = activeSession?.messages ?? [];
   const generatedHtml = activeSession?.generatedHtml ?? null;
 
+   // 👉 ADD THIS FUNCTION HERE
+  const handleNewChat = () => {
+    const newSession = createDefaultSession();
+    setSessions((prev) => [newSession, ...prev]);
+    setActiveSessionId(newSession.id);
+    setSidebarOpen(false); // close mobile sidebar if open
+  };
+
   // ----- Auto scroll on new messages or session switch -----
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, activeSessionId]);
-
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   if (!input.trim() || isLoading || !activeSessionId) return;
-
-  //   const sessionId = activeSessionId;
-  //   const currentSession =
-  //     sessions.find((s) => s.id === sessionId) || activeSession;
-  //   if (!currentSession) return;
-
-  //   const userMessage: Message = { role: "user", content: input };
-  //   const previousMessages = currentSession.messages || [];
-  //   const updatedMessages = [...previousMessages, userMessage];
-
-  //   // Update session locally (add user message + maybe update title)
-  //   setSessions((prev) =>
-  //     prev.map((s) => {
-  //       if (s.id !== sessionId) return s;
-  //       const hadUserBefore =
-  //         s.messages.filter((m) => m.role === "user").length > 0;
-  //       const newTitle = hadUserBefore ? s.title : makeTitleFromPrompt(input);
-
-  //       return {
-  //         ...s,
-  //         title: newTitle,
-  //         messages: updatedMessages,
-  //         updatedAt: Date.now(),
-  //       };
-  //     })
-  //   );
-
-  //   setInput("");
-  //   setIsLoading(true);
-
-  //   try {
-  //     const backendUrl =
-  //       process.env.NEXT_PUBLIC_GAME_API_URL ||
-  //       "https://staging.qrksee.com/game-html/";
-
-  //     const apiMessages = updatedMessages.map((m) => ({
-  //       role: m.role === "user" ? "user" : "assistant",
-  //       content: m.content,
-  //     }));
-
-  //     const res = await fetch(backendUrl, {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //       },
-  //       body: JSON.stringify({
-  //         messages: apiMessages,
-  //       }),
-  //     });
-
-  //     if (!res.ok) {
-  //       const errBody: any = await res.json().catch(() => ({}));
-
-  //       if (
-  //         errBody &&
-  //         typeof errBody.raw === "string" &&
-  //         errBody.raw.length > 0
-  //       ) {
-  //         // Backend returned a markdown prompt instead of HTML
-  //         setSessions((prev) =>
-  //           prev.map((s) =>
-  //             s.id === sessionId
-  //               ? {
-  //                   ...s,
-  //                   messages: [
-  //                     ...s.messages,
-  //                     { role: "ai", content: errBody.raw },
-  //                   ],
-  //                   updatedAt: Date.now(),
-  //                 }
-  //               : s
-  //           )
-  //         );
-  //       } else {
-  //         const detail =
-  //           (errBody && errBody.detail) ||
-  //           `Backend error: ${res.status} ${res.statusText}`;
-
-  //         setSessions((prev) =>
-  //           prev.map((s) =>
-  //             s.id === sessionId
-  //               ? {
-  //                   ...s,
-  //                   messages: [
-  //                     ...s.messages,
-  //                     {
-  //                       role: "ai",
-  //                       content: `Error from game generator API: ${detail}`,
-  //                     },
-  //                   ],
-  //                   updatedAt: Date.now(),
-  //                 }
-  //               : s
-  //           )
-  //         );
-  //       }
-
-  //       return;
-  //     }
-
-  //     const data = await res.json();
-  //     const html = data.html as string | undefined;
-  //     const assistantText = data.assistant_text as string | undefined;
-
-  //     if (!html) {
-  //       setSessions((prev) =>
-  //         prev.map((s) =>
-  //           s.id === sessionId
-  //             ? {
-  //                 ...s,
-  //                 messages: [
-  //                   ...s.messages,
-  //                   {
-  //                     role: "ai",
-  //                     content:
-  //                       "The backend did not return any HTML (`data.html` was missing).",
-  //                   },
-  //                 ],
-  //                 updatedAt: Date.now(),
-  //               }
-  //             : s
-  //         )
-  //       );
-  //       return;
-  //     }
-
-  //     // Optional “game ready” message
-  //     const aiReply: Message = {
-  //       role: "ai",
-  //       content:
-  //         "Your game has been generated/updated. Scroll down to play it in the preview below. 🎮👇",
-  //     };
-
-  //     setSessions((prev) =>
-  //       prev.map((s) => {
-  //         if (s.id !== sessionId) return s;
-
-  //         const newMessages = [...s.messages];
-
-  //         // If backend sent any explanation/notes, show them as an AI message
-  //         if (assistantText && assistantText.trim().length > 0) {
-  //           newMessages.push({
-  //             role: "ai",
-  //             content: assistantText,
-  //           });
-  //         }
-
-  //         newMessages.push(aiReply);
-
-  //         return {
-  //           ...s,
-  //           messages: newMessages,
-  //           generatedHtml: html, // pure <!DOCTYPE html> ... </html> from backend
-  //           updatedAt: Date.now(),
-  //         };
-  //       })
-  //     );
-  //   } catch (err: any) {
-  //     setSessions((prev) =>
-  //       prev.map((s) =>
-  //         s.id === sessionId
-  //           ? {
-  //               ...s,
-  //               messages: [
-  //                 ...s.messages,
-  //                 {
-  //                   role: "ai",
-  //                   content:
-  //                     "Error: Failed to connect to the game generator backend. Check that your Django server is running and CORS/URL are configured.",
-  //                 },
-  //               ],
-  //               updatedAt: Date.now(),
-  //             }
-  //           : s
-  //       )
-  //     );
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -401,6 +225,7 @@ export default function Home() {
 
       const data = await res.json();
       const html = data.html as string | undefined;
+      const assistantText = data.assistant_text as string | undefined;
 
       if (!html) {
         setSessions((prev) =>
@@ -424,6 +249,7 @@ export default function Home() {
         return;
       }
 
+      // Optional “game ready” message
       const aiReply: Message = {
         role: "ai",
         content:
@@ -431,16 +257,28 @@ export default function Home() {
       };
 
       setSessions((prev) =>
-        prev.map((s) =>
-          s.id === sessionId
-            ? {
-                ...s,
-                messages: [...s.messages, aiReply],
-                generatedHtml: html,
-                updatedAt: Date.now(),
-              }
-            : s
-        )
+        prev.map((s) => {
+          if (s.id !== sessionId) return s;
+
+          const newMessages = [...s.messages];
+
+          // If backend sent any explanation/notes, show them as an AI message
+          if (assistantText && assistantText.trim().length > 0) {
+            newMessages.push({
+              role: "ai",
+              content: assistantText,
+            });
+          }
+
+          newMessages.push(aiReply);
+
+          return {
+            ...s,
+            messages: newMessages,
+            generatedHtml: html, // pure <!DOCTYPE html> ... </html> from backend
+            updatedAt: Date.now(),
+          };
+        })
       );
     } catch (err: any) {
       setSessions((prev) =>
@@ -465,6 +303,176 @@ export default function Home() {
       setIsLoading(false);
     }
   };
+
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   if (!input.trim() || isLoading || !activeSessionId) return;
+
+  //   const sessionId = activeSessionId;
+  //   const currentSession =
+  //     sessions.find((s) => s.id === sessionId) || activeSession;
+  //   if (!currentSession) return;
+
+  //   const userMessage: Message = { role: "user", content: input };
+  //   const previousMessages = currentSession.messages || [];
+  //   const updatedMessages = [...previousMessages, userMessage];
+
+  //   // Update session locally (add user message + maybe update title)
+  //   setSessions((prev) =>
+  //     prev.map((s) => {
+  //       if (s.id !== sessionId) return s;
+  //       const hadUserBefore =
+  //         s.messages.filter((m) => m.role === "user").length > 0;
+  //       const newTitle = hadUserBefore ? s.title : makeTitleFromPrompt(input);
+
+  //       return {
+  //         ...s,
+  //         title: newTitle,
+  //         messages: updatedMessages,
+  //         updatedAt: Date.now(),
+  //       };
+  //     })
+  //   );
+
+  //   setInput("");
+  //   setIsLoading(true);
+
+  //   try {
+  //     const backendUrl =
+  //       process.env.NEXT_PUBLIC_GAME_API_URL ||
+  //       "https://staging.qrksee.com/game-html/";
+
+  //     const apiMessages = updatedMessages.map((m) => ({
+  //       role: m.role === "user" ? "user" : "assistant",
+  //       content: m.content,
+  //     }));
+
+  //     const res = await fetch(backendUrl, {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify({
+  //         messages: apiMessages,
+  //       }),
+  //     });
+
+  //     if (!res.ok) {
+  //       const errBody: any = await res.json().catch(() => ({}));
+
+  //       if (
+  //         errBody &&
+  //         typeof errBody.raw === "string" &&
+  //         errBody.raw.length > 0
+  //       ) {
+  //         // Backend returned a markdown prompt instead of HTML
+  //         setSessions((prev) =>
+  //           prev.map((s) =>
+  //             s.id === sessionId
+  //               ? {
+  //                   ...s,
+  //                   messages: [
+  //                     ...s.messages,
+  //                     { role: "ai", content: errBody.raw },
+  //                   ],
+  //                   updatedAt: Date.now(),
+  //                 }
+  //               : s
+  //           )
+  //         );
+  //       } else {
+  //         const detail =
+  //           (errBody && errBody.detail) ||
+  //           `Backend error: ${res.status} ${res.statusText}`;
+
+  //         setSessions((prev) =>
+  //           prev.map((s) =>
+  //             s.id === sessionId
+  //               ? {
+  //                   ...s,
+  //                   messages: [
+  //                     ...s.messages,
+  //                     {
+  //                       role: "ai",
+  //                       content: `Error from game generator API: ${detail}`,
+  //                     },
+  //                   ],
+  //                   updatedAt: Date.now(),
+  //                 }
+  //               : s
+  //           )
+  //         );
+  //       }
+
+  //       return;
+  //     }
+
+  //     const data = await res.json();
+  //     const html = data.html as string | undefined;
+
+  //     if (!html) {
+  //       setSessions((prev) =>
+  //         prev.map((s) =>
+  //           s.id === sessionId
+  //             ? {
+  //                 ...s,
+  //                 messages: [
+  //                   ...s.messages,
+  //                   {
+  //                     role: "ai",
+  //                     content:
+  //                       "The backend did not return any HTML (`data.html` was missing).",
+  //                   },
+  //                 ],
+  //                 updatedAt: Date.now(),
+  //               }
+  //             : s
+  //         )
+  //       );
+  //       return;
+  //     }
+
+  //     const aiReply: Message = {
+  //       role: "ai",
+  //       content:
+  //         "Your game has been generated/updated. Scroll down to play it in the preview below. 🎮👇",
+  //     };
+
+  //     setSessions((prev) =>
+  //       prev.map((s) =>
+  //         s.id === sessionId
+  //           ? {
+  //               ...s,
+  //               messages: [...s.messages, aiReply],
+  //               generatedHtml: html,
+  //               updatedAt: Date.now(),
+  //             }
+  //           : s
+  //       )
+  //     );
+  //   } catch (err: any) {
+  //     setSessions((prev) =>
+  //       prev.map((s) =>
+  //         s.id === sessionId
+  //           ? {
+  //               ...s,
+  //               messages: [
+  //                 ...s.messages,
+  //                 {
+  //                   role: "ai",
+  //                   content:
+  //                     "Error: Failed to connect to the game generator backend. Check that your Django server is running and CORS/URL are configured.",
+  //                 },
+  //               ],
+  //               updatedAt: Date.now(),
+  //             }
+  //           : s
+  //       )
+  //     );
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
   // ----- Sidebar content (shared between desktop + mobile overlay) -----
   const SidebarContent = () => (
