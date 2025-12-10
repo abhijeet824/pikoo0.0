@@ -1,5 +1,5 @@
-import React from 'react'
-import Image from 'next/image'
+import React from "react";
+import Image from "next/image";
 import {
   FaInstagram,
   FaTwitter,
@@ -10,7 +10,7 @@ import {
 const Footer = () => {
   return (
     <>
-       {/* Final CTA / Footer Section */}
+      {/* Final CTA / Footer Section */}
       <section className="pt-14 pb-10 lg:pb-18 bg-blue-500 w-full text-white">
         <div className="max-w-11/12 mx-auto px-6 sm:px-8 lg:px-10">
           <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-8 lg:gap-0">
@@ -51,17 +51,23 @@ const Footer = () => {
 
             <div>
               <nav className="hidden md:flex items-center space-x-10">
-                {["Features", "What Pikoo can do", "FAQs"].map((item) => (
+                {[
+                  { label: "Features", href: "#features" },
+                  { label: "What Pikoo can do", href: "#what-pikoo-can-do" },
+                  { label: "FAQs", href: "#faqs" },
+                  { label: "Blog", href: "/blog" },
+                ].map((item) => (
                   <a
-                    key={item}
-                    href="#"
+                    key={item.label}
+                    href={item.href}
                     className="text-white hover:text-gray-200 font-medium transition"
                   >
-                    {item}
+                    {item.label}
                   </a>
                 ))}
               </nav>
             </div>
+
             <div>
               <nav className="hidden md:flex items-center space-x-12">
                 {[
@@ -96,7 +102,7 @@ const Footer = () => {
         </div>
       </section>
     </>
-  )
-}
+  );
+};
 
-export default Footer
+export default Footer;

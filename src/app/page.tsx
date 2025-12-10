@@ -110,9 +110,9 @@ export default function Home() {
               />
 
               <div>
-                <h3 className="text-2xl sm:text-3xl lg:text-3xl text-black font-martian-mono">
+                <h2 className="text-2xl sm:text-3xl lg:text-3xl text-black font-martian-mono">
                   In addition to fast game creation
-                </h3>
+                </h2>
                 <p className="text-sm sm:text-base text-black/60 mt-3">
                   Our platform is the fastest way to turn a simple concept into
                   a finished game, leveraging the best gaming AI technology
@@ -238,9 +238,9 @@ export default function Home() {
       {/* What You Can Make Section */}
       <section className="pb-20 sm:pb-32 lg:pb-48 bg-white w-full h-full">
         <div className="max-w-11/12 mx-auto px-6 sm:px-8 lg:px-16">
-          <h2 className="text-center text-3xl sm:text-4xl lg:text-7xl leading-tight mb-10 sm:mb-14 lg:mb-20 text-black font-medium">
+          <h3 className="text-center text-3xl sm:text-4xl lg:text-7xl leading-tight mb-10 sm:mb-14 lg:mb-20 text-black font-medium">
             What You Can Make <br /> With Pikoo
-          </h2>
+          </h3>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-24">
             {/* Left Column */}
@@ -269,9 +269,9 @@ export default function Home() {
             {/* Center Big Message */}
             <div className="flex flex-col items-center justify-between text-center lg:scale-110 text-black mt-10 lg:mt-0">
               <div className="pt-10 sm:pt-20 lg:pt-40">
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-medium pb-6 sm:pb-10">
+                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-medium pb-6 sm:pb-10">
                   Adventure Games
-                </h2>
+                </h3>
                 <p className="text-sm sm:text-base max-w-md mx-auto">
                   Create a story, add your friends as characters, and explore a
                   world generated from your ideas.
@@ -359,9 +359,9 @@ export default function Home() {
                         <span className="text-sm sm:text-base font-medium text-gray-500">
                           {faq.id}:
                         </span>
-                        <p className="text-sm sm:text-base font-medium text-gray-900 pr-4">
+                        <h3 className="text-sm sm:text-base font-medium text-gray-900 pr-4">
                           {faq.question}
-                        </p>
+                        </h3>
                       </div>
                       <ChevronDown
                         className={`w-5 h-5 text-gray-500 transition-transform duration-300 shrink-0 ${
