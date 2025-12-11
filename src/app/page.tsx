@@ -1,417 +1,266 @@
+// src/app/page.tsx
 "use client";
 
-import Header from "@/components/Header";
-import Image from "next/image";
-import {
-  FaInstagram,
-  FaTwitter,
-  FaYoutube,
-  FaTiktok,
-  FaFacebookF,
-} from "react-icons/fa";
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
-import Footer from "@/components/Footer";
+import { useState, useEffect, useRef } from "react";
+import { Plus, Upload, Send, Sparkles, Gamepad2, Globe, MessageSquare } from "lucide-react";
+import { motion } from "framer-motion";
 
+interface ChatSession {
+  id: string;
+  title: string;
+  messages: { role: "user" | "ai"; content: string }[];
+}
 
-const faqs = [
-  {
-    id: "01",
-    question: "How does Pikoo create a game from text?",
-    answer:
-      "Pikoo uses a sophisticated AI game generator from a text model. When you describe your game, the AI processes the language, determines the genre, characters, and rules, and then instantly generates the game code and assets.",
-  },
-  {
-    id: "02",
-    question: "Do I need any coding or game experience?",
-    answer:
-      "Absolutely not! Pikoo is designed to be a no-code, game generating AI tool. You only need to type your idea. You can then edit and personalize the game with simple drag-and-drop tools.",
-  },
-  {
-    id: "03",
-    question: "Is this truly a free tool?",
-    answer:
-      "Yes! You can absolutely make your own game for free. We offer a powerful AI game generator for free so you can create and share games without cost.",
-  },
-  {
-    id: "04",
-    question: "Can I edit the game that Pikoo creates?",
-    answer:
-      "Yes. While the initial creation is done via our text to game tool, you have complete control to modify environments, characters, and game logic after generation. This ensures the AI generated game is precisely what you envisioned.",
-  },
-  {
-    id: "05",
-    question: "What kind of games can I make?",
-    answer:
-      "Our AI game generator from a text is a free tool that is also versatile. You can create adventure games, simple racers, platformers, and more. The possibilities are limited only by your imagination!",
-  },
-];
+const SESSIONS_KEY = "pikooSessions";
+const ACTIVE_SESSION_KEY = "pikooActiveSessionId";
 
-export default function Home() {
-  const [openId, setOpenId] = useState<string | null>("01"); // optional: open first by default
+export default function App() {
+  const [sessions, setSessions] = useState<ChatSession[]>([]);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [input, setInput] = useState("");
+  const [isTyping, setIsTyping] = useState(true);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const activeSession = sessions.find(s => s.id === activeSessionId);
+  const hasStarted = activeSession?.messages.length > 0;
+
+  // Load sessions
+  useEffect(() => {
+    const saved = localStorage.getItem(SESSIONS_KEY);
+    const active = localStorage.getItem(ACTIVE_SESSION_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      setSessions(parsed);
+      setActiveSessionId(active || parsed[0]?.id || null);
+    } else {
+      const defaultSession = {
+        id: Date.now().toString(),
+        title: "New Game Project",
+        messages: []
+      };
+      setSessions([defaultSession]);
+      setActiveSessionId(defaultSession.id);
+    }
+  }, []);
+
+  // Save sessions
+  useEffect(() => {
+    if (sessions.length > 0) {
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+      if (activeSessionId) localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+    }
+  }, [sessions, activeSessionId]);
+
+  // Auto-resize textarea
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = "auto";
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    }
+  }, [input]);
+
+  // Typing animation on load
+  useEffect(() => {
+    if (!hasStarted && isTyping) {
+      const text = "Create a retro pixel platformer with lava caves and flying enemies...";
+      let i = 0;
+      const timer = setInterval(() => {
+        if (i < text.length) {
+          setInput(prev => prev + text[i]);
+          i++;
+        } else {
+          setIsTyping(false);
+          clearInterval(timer);
+        }
+      }, 40);
+      return () => clearInterval(timer);
+    }
+  }, [hasStarted, isTyping]);
+
+  const createNewSession = () => {
+    const newSession: ChatSession = {
+      id: Date.now().toString(),
+      title: "New Game Project",
+      messages: []
+    };
+    setSessions(prev => [newSession, ...prev]);
+    setActiveSessionId(newSession.id);
+    setInput("");
+  };
+
+  const selectSession = (id: string) => {
+    setActiveSessionId(id);
+  };
+
+  const sendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || !activeSessionId) return;
+
+    const userMessage = { role: "user" as const, content: input };
+    setSessions(prev => prev.map(s =>
+      s.id === activeSessionId
+        ? { ...s, messages: [...s.messages, userMessage] }
+        : s
+    ));
+    setInput("");
+  };
+
   return (
     <>
-      <Header />
+      <div className="flex h-screen bg-white text-slate-900 overflow-hidden">
+        {/* Gradient Definitions */}
+        <svg width="0" height="0">
+          <defs>
+            <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#2b7fff" />
+              <stop offset="100%" stopColor="#60a5fa" />
+            </linearGradient>
+          </defs>
+        </svg>
 
-      <section className="relative min-h-screen bg-white overflow-hidden">
-        {/* Image layer – centered, behind content */}
-        <div className="hidden lg:flex absolute inset-0 items-start justify-center pointer-events-none pt-32">
-          <Image
-            src="/hero-image-tall.png"
-            alt="Pikoo AI"
-            width={764}
-            height={1028}
-            className="w-[764px] h-auto"
-          />
-        </div>
-
-        {/* Hero Section */}
-        <div className="relative max-w-11/12 mx-auto px-6 sm:px-8 pt-28 sm:pt-32 lg:pt-[345px]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            {/* Left: Headline */}
-            <div className="lg:col-span-9 relative z-10">
-              <div className="max-w-6xl mix-blend-difference">
-                <h1 className="text-black text-4xl sm:text-5xl lg:text-[100px] font-medium leading-tight">
-                  Your Ultimate
-                  <br />
-                  AI Game
-                  <br />
-                  Generator
-                  <br />
-                  From Text
-                </h1>
-
-                <p className="mt-8 sm:mt-12 lg:mt-28 text-base sm:text-lg text-black mix-blend-difference font-medium leading-relaxed max-w-sm">
-                  Turn your wild ideas into a playable AI generated game
-                  instantly. Make Your Own Game for Free with the world’s best
-                  AI Game Generator!
-                </p>
-              </div>
+        {/* Sidebar */}
+        <aside className="w-64 bg-slate-50 border-r border-slate-200 flex flex-col">
+          <div className="p-4">
+            <div className="flex items-center gap-2 mb-6 text-2xl font-bold">
+              <svg viewBox="0 0 24 24" className="w-7 h-7">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="url(#brandGradient)" />
+              </svg>
+              <span>Pikoo</span>
             </div>
 
-            {/* Right: Stats + card */}
-            <div className="lg:col-span-3 flex flex-col justify-end space-y-10 lg:space-y-20 relative z-10 mt-10 lg:mt-0">
-              <div className="flex items-center gap-4">
-                <p className="text-xs sm:text-sm flex font-martian-mono text-black/60 uppercase tracking-wider">
-                  <span className="text-3xl sm:text-5xl lg:text-6xl font-bold">
-                    20K+
-                  </span>{" "}
-                  <span className="ml-2">
-                    creators are already building with Pikoo AI.{" "}
-                  </span>
-                </p>
+            <button
+              onClick={createNewSession}
+              className="w-full flex items-center gap-2 px-4 py-3 bg-white border border-slate-200 rounded-lg font-medium hover:border-blue-500 hover:text-blue-600 transition-all shadow-sm"
+            >
+              <Plus className="w-5 h-5" />
+              New Game Project
+            </button>
+          </div>
+
+          <div className="px-4">
+            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Your Games</div>
+            <div className="space-y-1">
+              {sessions.map(session => (
+                <button
+                  key={session.id}
+                  onClick={() => selectSession(session.id)}
+                  className={`w-full text-left px-3 py-2 rounded-lg flex items-center gap-3 text-sm transition-all ${
+                    session.id === activeSessionId
+                      ? "bg-blue-50 text-blue-600 font-medium"
+                      : "hover:bg-slate-100"
+                  }`}
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  {session.title}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-auto p-4 border-t border-slate-200">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+                M
               </div>
-
-              <Image
-                src="/heroimg1.png"
-                width={400}
-                height={300}
-                alt="Create games with friends"
-                className="w-full max-w-[400px] h-auto"
-              />
-
               <div>
-                <h2 className="text-2xl sm:text-3xl lg:text-3xl text-black font-martian-mono">
-                  In addition to fast game creation
-                </h2>
-                <p className="text-sm sm:text-base text-black/60 mt-3">
-                  Our platform is the fastest way to turn a simple concept into
-                  a finished game, leveraging the best gaming AI technology
-                  available. Start Creating Now - It’s the easiest text-to-game
-                  AI & free of cost platform!
-                </p>
+                <div className="font-semibold text-sm">Mayank</div>
+                <div className="text-xs text-slate-500">Pro Gamer Plan</div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </aside>
 
-      {/* Features Section */}
-      <section id="#what-pikoo-can-do" className="py-16 sm:py-24 lg:py-48 bg-white">
-        <div className="max-w-11/12 mx-auto px-6 sm:px-8 lg:px-16">
-          <h2 className="text-center text-3xl sm:text-4xl lg:text-7xl tracking-tighter mb-14 sm:mb-20 lg:mb-32 font-martian-mono text-black">
-            The Power of Text to Game Made Simple
-          </h2>
-           <p className="text-center text-black max-w-7xl mx-auto mb-18">
-              Pikoo is a revolutionary AI game maker free platform that empowers
-              anyone to become a game developer. Our three-step process
-              harnesses our cutting-edge AI game generator to bring your vision
-              to life.
-            </p>
-         
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-24">
-            {/* Left Column */}
-            <div className="space-y-12 lg:space-y-16 text-center">
-              <div className="flex flex-col md:items-start items-center justify-start ">
-                <Image
-                  src="/feature1.png"
-                  width={230}
-                  height={268}
-                  alt="Describe your game"
-                  className="w-full max-w-[230px] h-auto"
-                />
-                <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono text-left font-bold">
-                  Describe Your Game
-                </h3>
-                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
-                  Type any idea you can imagine - Our text to game AI engine
-                  immediately interprets your prompt and builds a complete,
-                  playable AI text game. The ultimate text-to-game generator is
-                  more than capable of handling all the coding and design for
-                  you.
-                </p>
-              </div>
-              <div className="flex flex-col md:items-start items-center justify-start ">
-                <Image
-                  src="/feature3.png"
-                  width={230}
-                  height={268}
-                  alt="Add your friends as Characters"
-                  className="w-full max-w-[230px] h-auto"
-                />
-                <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono md:text-left text-center font-bold">
-                  Add Your Friends as Characters
-                </h3>
-                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
-                  Create a truly personalized artificial intelligence game.
-                  Upload photos of your friends, and our cutting-edge game AI
-                  generator converts them into funny, cute, or heroic in-game
-                  avatars. It’s game creation with a personal twist.
-                </p>
-              </div>
-            </div>
-
-            {/* Center Big Message */}
-            <div className="flex flex-col items-center justify-center text-center lg:scale-110 mt-10 lg:mt-0">
-              <Image
-                src="/feature5.png"
-                alt="Retro Boxman"
-                width={527}
-                height={748}
-                className="mb-8 w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[527px] h-auto"
-              />
-            </div>
-
-            {/* Right Column */}
-            <div className="space-y-12 lg:space-y-16 text-center flex-col justify-between mt-10 lg:mt-0">
-              <div className="flex flex-col md:items-start items-center justify-start ">
-                <Image
-                  src="/feature2.png"
-                  width={230}
-                  height={268}
-                  alt="Edit & personalize"
-                  className="w-full max-w-[230px] h-auto"
-                />
-                <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono text-left font-bold">
-                  Edit, Play & Share
-                </h3>
-                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
-                  The resulting AI generated game is fully customizable. Tweak
-                  levels, move objects, and add power-ups - all without writing
-                  a single line of code. Once it's perfect, share the game and
-                  challenge your squad! wer-ups — no coding needed. Make the
-                  game truly yours.
-                </p>
-              </div>
-              <div className="flex flex-col md:items-start items-center justify-start ">
-                <Image
-                  src="/feature4.png"
-                  width={230}
-                  height={268}
-                  alt="Share the game"
-                  className="w-full max-w-[230px] h-auto"
-                />
-                <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono text-left font-bold">
-                  Share the Game
-                </h3>
-                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
-                  Send your game to your group chat, challenge your squad, and
-                  see who scores the highest. More plays = more creator credits
-                  for you!
-                </p>
-              </div>
-            </div>
+        {/* Main Content */}
+        <main className="flex-1 relative flex flex-col items-center justify-center overflow-hidden">
+          {/* Background Glow Blobs */}
+          <div className="absolute inset-0 -z-10 opacity-60">
+            <div className="absolute top-0 left-10 w-[50vw] h-[50vh] rounded-full blur-3xl bg-blue-500/10"></div>
+            <div className="absolute bottom-0 right-0 w-[60vw] h-[60vh] rounded-full blur-3xl bg-purple-500/10"></div>
           </div>
-        </div>
-      </section>
 
-      {/* What You Can Make Section */}
-      <section className="pb-20 sm:pb-32 lg:pb-48 bg-white w-full h-full">
-        <div className="max-w-11/12 mx-auto px-6 sm:px-8 lg:px-16">
-          <h3 className="text-center text-3xl sm:text-4xl lg:text-7xl leading-tight mb-10 sm:mb-14 lg:mb-20 text-black font-medium">
-            What You Can Make <br /> With Pikoo
-          </h3>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-24">
-            {/* Left Column */}
-            <div className="space-y-4 flex flex-col items-center lg:items-end justify-end w-full h-full">
-              <div className="flex flex-col items-center lg:items-end justify-end w-full">
-                <Image
-                  src="/fig2.png"
-                  width={200}
-                  height={200}
-                  alt="Game example 1"
-                  className="w-full max-w-[200px] h-auto"
-                />
-              </div>
-
-              <div className="flex flex-col items-center lg:items-end justify-end w-full">
-                <Image
-                  src="/fig3.png"
-                  width={422}
-                  height={422}
-                  alt="Game example 2"
-                  className="w-full max-w-[422px] h-auto"
-                />
-              </div>
+          {/* Top Nav */}
+          <header className="absolute top-0 right-0 p-8 z-10">
+            <div className="flex gap-6 text-slate-600">
+              <a href="#" className="hover:text-blue-600 font-medium transition">Docs</a>
+              <a href="#" className="hover:text-blue-600 font-medium transition">Support</a>
             </div>
+          </header>
 
-            {/* Center Big Message */}
-            <div className="flex flex-col items-center justify-between text-center lg:scale-110 text-black mt-10 lg:mt-0">
-              <div className="pt-10 sm:pt-20 lg:pt-40">
-                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-medium pb-6 sm:pb-10">
-                  Adventure Games
-                </h3>
-                <p className="text-sm sm:text-base max-w-md mx-auto">
-                  Create a story, add your friends as characters, and explore a
-                  world generated from your ideas.
-                </p>
-                <div className="flex items-center justify-center my-6 sm:my-8">
-                  <Image
-                    src="/arrows.png"
-                    width={100}
-                    height={100}
-                    alt="Arrows"
-                    className="w-[70px] sm:w-[90px] lg:w-[100px] h-auto"
+          {/* Hero Content */}
+          {!hasStarted ? (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center max-w-3xl px-8"
+            >
+              <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200 px-4 py-2 rounded-full text-sm font-medium mb-6">
+                <span className="bg-blue-600 text-white px-2 py-0.5 rounded-full text-xs">New</span>
+                Pikoo Game Engine 2.0 is live →
+              </div>
+
+              <h1 className="mb-4 text-6xl font-extrabold md:text-7xl">Build something Pikoo</h1>
+              <p className="text-xl text-slate-600 mb-12">Vibe coding gaming platform for everyone.</p>
+
+              {/* Input Area */}
+              <form onSubmit={sendMessage} className="w-full max-w-3xl">
+                <div className="bg-white rounded-3xl p-6 shadow-2xl border border-slate-200/80 transition-all hover:shadow-3xl">
+                  <textarea
+                    ref={textareaRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Describe the game you want to build..."
+                    className="w-full bg-transparent text-lg resize-none outline-none min-h-16 max-h-64"
+                    rows={3}
                   />
-                </div>
 
-                <div className="hidden  items-center justify-center space-x-4">
-                  <button>
-                    <Image
-                      src="/downloadand.png"
-                      alt="Install for Android"
-                      width={226}
-                      height={60}
-                      className="w-[180px] lg:w-[226px] h-auto rounded-lg pointer"
-                    />
-                  </button>
-                  <button>
-                    <Image
-                      src="/downloadios.png"
-                      alt="Install for iOS"
-                      width={226}
-                      height={60}
-                      className="w-[180px] lg:w-[226px] h-auto rounded-lg pointer "
-                    />
-                  </button>
-                </div>
-              </div>
-            </div>
+                  <div className="flex justify-between items-center mt-4 pt-4 border-t border-slate-100">
+                    <div className="flex gap-2">
+                      <button type="button" className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 transition">
+                        <Upload className="w-5 h-5 text-slate-600" />
+                      </button>
+                      <button type="button" className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium flex items-center gap-2 transition">
+                        <Sparkles className="w-4 h-4" /> Assets
+                      </button>
+                      <button type="button" className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium flex items-center gap-2 transition">
+                        <Gamepad2 className="w-4 h-4" /> Genre
+                      </button>
+                    </div>
 
-            {/* Right Column */}
-            <div className="space-y-16 text-center flex-col justify-between mt-10 lg:mt-0">
-              <div className="flex flex-col items-center lg:items-start justify-between">
-                <Image
-                  src="/fig4.png"
-                  width={422}
-                  height={670}
-                  alt="Game example 3"
-                  className="w-full max-w-[422px] h-auto"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section id="faqs" className="py-20 sm:py-32 bg-white">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-          {/* Header */}
-          <div className="text-center mb-12 sm:mb-16">
-            <Image
-              src="/fig5.png"
-              width={200}
-              height={200}
-              alt="FAQ retro man cheers icon"
-              className="w-32 sm:w-40 lg:w-52 mx-auto mb-6"
-            />
-            <h2 className="text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-medium leading-tight text-black">
-              Frequently asked <br className="sm:hidden lg:block" /> questions
-            </h2>
-          </div>
-
-          {/* Main Layout: Accordion Left — Image Right (Desktop) */}
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
-            {/* Accordion - Left Side */}
-            <div className="w-full max-w-xl mx-auto lg:mx-0 lg:max-w-none">
-              <div className="space-y-0">
-                {faqs.map((faq) => (
-                  <div key={faq.id} className="border-b border-gray-300">
-                    <button
-                      onClick={() =>
-                        setOpenId(openId === faq.id ? null : faq.id)
-                      }
-                      className="w-full py-5 sm:py-6 flex items-center justify-between text-left hover:bg-gray-50 transition-colors rounded-t-lg"
-                    >
-                      <div className="flex items-center space-x-3">
-                        <span className="text-sm sm:text-base font-medium text-gray-500">
-                          {faq.id}:
-                        </span>
-                        <h3 className="text-sm sm:text-base font-medium text-gray-900 pr-4">
-                          {faq.question}
-                        </h3>
-                      </div>
-                      <ChevronDown
-                        className={`w-5 h-5 text-gray-500 transition-transform duration-300 shrink-0 ${
-                          openId === faq.id ? "rotate-180" : ""
+                    <div className="flex items-center gap-3">
+                      <button type="button" className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium flex items-center gap-2 transition">
+                        <Globe className="w-4 h-4" /> Vibe
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={!input.trim()}
+                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                          input.trim()
+                            ? "bg-blue-600 text-white shadow-lg hover:bg-blue-700 scale-105"
+                            : "bg-slate-200 text-slate-400"
                         }`}
-                      />
-                    </button>
-
-                    <div
-                      className={`overflow-hidden transition-all duration-500 ease-in-out ${
-                        openId === faq.id ? "max-h-96 pb-6" : "max-h-0"
-                      }`}
-                    >
-                      <div className="px-8 sm:px-12 text-sm sm:text-base text-gray-600 leading-relaxed">
-                        {faq.answer}
-                      </div>
+                      >
+                        <Send className="w-5 h-5" />
+                      </button>
                     </div>
                   </div>
-                ))}
+                </div>
+              </form>
+
+              {/* Footer Teaser */}
+              <div className="absolute bottom-0 left-0 right-0 bg-white/80 backdrop-blur border-t border-slate-200 px-8 py-5 flex justify-between items-center">
+                <div className="font-semibold">Community Creations</div>
+                <a href="#" className="text-blue-600 font-semibold flex items-center gap-1 hover:gap-2 transition-all">
+                  View Gallery →
+                </a>
               </div>
-            </div>
-
-            {/* Image - Right Side (Hidden on mobile, appears on lg+) */}
-            <div className="hidden lg:flex justify-center items-start">
-              <Image
-                src="/fig6.png"
-                width={527}
-                height={748}
-                alt="Child playing on mobile instead of studying"
-                className="w-full max-w-lg xl:max-w-xl h-auto drop-shadow-2xl"
-                priority
-              />
-            </div>
-          </div>
-
-          {/* Mobile-only image (below accordion) */}
-          <div className="flex justify-center mt-12 lg:hidden">
-            <Image
-              src="/fig6.png"
-              width={527}
-              height={748}
-              alt="Child playing on mobile instead of studying"
-              className="w-full max-w-sm mx-auto h-auto"
-            />
-          </div>
-        </div>
-      </section>
-
-   <Footer/>
+            </motion.div>
+          ) : (
+            /* Chat View Will Go Here Later */
+            <div className="text-center text-slate-500">Chat mode coming soon...</div>
+          )}
+        </main>
+      </div>
     </>
   );
 }
