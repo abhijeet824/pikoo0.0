@@ -1,81 +1,59 @@
-// src/app/page.tsx (or src/app/ai-game-creator/page.tsx)
+// src/app/ai-game-creator/page.tsx
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Send, Loader2, Copy, Check, Plus, Menu, Sparkles } from "lucide-react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { tomorrow } from "react-syntax-highlighter/dist/esm/styles/prism";
-import { motion, AnimatePresence } from "framer-motion";
-
-interface Message {
-  role: "user" | "ai";
-  content: string;
-}
+import { Plus, Upload, Send, Sparkles, Gamepad2, Globe, MessageSquare } from "lucide-react";
+import { motion } from "framer-motion";
 
 interface ChatSession {
   id: string;
   title: string;
-  messages: Message[];
-  generatedHtml: string | null;
-  createdAt: number;
+  messages: { role: "user" | "ai"; content: string }[];
 }
 
-const SESSIONS_KEY = "gamegenSessions";
-const ACTIVE_SESSION_KEY = "gamegenActiveSessionId";
-
-function createDefaultSession(): ChatSession {
-  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  return {
-    id,
-    title: "New game idea",
-    messages: [
-      {
-        role: "ai",
-        content:
-          "Hi! I'm **GamegenAI** — your personal AI game creator.\n\nTell me any game idea (platformer, RPG, puzzle, multiplayer shooter…) and I’ll build a fully playable HTML5 game for you instantly!",
-      },
-    ],
-    generatedHtml: null,
-    createdAt: Date.now(),
-  };
-}
+const SESSIONS_KEY = "pikooSessions";
+const ACTIVE_SESSION_KEY = "pikooActiveSessionId";
 
 export default function App() {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
-  const [activeSessionId, setActiveSessionId] = useState<string | null>(null); // ← Fixed: proper name
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [input, setInput] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [isTyping, setIsTyping] = useState(true);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  // Helper to avoid repeating setActiveSessionId
-  const setActiveId = (id: string) => {
-    setActiveSessionId(id);
-  };
+  // Safely derive activeSession and hasStarted
+  const activeSession = sessions.find((s) => s.id === activeSessionId);
+  const hasStarted = !!activeSession?.messages?.length; // ← Fixed: non-null assertion + safe check
 
   // Load sessions
   useEffect(() => {
     try {
       const saved = localStorage.getItem(SESSIONS_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.length > 0) {
-          setSessions(parsed);
-          const active = localStorage.getItem(ACTIVE_SESSION_KEY);
-          const validActive = active && parsed.some((s: ChatSession) => s.id === active);
-          setActiveId(validActive ? active : parsed[0].id);
-          return;
-        }
-      }
-    } catch (_) {}
+      const active = localStorage.getItem(ACTIVE_SESSION_KEY);
 
-    const def = createDefaultSession();
-    setSessions([def]);
-    setActiveId(def.id); // Now works!
+      if (saved) {
+        const parsed: ChatSession[] = JSON.parse(saved);
+        setSessions(parsed);
+        setActiveSessionId(active || parsed[0]?.id || null);
+      } else {
+        const defaultSession: ChatSession = {
+          id: Date.now().toString(),
+          title: "New Game Project",
+          messages: [],
+        };
+        setSessions([defaultSession]);
+        setActiveSessionId(defaultSession.id);
+      }
+    } catch (e) {
+      console.error("Failed to load sessions:", e);
+      const defaultSession: ChatSession = {
+        id: Date.now().toString(),
+        title: "New Game Project",
+        messages: [],
+      };
+      setSessions([defaultSession]);
+      setActiveSessionId(defaultSession.id);
+    }
   }, []);
 
   // Save sessions
@@ -88,214 +66,242 @@ export default function App() {
     }
   }, [sessions, activeSessionId]);
 
-  const activeSession = sessions.find(s => s.id === activeSessionId);
-  const messages = activeSession?.messages ?? [];
-  const html = activeSession?.generatedHtml;
+  // Auto-resize textarea
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = "auto";
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    }
+  }, [input]);
 
-  const newChat = () => {
-    const sess = createDefaultSession();
-    setSessions(prev => [sess, ...prev]);
-    setActiveId(sess.id);
-    setSidebarOpen(false);
+  // Typing animation on first load
+  useEffect(() => {
+    if (!hasStarted && isTyping && activeSession) {
+      const text = "Create a retro pixel platformer with lava caves and flying enemies...";
+      let i = 0;
+      const timer = setInterval(() => {
+        if (i < text.length) {
+          setInput((prev) => prev + text[i]);
+          i++;
+        } else {
+          clearInterval(timer);
+          setIsTyping(false);
+        }
+      }, 40);
+      return () => clearInterval(timer);
+    }
+  }, [hasStarted, isTyping, activeSession]);
+
+  const createNewSession = () => {
+    const newSession: ChatSession = {
+      id: Date.now().toString(),
+      title: "New Game Project",
+      messages: [],
+    };
+    setSessions((prev) => [newSession, ...prev]);
+    setActiveSessionId(newSession.id);
+    setInput("");
   };
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, activeSessionId]);
+  const selectSession = (id: string) => {
+    setActiveSessionId(id);
+  };
 
-  const send = async (e: React.FormEvent) => {
+  const sendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || isLoading || !activeSessionId) return;
+    if (!input.trim() || !activeSessionId) return;
 
-    const userMsg: Message = { role: "user", content: input };
-
-    setSessions(prev => prev.map(s => s.id === activeSessionId ? {
-      ...s,
-      messages: [...s.messages, userMsg],
-      title: s.messages.length === 1 ? input.slice(0, 40) + (input.length > 40 ? "…" : "") : s.title
-    } : s));
-
-    const currentMessages = [...activeSession!.messages, userMsg];
+    const userMessage = { role: "user" as const, content: input };
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === activeSessionId
+          ? { ...s, messages: [...s.messages, userMessage] }
+          : s
+      )
+    );
     setInput("");
-    setIsLoading(true);
-
-    try {
-      const res = await fetch(
-        process.env.NEXT_PUBLIC_GAME_API_URL || "https://staging.qrksee.com/game-html/",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            messages: currentMessages.map(m => ({
-              role: m.role === "user" ? "user" : "assistant",
-              content: m.content
-            }))
-          })
-        }
-      );
-
-      const data = await res.json();
-      const assistantText = data.assistant_text ?? "";
-      const gameHtml = data.html;
-
-      const reply: Message = {
-        role: "ai",
-        content: assistantText || "Your game is ready! Scroll down to play it."
-      };
-
-      setSessions(prev => prev.map(s => s.id === activeSessionId ? {
-        ...s,
-        messages: assistantText
-          ? [...s.messages, userMsg, { role: "ai", content: assistantText }, reply]
-          : [...s.messages, userMsg, reply],
-        generatedHtml: gameHtml || s.generatedHtml
-      } : s));
-
-    } catch (err) {
-      setSessions(prev => prev.map(s => s.id === activeSessionId ? {
-        ...s,
-        messages: [...s.messages, userMsg, {
-          role: "ai",
-          content: "Sorry, something went wrong. Is your backend running?"
-        }]
-      } : s));
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   return (
     <>
-      <div className="fixed inset-0 flex text-black">
-        {/* Gemini Dark Blue Sidebar */}
-        <aside className={`fixed md:relative inset-y-0 left-0 z-50 w-64 bg-[#202124] text-gray-200 transform transition-transform duration-300 ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}>
-          <div className="flex flex-col h-full">
-            <div className="p-4 border-b border-gray-800">
-              <button
-                onClick={newChat}
-                className="w-full flex items-center justify-center gap-3 bg-gray-800 hover:bg-gray-700 rounded-xl py-3 text-sm font-medium transition"
-              >
-                <Plus className="w-5 h-5" />
-                New game
-              </button>
+      <div className="flex h-screen bg-white text-slate-900 overflow-hidden">
+        {/* Gradient SVG */}
+        <svg width="0" height="0">
+          <defs>
+            <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#2b7fff" />
+              <stop offset="100%" stopColor="#60a5fa" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        {/* Sidebar */}
+        <aside className="w-64 bg-slate-50 border-r border-slate-200 flex flex-col">
+          <div className="p-4">
+            <div className="flex items-center gap-2 mb-6 text-2xl font-bold">
+              <svg viewBox="0 0 24 24" className="w-7 h-7">
+                <path
+                  d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
+                  fill="url(#brandGradient)"
+                />
+              </svg>
+              <span>Pikoo</span>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-2">
-              {sessions.map(s => (
+            <button
+              onClick={createNewSession}
+              className="w-full flex items-center gap-2 px-4 py-3 bg-white border border-slate-200 rounded-lg font-medium hover:border-blue-500 hover:text-blue-600 transition-all shadow-sm"
+            >
+              <Plus className="w-5 h-5" />
+              New Game Project
+            </button>
+          </div>
+
+          <div className="px-4 flex-1 overflow-y-auto">
+            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+              Your Games
+            </div>
+            <div className="space-y-1">
+              {sessions.map((session) => (
                 <button
-                  key={s.id}
-                  onClick={() => { setActiveId(s.id); setSidebarOpen(false); }}
-                  className={`w-full text-left px-4 py-3 hover:bg-gray-800 transition ${activeSessionId === s.id ? "bg-gray-800 border-l-4 border-blue-500" : ""}`}
+                  key={session.id}
+                  onClick={() => selectSession(session.id)}
+                  className={`w-full text-left px-3 py-2 rounded-lg flex items-center gap-3 text-sm transition-all ${
+                    session.id === activeSessionId
+                      ? "bg-blue-50 text-blue-600 font-medium"
+                      : "hover:bg-slate-100"
+                  }`}
                 >
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-blue-400" />
-                    <span className="truncate text-sm">{s.title}</span>
-                  </div>
+                  <MessageSquare className="w-4 h-4" />
+                  {session.title}
                 </button>
               ))}
             </div>
           </div>
+
+          <div className="p-4 border-t border-slate-200">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+                M
+              </div>
+              <div>
+                <div className="font-semibold text-sm">Mayank</div>
+                <div className="text-xs text-slate-500">Pro Gamer Plan</div>
+              </div>
+            </div>
+          </div>
         </aside>
 
-        {/* Main Chat Area – Gemini Style */}
-        <div className="flex-1 flex flex-col bg-linear-to-b from-gray-50 to-white">
-          <header className="bg-white/80 backdrop-blur-md border-b border-gray-200 px-4 py-3 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <button onClick={() => setSidebarOpen(true)} className="md:hidden p-2 rounded-lg hover:bg-gray-100">
-                <Menu className="w-6 h-6" />
-              </button>
-              <h1 className="text-xl font-medium flex items-center gap-2">
-                <Sparkles className="w-6 h-6 text-blue-600" />
-                GamegenAI
-              </h1>
+        {/* Main Content */}
+        <main className="flex-1 relative flex flex-col items-center justify-center overflow-hidden">
+          {/* Glow Blobs */}
+          <div className="absolute inset-0 -z-10 opacity-60 pointer-events-none">
+            <div className="absolute top-0 left-10 w-[50vw] h-[50vh] rounded-full blur-3xl bg-blue-500/10" />
+            <div className="absolute bottom-0 right-0 w-[60vw] h-[60vh] rounded-full blur-3xl bg-purple-500/10" />
+          </div>
+
+          {/* Top Nav */}
+          <header className="absolute top-0 right-0 p-8 z-10">
+            <div className="flex gap-6 text-slate-600">
+              <a href="#" className="hover:text-blue-600 font-medium transition">
+                Docs
+              </a>
+              <a href="#" className="hover:text-blue-600 font-medium transition">
+                Support
+              </a>
             </div>
           </header>
 
-          <div className="flex-1 overflow-y-auto px-4 py-8">
-            <div className="max-w-4xl mx-auto">
-              <AnimatePresence>
-                {messages.map((m, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className={`my-6 flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-                  >
-                    <div className={`max-w-3xl ${m.role === "user" ? "order-2" : ""}`}>
-                      <div className={`inline-block px-6 py-4 rounded-3xl shadow-lg ${m.role === "user" ? "bg-blue-600 text-white" : "bg-white"}`}>
-                        <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ /* same as before */ }}>
-                          {m.content}
-                        </ReactMarkdown>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+          {/* Hero / Chat View */}
+          {!hasStarted ? (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center max-w-3xl px-8"
+            >
+              <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200 px-4 py-2 rounded-full text-sm font-medium mb-6">
+                <span className="bg-blue-600 text-white px-2 py-0.5 rounded-full text-xs">New</span>
+                Pikoo Game Engine 2.0 is live →
+              </div>
 
-              {isLoading && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start my-6">
-                  <div className="bg-white px-6 py-4 rounded-3xl shadow-lg flex items-center gap-3">
-                    <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-                    <span>Generating your game…</span>
-                  </div>
-                </motion.div>
-              )}
+              <h1 className="text-6xl md:text-7xl font-extrabold mb-4">
+                Build something
+                <svg viewBox="0 0 24 24" className="inline-block w-14 h-14 mx-2 align-middle">
+                  <path
+                    d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
+                    fill="url(#brandGradient)"
+                  />
+                </svg>
+                Pikoo
+              </h1>
+              <p className="text-xl text-slate-600 mb-12">Vibe coding gaming platform for everyone.</p>
 
-              <AnimatePresence>
-                {html && (
-                  <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="my-12">
-                    <div className="flex items-center justify-between mb-4">
-                      <h2 className="text-2xl font-semibold">Your Game is Ready!</h2>
+              <form onSubmit={sendMessage} className="w-full max-w-3xl">
+                <div className="bg-white rounded-3xl p-6 shadow-2xl border border-slate-200/80 transition-all hover:shadow-3xl">
+                  <textarea
+                    ref={textareaRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Describe the game you want to build..."
+                    className="w-full bg-transparent text-lg resize-none outline-none min-h-16 max-h-64"
+                    rows={3}
+                  />
+
+                  <div className="flex justify-between items-center mt-4 pt-4 border-t border-slate-100">
+                    <div className="flex gap-2">
+                      <button type="button" className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 transition">
+                        <Upload className="w-5 h-5 text-slate-600" />
+                      </button>
                       <button
-                        onClick={() => window.open(URL.createObjectURL(new Blob([html], { type: "text/html" })), "_blank")}
-                        className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-2"
+                        type="button"
+                        className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium flex items-center gap-2 transition"
                       >
-                        Open Fullscreen
+                        <Sparkles className="w-4 h-4" /> Assets
+                      </button>
+                      <button
+                        type="button"
+                        className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium flex items-center gap-2 transition"
+                      >
+                        <Gamepad2 className="w-4 h-4" /> Genre
                       </button>
                     </div>
-                    <div className="rounded-2xl overflow-hidden shadow-2xl border border-gray-200">
-                      <iframe srcDoc={html} className="w-full h-96 md:h-[600px] bg-white" sandbox="allow-scripts allow-same-origin" />
+
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium flex items-center gap-2 transition"
+                      >
+                        <Globe className="w-4 h-4" /> Vibe
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={!input.trim()}
+                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                          input.trim()
+                            ? "bg-blue-600 text-white shadow-lg hover:bg-blue-700 scale-105"
+                            : "bg-slate-200 text-slate-400"
+                        }`}
+                      >
+                        <Send className="w-5 h-5" />
+                      </button>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </div>
+                </div>
+              </form>
 
-              <div ref={messagesEndRef} />
-            </div>
-          </div>
-
-          {/* Floating Gemini-style input */}
-          <div className="p-4 md:p-8">
-            <form onSubmit={send} className="max-w-4xl mx-auto">
-              <div className="relative">
-                <textarea
-                  rows={1}
-                  value={input}
-                  onChange={e => setInput(e.target.value)}
-                  onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(e); }}}
-                  placeholder="Describe the game you want to create..."
-                  className="w-full resize-none rounded-3xl border border-gray-300 bg-white px-6 py-5 pr-16 text-lg shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-500/30 transition-all"
-                  disabled={isLoading}
-                />
-                <button
-                  type="submit"
-                  disabled={!input.trim() || isLoading}
-                  className="absolute right-3 bottom-3 p-3 rounded-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white shadow-lg transition"
-                >
-                  {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : <Send className="w-6 h-6" />}
-                </button>
+              <div className="absolute bottom-0 left-0 right-0 bg-white/80 backdrop-blur border-t border-slate-200 px-8 py-5 flex justify-between items-center">
+                <div className="font-semibold">Community Creations</div>
+                <a href="#" className="text-blue-600 font-semibold flex items-center gap-1 hover:gap-2 transition-all">
+                  View Gallery →
+                </a>
               </div>
-              <p className="text-center text-xs text-gray-500 mt-3">
-                GamegenAI can generate full HTML5 games instantly
-              </p>
-            </form>
-          </div>
-        </div>
+            </motion.div>
+          ) : (
+            <div className="text-center text-slate-500">Chat mode coming soon...</div>
+          )}
+        </main>
       </div>
-
-      {sidebarOpen && (
-        <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />
-      )}
     </>
   );
 }
