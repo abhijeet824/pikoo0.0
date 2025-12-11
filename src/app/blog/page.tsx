@@ -198,7 +198,7 @@ export default async function PostsPage() {
                     className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
                   >
                     <Link
-                      href={`/blogs/${post.slug}`}
+                      href={`/blog/${post.slug}`}
                       prefetch={true}
                       className="block"
                     >
