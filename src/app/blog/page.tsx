@@ -3,35 +3,35 @@ import { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
-// export const metadata: Metadata = {
-//   title: "All Blog Posts | Chaotix AI",
-//   description:
-//     "Explore our latest blog posts covering various topics. Stay updated with insightful articles and tips.",
-//   keywords: ["blog", "posts", "articles", "chaotix ai", "news"],
-//   alternates: {
-//     canonical: "https://chaotix.ai/blogs",
-//   },
-//   openGraph: {
-//     title: "All Blog Posts | Chaotix AI",
-//     description: "Explore our latest blog posts covering various topics.",
-//     url: "https://chaotix.ai/blogs",
-//     type: "website",
-//     images: [
-//       {
-//         url: "https://chaotix.ai/og-image.jpg",
-//         width: 1200,
-//         height: 630,
-//         alt: "Blog Posts",
-//       },
-//     ],
-//   },
-//   twitter: {
-//     card: "summary_large_image",
-//     title: "All Blog Posts | Chaotix AI",
-//     description: "Explore our latest blog posts covering various topics.",
-//     images: ["https://chaotix.ai/og-image.jpg"],
-//   },
-// };
+export const metadata: Metadata = {
+  title: "All Blog Posts | pikoo AI",
+  description:
+    "Explore our latest blog posts covering various topics. Stay updated with insightful articles and tips.",
+  keywords: ["blog", "posts", "articles", "pikoo ai", "news"],
+  alternates: {
+    canonical: "https://pikoo.ai/blog",
+  },
+  openGraph: {
+    title: "All Blog Posts | pikoo AI",
+    description: "Explore our latest blog posts covering various topics.",
+    url: "https://pikoo.ai/blog",
+    type: "website",
+    images: [
+      {
+        url: "https://pikoo.ai/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Blog Posts",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "All Blog Posts | pikoo AI",
+    description: "Explore our latest blog posts covering various topics.",
+    images: ["https://pikoo.ai/og-image.jpg"],
+  },
+};
 
 // --- Helpers ------------------------------------------------------------
 

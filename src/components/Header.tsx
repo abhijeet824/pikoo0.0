@@ -38,6 +38,7 @@ const Header: React.FC = () => {
     { label: "what Pikoo can do", href: "#what-pikoo-can-do" },
     { label: "About us", href: "/about-us" },
     { label: "FAQs", href: "/#faqs" },
+    { label: "Blog", href: "/blog" },
   ];
 
   return (
