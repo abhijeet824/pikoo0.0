@@ -7,9 +7,12 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 
 export async function generateStaticParams() {
-  const res = await fetch(`https://blogs.pikoo.ai/wp-json/wp/v2/posts?_fields=slug`, {
-    next: { revalidate: 3600 },
-  });
+  const res = await fetch(
+    `https://blogs.pikoo.ai/wp-json/wp/v2/posts?_fields=slug`,
+    {
+      next: { revalidate: 3600 },
+    }
+  );
   const posts = await res.json();
   console.log(`Generating static params for ${posts.length} posts.`);
   return posts.map((post: { slug: string }) => ({ slug: post.slug }));
@@ -53,12 +56,14 @@ export async function generateMetadata({
       publishedTime: post.date,
       modifiedTime: post.modified,
       images: ogImage
-        ? [{
-            url: ogImage.url || featuredMedia?.source_url,
-            width: ogImage.width || 1200,
-            height: ogImage.height || 630,
-            alt: ogImage.alt || post.title.rendered,
-          }]
+        ? [
+            {
+              url: ogImage.url || featuredMedia?.source_url,
+              width: ogImage.width || 1200,
+              height: ogImage.height || 630,
+              alt: ogImage.alt || post.title.rendered,
+            },
+          ]
         : undefined,
     },
     twitter: {
@@ -88,7 +93,10 @@ export default async function PostPage({
 
   const featuredMedia = post._embedded?.["wp:featuredmedia"]?.[0];
   const featuredImage = featuredMedia?.source_url || null;
-  const imageAlt = featuredMedia?.alt_text || featuredMedia?.title?.rendered || post.title.rendered;
+  const imageAlt =
+    featuredMedia?.alt_text ||
+    featuredMedia?.title?.rendered ||
+    post.title.rendered;
 
   return (
     <>
@@ -115,7 +123,13 @@ export default async function PostPage({
           </header>
 
           <div
-            className="prose prose-lg max-w-none text-black prose-headings:font-semibold prose-a:text-indigo-600 hover:prose-a:underline prose-img:rounded-xl prose-blockquote:border-l-indigo-500 prose-blockquote:bg-indigo-50"
+            className="prose prose-lg max-w-none text-black 
+             prose-headings:font-bold 
+             prose-h1:text-4xl prose-h1:mb-8 prose-h1:mt-12
+             prose-h2:text-3xl prose-h2:mb-6 prose-h2:mt-10
+             prose-h3:text-2xl prose-h3:mb-4 prose-h3:mt-8
+             prose-a:text-indigo-600 hover:prose-a:underline 
+             prose-img:rounded-xl prose-blockquote:border-l-indigo-500 prose-blockquote:bg-indigo-50"
             dangerouslySetInnerHTML={{ __html: contentHtml }}
           />
         </article>
