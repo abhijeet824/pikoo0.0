@@ -52,9 +52,9 @@ const Footer = () => {
             <div>
               <nav className="hidden md:flex items-center space-x-10">
                 {[
-                  { label: "Features", href: "#features" },
-                  { label: "What Pikoo can do", href: "#what-pikoo-can-do" },
-                  { label: "FAQs", href: "#faqs" },
+                  { label: "Features", href: "/#features" },
+                  { label: "What Pikoo can do", href: "/#what-pikoo-can-do" },
+                  { label: "FAQs", href: "/#faqs" },
                   { label: "Blog", href: "/blog" },
                 ].map((item) => (
                   <a

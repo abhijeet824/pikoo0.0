@@ -35,7 +35,7 @@ const Header: React.FC = () => {
 
   const NAV_ITEMS = [
     
-    { label: "what Pikoo can do", href: "#what-pikoo-can-do" },
+    { label: "what Pikoo can do", href: "/#what-pikoo-can-do" },
     { label: "About us", href: "/about-us" },
     { label: "FAQs", href: "/#faqs" },
     { label: "Blog", href: "/blog" },
