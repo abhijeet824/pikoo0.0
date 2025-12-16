@@ -9,7 +9,7 @@ Pikoo.ai turns your ideas into playable games instantly using advanced AI.
 
 ## Key Pages
 - [Home](https://www.pikoo.ai)
-- [Blog](https://www.pikoo.ai/blog)
+- [blog](https://www.pikoo.ai/blog)
 - [about](https://www.pikoo.ai/about-us)
 
 

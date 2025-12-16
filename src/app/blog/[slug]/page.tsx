@@ -109,7 +109,7 @@ export default async function PostPage({
       {
         "@type": "ListItem",
         position: 2,
-        name: "Blog",
+        name: "blog",
         item: "https://www.pikoo.ai/blog",
       },
       {
