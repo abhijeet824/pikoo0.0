@@ -398,7 +398,7 @@ export default function App() {
             M
           </div>
           <div>
-            <div className="font-semibold text-sm">Mayank</div>
+            <div className="font-semibold text-sm">Gamegen</div>
             <div className="text-xs text-slate-500">Pro Gamer Plan</div>
           </div>
         </div>
