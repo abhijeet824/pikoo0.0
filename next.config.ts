@@ -14,19 +14,67 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/wp-content/uploads/**",
       },
-      // Optional: if you ever use www or other subdomains
       {
         protocol: "https",
         hostname: "www.blogs.pikoo.ai",
       },
-      // Optional: fallback for any image from the domain (less strict)
-      // {
-      //   protocol: "https",
-      //   hostname: "blogs.pikoo.ai",
-      // },
+      {
+        protocol: "https",
+        hostname: "thumbs.dreamstime.com",
+      },
+      {
+        protocol: "https",
+        hostname: "blogs-cdn.imagine.art",
+      },
+      {
+        protocol: "https",
+        hostname: "imgv3.facewow.ai",
+      },
+      {
+        protocol: "https",
+        hostname: "imgv3.fotor.com",
+      },
+        {
+        protocol: "https",
+        hostname: "a16z.com",
+      },
+      {
+        protocol: "https",
+        hostname: "lookaside.fbsbx.com",
+      },
+      {
+        protocol: "https",
+        hostname: "www.gematsu.com",
+      },
+      {
+        protocol: "https",
+        hostname: "www.arabnews.jp",
+      },
+      {
+        protocol: "https",
+        hostname: "t4.ftcdn.net",
+      },
+      {
+        protocol: "https",
+        hostname: "www.shutterstock.com",
+      },
+      {
+        protocol: "https",
+        hostname: "d112y698adiu2z.cloudfront.net",
+      },
+      {
+        protocol: "https",
+        hostname: "dp0rksi384o97.cloudfront.net",
+      },
+      {
+        protocol: "https",
+        hostname: "object.pixocial.com",
+      },
+      {
+        protocol: "https",
+        hostname: "wp.technologyreview.com",
+      },
     ],
-    // Or the simpler (but still safe) version most people use:
-    // domains: ["blogs.pikoo.ai"], // ← deprecated in Next.js 15+, but still works
   },
 
   // 3. Silence dev noise (source maps, etc.)
@@ -40,8 +88,8 @@ const nextConfig: NextConfig = {
     if (dev) {
       config.ignoreWarnings = config.ignoreWarnings || [];
 
-      config.ignoreWarnings.push(
-        (warning:any) => /sourceMapURL could not be parsed/.test(warning.message ?? ""),
+      config.ignoreWarnings.push((warning: any) =>
+        /sourceMapURL could not be parsed/.test(warning.message ?? "")
       );
 
       if (isServer) {
