@@ -65,7 +65,7 @@ export default function Home() {
               priority
             />
             {/* Optional subtle gradient overlay for better text readability */}
-            <div className="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white/80" />
+            <div className="absolute inset-0 bg-linear-to-b from-white via-transparent to-white/80" />
           </div>
         </div>
 
