@@ -204,7 +204,7 @@ export default async function PostsPage() {
                     >
                       {/* Featured Image */}
                       {featuredImage ? (
-                        <div className="aspect-w-16 aspect-h-9 relative overflow-hidden bg-slate-100">
+                        <div className="aspect-w-16 aspect-h-12 relative overflow-hidden bg-slate-100">
                           <img
                             src={featuredImage}
                             alt={imageAlt}
