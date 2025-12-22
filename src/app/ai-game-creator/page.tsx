@@ -33,6 +33,7 @@ interface ChatSession {
   title: string;
   messages: Message[];
   generatedHtml: string | null;
+  editMode: boolean; // ← NEW
   createdAt: number;
   updatedAt: number;
 }
@@ -53,6 +54,7 @@ function createDefaultSession(): ChatSession {
       },
     ],
     generatedHtml: null,
+    editMode: false, // ← NEW: starts false
     createdAt: Date.now(),
     updatedAt: Date.now(),
   };
@@ -73,7 +75,9 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMounted, setIsMounted] = useState(false); // Added to prevent hydration issues
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const chatTextareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
@@ -83,8 +87,9 @@ export default function App() {
   const messages: Message[] = activeSession?.messages ?? [];
   const generatedHtml = activeSession?.generatedHtml ?? null;
 
-  // Load sessions
+  // Load sessions (client-only)
   useEffect(() => {
+    setIsMounted(true);
     try {
       const saved = localStorage.getItem(SESSIONS_KEY);
       const active = localStorage.getItem(ACTIVE_SESSION_KEY);
@@ -108,26 +113,29 @@ export default function App() {
 
   // Save sessions
   useEffect(() => {
-    if (sessions.length > 0) {
+    if (sessions.length > 0 && isMounted) {
       localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
       if (activeSessionId) {
         localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
       }
     }
-  }, [sessions, activeSessionId]);
+  }, [sessions, activeSessionId, isMounted]);
 
   // Auto-resize textarea
   useEffect(() => {
-    const textarea = textareaRef.current;
-    if (textarea) {
-      textarea.style.height = "auto";
-      textarea.style.height = `${textarea.scrollHeight}px`;
-    }
+    const resizeTextarea = (textarea: HTMLTextAreaElement | null) => {
+      if (textarea) {
+        textarea.style.height = "auto";
+        textarea.style.height = `${textarea.scrollHeight}px`;
+      }
+    };
+    resizeTextarea(textareaRef.current);
+    resizeTextarea(chatTextareaRef.current);
   }, [input]);
 
-  // Typing animation on first load
+  // Typing animation on first load (only after mount to avoid hydration mismatch)
   useEffect(() => {
-    if (!hasStarted && isTyping && activeSession) {
+    if (!hasStarted && isTyping && activeSession && isMounted) {
       const text =
         " Create a retro pixel platformer with lava caves and flying enemies...";
       let i = 0;
@@ -142,7 +150,7 @@ export default function App() {
       }, 40);
       return () => clearInterval(timer);
     }
-  }, [hasStarted, isTyping, activeSession]);
+  }, [hasStarted, isTyping, activeSession, isMounted]);
 
   // Auto scroll on new messages
   useEffect(() => {
@@ -160,6 +168,18 @@ export default function App() {
   const selectSession = (id: string) => {
     setActiveSessionId(id);
     setSidebarOpen(false);
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch((err) => {
+        console.error("Failed to enter fullscreen mode:", err);
+      });
+    } else {
+      document.exitFullscreen().catch((err) => {
+        console.error("Failed to exit fullscreen mode:", err);
+      });
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -198,7 +218,7 @@ export default function App() {
     try {
       const backendUrl =
         process.env.NEXT_PUBLIC_GAME_API_URL ||
-        "https://staging.qrksee.com/game-html/";
+        "https://backend.pikoo.ai/game-html/";
 
       const apiMessages = updatedMessages.map((m) => ({
         role: m.role === "user" ? "user" : "assistant",
@@ -212,6 +232,7 @@ export default function App() {
         },
         body: JSON.stringify({
           messages: apiMessages,
+          edit_mode: currentSession.editMode, // ← SEND THIS
         }),
       });
 
@@ -223,7 +244,6 @@ export default function App() {
           typeof errBody.raw === "string" &&
           errBody.raw.length > 0
         ) {
-          // Backend returned a markdown prompt instead of HTML
           setSessions((prev) =>
             prev.map((s) =>
               s.id === sessionId
@@ -291,7 +311,10 @@ export default function App() {
         return;
       }
 
-      // Optional “game ready” message
+      // Detect FIRST time HTML is generated
+      const wasInEditMode = currentSession.editMode;
+      const isFirstHtml = !currentSession.generatedHtml && html;
+
       const aiReply: Message = {
         role: "ai",
         content:
@@ -304,7 +327,6 @@ export default function App() {
 
           const newMessages = [...s.messages];
 
-          // If backend sent any explanation/notes, show them as an AI message
           if (assistantText && assistantText.trim().length > 0) {
             newMessages.push({
               role: "ai",
@@ -317,7 +339,8 @@ export default function App() {
           return {
             ...s,
             messages: newMessages,
-            generatedHtml: html, // pure <!DOCTYPE html> ... </html> from backend
+            generatedHtml: html,
+            editMode: isFirstHtml ? true : s.editMode, // ← Activate only on first HTML
             updatedAt: Date.now(),
           };
         })
@@ -406,6 +429,11 @@ export default function App() {
     </div>
   );
 
+  // Show loading/placeholder until mounted to avoid hydration mismatches
+  if (!isMounted) {
+    return <div className="flex h-screen bg-white" />; // Minimal placeholder
+  }
+
   return (
     <>
       <div className="flex h-screen bg-white text-slate-900 overflow-hidden">
@@ -426,7 +454,7 @@ export default function App() {
         </svg>
 
         {/* Sidebar */}
-        <aside className=" md:block w-64 bg-slate-50 border-r border-slate-200 flex flex-col">
+        <aside className="hidden md:block w-64 bg-slate-50 border-r border-slate-200  flex-col">
           <SidebarContent />
         </aside>
 
@@ -497,7 +525,7 @@ export default function App() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
-                className="w-full max-w-6xl text-center space-y-8 pb-24" // pb-24 makes room for fixed footer
+                className="w-full max-w-6xl text-center space-y-8 pb-24"
               >
                 <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200 px-4 py-2 rounded-full text-sm font-medium">
                   <span className="bg-blue-600 text-white px-2 py-0.5 rounded-full text-xs">
@@ -531,6 +559,7 @@ export default function App() {
                       ref={textareaRef}
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
+                      onClick={toggleFullscreen}
                       placeholder="Describe the game you want to build..."
                       className="w-full bg-transparent text-lg resize-none outline-none min-h-16 max-h-64"
                       rows={3}
@@ -703,6 +732,13 @@ export default function App() {
                     </div>
                   )}
 
+                  {generatedHtml && activeSession?.editMode && (
+                    <div className="flex items-center gap-2 text-sm text-blue-600 bg-blue-50 px-4 py-2 rounded-lg max-w-fit mx-auto mb-4">
+                      <Sparkles className="w-4 h-4" />
+                      Edit Mode Active — Tell me what to change!
+                    </div>
+                  )}
+
                   {generatedHtml && (
                     <div className="mt-8 space-y-4">
                       <div className="flex items-center justify-between">
@@ -742,8 +778,10 @@ export default function App() {
                 <form onSubmit={handleSubmit} className="p-4 md:p-6">
                   <div className="flex items-end gap-3">
                     <textarea
+                      ref={chatTextareaRef}
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
+                      onClick={toggleFullscreen}
                       placeholder="Message Pikoo..."
                       className="flex-1 bg-transparent text-lg resize-none outline-none min-h-12 max-h-32 overflow-y-auto"
                       rows={1}
