@@ -220,10 +220,46 @@ export default function App() {
         process.env.NEXT_PUBLIC_GAME_API_URL ||
         "https://backend.pikoo.ai/game-html/";
 
-      const apiMessages = updatedMessages.map((m) => ({
-        role: m.role === "user" ? "user" : "assistant",
-        content: m.content,
-      }));
+      let apiMessages: { role: string; content: string }[];
+
+      if (currentSession.editMode && currentSession.generatedHtml) {
+        // EDIT MODE: Send only current code + recent conversation
+        const generationMarkerText =
+          "Your game has been generated/updated. Scroll down to play it in the preview below. 🎮👇";
+
+        // Find where the first generation message appeared
+        const generationMsgIndex = updatedMessages.findIndex(
+          (msg) =>
+            msg.role === "ai" &&
+            msg.content.startsWith(
+              "Your game has been generated/updated. Scroll down"
+            )
+        );
+
+        const startIndex =
+          generationMsgIndex !== -1
+            ? generationMsgIndex
+            : updatedMessages.length - 10; // fallback: last few messages
+
+        const recentMessages = updatedMessages.slice(Math.max(0, startIndex));
+
+        apiMessages = [
+          {
+            role: "assistant",
+            content: `CURRENT GAME CODE (full index.html):\n\n${currentSession.generatedHtml.trim()}`,
+          },
+          ...recentMessages.map((m) => ({
+            role: m.role === "user" ? "user" : "assistant",
+            content: m.content,
+          })),
+        ];
+      } else {
+        // CREATION MODE: Send full history
+        apiMessages = updatedMessages.map((m) => ({
+          role: m.role === "user" ? "user" : "assistant",
+          content: m.content,
+        }));
+      }
 
       const res = await fetch(backendUrl, {
         method: "POST",
