@@ -170,18 +170,6 @@ export default function App() {
     setSidebarOpen(false);
   };
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch((err) => {
-        console.error("Failed to enter fullscreen mode:", err);
-      });
-    } else {
-      document.exitFullscreen().catch((err) => {
-        console.error("Failed to exit fullscreen mode:", err);
-      });
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading || !activeSessionId) return;
@@ -218,7 +206,7 @@ export default function App() {
     try {
       const backendUrl =
         process.env.NEXT_PUBLIC_GAME_API_URL ||
-        "https://backend.pikoo.ai/game-html/";
+        "http://localhost:8000/game-html/";
 
       let apiMessages: { role: string; content: string }[];
 
@@ -543,14 +531,14 @@ export default function App() {
                 href="#"
                 className="hover:text-blue-600 font-medium transition"
               >
-                Docs
+                Blogs
               </a>
-              <a
+              {/* <a
                 href="#"
                 className="hover:text-blue-600 font-medium transition"
               >
                 Support
-              </a>
+              </a> */}
             </div>
           </header>
 
@@ -591,19 +579,27 @@ export default function App() {
                 {/* Input Form */}
                 <form onSubmit={handleSubmit} className="w-full">
                   <div className="bg-white rounded-3xl p-6 shadow-2xl border border-slate-200/80 hover:shadow-3xl transition-shadow">
-                    <textarea
-                      ref={textareaRef}
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      onClick={toggleFullscreen}
-                      placeholder="Describe the game you want to build..."
-                      className="w-full bg-transparent text-lg resize-none outline-none min-h-16 max-h-64"
-                      rows={3}
-                    />
+                    <div className="flex items-start gap-3 flex-1">
+                      <textarea
+                        ref={chatTextareaRef}
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        placeholder="Message Pikoo..."
+                        className="flex-1 bg-transparent text-lg resize-none outline-none min-h-12 max-h-32 overflow-y-auto placeholder:text-slate-400"
+                        rows={1}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.shiftKey) {
+                            e.preventDefault();
+                            handleSubmit(e);
+                          }
+                        }}
+                      />
+                     
+                    </div>
 
                     <div className="flex justify-between items-center mt-4 pt-4 border-t border-slate-100">
                       <div className="flex gap-2">
-                        <button
+                        {/* <button
                           type="button"
                           className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 transition"
                         >
@@ -620,7 +616,7 @@ export default function App() {
                           className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium flex items-center gap-2 transition"
                         >
                           <Gamepad2 className="w-4 h-4" /> Genre
-                        </button>
+                        </button> */}
                       </div>
 
                       <div className="flex items-center gap-3">
@@ -814,13 +810,12 @@ export default function App() {
                 <form onSubmit={handleSubmit} className="p-4 md:p-6">
                   <div className="flex items-end gap-3">
                     <textarea
-                      ref={chatTextareaRef}
+                      ref={textareaRef}
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
-                      onClick={toggleFullscreen}
-                      placeholder="Message Pikoo..."
-                      className="flex-1 bg-transparent text-lg resize-none outline-none min-h-12 max-h-32 overflow-y-auto"
-                      rows={1}
+                      placeholder="Describe the game you want to build..."
+                      className="w-full bg-transparent text-lg resize-none outline-none min-h-16 max-h-64"
+                      rows={3}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && !e.shiftKey) {
                           e.preventDefault();
