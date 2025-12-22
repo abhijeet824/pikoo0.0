@@ -206,7 +206,7 @@ export default function App() {
     try {
       const backendUrl =
         process.env.NEXT_PUBLIC_GAME_API_URL ||
-        "http://localhost:8000/game-html/";
+        "https://backend.pikoo.ai/game-html/";
 
       let apiMessages: { role: string; content: string }[];
 
@@ -528,7 +528,7 @@ export default function App() {
             <div className="flex-1" /> {/* Spacer */}
             <div className="flex gap-6 text-slate-600">
               <a
-                href="#"
+                href="/blog"
                 className="hover:text-blue-600 font-medium transition"
               >
                 Blogs
