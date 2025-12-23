@@ -22,6 +22,7 @@ import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { tomorrow } from "react-syntax-highlighter/dist/esm/styles/prism";
 import type { Components } from "react-markdown";
+import Header from "@/components/Header";
 
 interface Message {
   role: "user" | "ai";
@@ -518,14 +519,14 @@ export default function App() {
           </div>
 
           {/* Top Nav */}
-          <header className="absolute top-0 left-0 right-0 h-16 flex items-center justify-between px-4 border-b border-slate-200 bg-white/80 backdrop-blur z-40">
+          {/* <header className="absolute top-0 left-0 right-0 h-16 flex items-center justify-between px-4 border-b border-slate-200 bg-white/80 backdrop-blur z-40">
             <button
               onClick={() => setSidebarOpen(true)}
               className="md:hidden p-2 rounded-lg hover:bg-slate-100"
             >
               <Menu className="w-6 h-6 text-slate-600" />
             </button>
-            <div className="flex-1" /> {/* Spacer */}
+            <div className="flex-1" /> 
             <div className="flex gap-6 text-slate-600">
               <a
                 href="/blog"
@@ -533,14 +534,16 @@ export default function App() {
               >
                 Blogs
               </a>
-              {/* <a
+              <a
                 href="#"
                 className="hover:text-blue-600 font-medium transition"
               >
                 Support
-              </a> */}
+              </a>
             </div>
-          </header>
+          </header> */}
+
+          <Header/>
 
           {/* Content */}
           {!hasStarted ? (
@@ -644,7 +647,7 @@ export default function App() {
               </motion.div>
 
               {/* Fixed Footer Teaser */}
-              <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur border-t border-slate-200 px-8 py-5 flex justify-between items-center z-50 pointer-events-none">
+              {/* <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur border-t border-slate-200 px-8 py-5 flex justify-between items-center z-50 pointer-events-none">
                 <div className="font-semibold pointer-events-auto">
                   Community Creations
                 </div>
@@ -654,7 +657,7 @@ export default function App() {
                 >
                   View Gallery →
                 </a>
-              </div>
+              </div> */}
             </div>
           ) : (
             <>

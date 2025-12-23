@@ -7,7 +7,7 @@ export default function PikooPage() {
   return (
     <>
     <Header/>
-      <main className=" bg-white text-black">
+      <main className=" bg-white text-black py-10">
         <section className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-4xl font-bold mb-4">
             Create & Play with AI Video Game Creator by Pikoo
