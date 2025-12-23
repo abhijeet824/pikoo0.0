@@ -1,9 +1,12 @@
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
 import Link from "next/link";
 import React from "react";
 
 export default function PikooPage() {
   return (
     <>
+    <Header/>
       <main className=" bg-white text-black">
         <section className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-4xl font-bold mb-4">
@@ -203,6 +206,7 @@ export default function PikooPage() {
           </div>
         </section>
       </main>
+      <Footer/>
     </>
   );
 }
