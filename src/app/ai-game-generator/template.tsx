@@ -50,11 +50,10 @@ export default function Teamplate() {
 
   return (
     <>
-   
       <Header />
 
       {/* Hero Section: Improved with better vertical spacing and mobile-friendly text sizes */}
-      <section className="relative min-h-screen bg-white overflow-hidden mt-20">
+      <section className="relative min-h-screen bg-white overflow-hidden mt-20 text-justify">
         {/* Full-bleed background mascot - larger, more subtle, positioned lower */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="relative w-full h-full">
@@ -122,7 +121,7 @@ export default function Teamplate() {
             <h2 className="text-5xl sm:text-6xl lg:text-8xl font-martian-mono text-black leading-tight">
               The Power of Text-to-Game Made Simple
             </h2>
-            <div className="max-w-5xl mx-auto space-y-6 text-lg lg:text-2xl text-black/90">
+            <div className="max-w-5xl mx-auto space-y-6 text-lg lg:text-2xl text-black/90 text-justify">
               <p>
                 Pikoo is a top-tier AI game making tool that takes the hassle
                 out of development. Whether you are a beginner or a veteran
@@ -136,6 +135,17 @@ export default function Teamplate() {
                 putting the focus purely on creativity and concept design.
               </p>
             </div>
+          </div>
+
+          <div>
+            <h2 className="text-4xl sm:text-5xl lg:text-7xl text-center font-martian-mono text-black">
+              3 Steps to Create Your Masterpiece
+            </h2>
+            <p className="mt-8 max-w-4xl mx-auto text-lg lg:text-xl text-black text-justify">
+              The core of the Pikoo platform is a streamlined workflow
+              guaranteed to turn your imagination into reality. Stepping and
+              playing into that reality requires you just three steps.
+            </p>
           </div>
 
           {/* New Layout: Two cards side-by-side on top, one full-width at the bottom */}
@@ -153,7 +163,7 @@ export default function Teamplate() {
                 <h3 className="text-4xl lg:text-5xl font-martian-mono font-bold text-black">
                   Describe Your Game
                 </h3>
-                <p className="text-black/70 text-lg lg:text-xl max-w-md mx-auto">
+                <p className="text-black/70 text-lg lg:text-xl max-w-md mx-auto text-justify">
                   This is the most crucial step, where you define the universe
                   of your game. Simply type any idea you can imagine. Describe
                   your vision, genre, art style, and core mechanics. Our
@@ -178,7 +188,7 @@ export default function Teamplate() {
                 <h3 className="text-4xl lg:text-5xl font-martian-mono font-bold text-black">
                   (Bonus) Add Your Friends as Characters
                 </h3>
-                <p className="text-black/70 text-lg lg:text-xl max-w-md mx-auto">
+                <p className="text-black/70 text-lg lg:text-xl max-w-md mx-auto text-justify">
                   For that extra touch of fun and personalization, Pikoo offers
                   a unique feature: character generation from photographs.
                   Upload photos of your friends, and our cutting-edge AI video
@@ -204,7 +214,7 @@ export default function Teamplate() {
                 <h3 className="text-4xl lg:text-5xl font-martian-mono font-bold text-black">
                   Edit, Play & Share
                 </h3>
-                <p className="text-black/70 text-lg lg:text-xl max-w-3xl mx-auto">
+                <p className="text-black/70 text-lg lg:text-xl max-w-3xl mx-auto text-justify">
                   Once the AI has laid the foundation, you will assume the
                   control, since the resulting AI generated game is fully
                   customizable. The easy game maker software will also help you
@@ -242,7 +252,7 @@ export default function Teamplate() {
                 className="w-full h-auto rounded-xl"
               />
               <p className="text-2xl font-bold text-black">Platformers:</p>
-              <p className="text-black/70 text-base lg:text-lg">
+              <p className="text-black/70 text-base lg:text-lg text-justify">
                 Create classic side-scrolling adventures with complex jumps and
                 power-ups.
               </p>
@@ -256,8 +266,10 @@ export default function Teamplate() {
                 height={600}
                 className="w-full h-auto rounded-xl"
               />
-              <p className="text-2xl font-bold text-black">Adventure Stories:</p>
-              <p className="text-black/70 text-base lg:text-lg">
+              <p className="text-2xl font-bold text-black">
+                Adventure Stories:
+              </p>
+              <p className="text-black/70 text-base lg:text-lg text-justify">
                 Build intricate worlds and narratives with deep lore and
                 exploration.
               </p>
@@ -271,14 +283,16 @@ export default function Teamplate() {
                 height={600}
                 className="w-full h-auto rounded-xl"
               />
-              <p className="text-2xl font-bold text-black">Racing Challenges:</p>
-              <p className="text-black/70 text-base lg:text-lg">
+              <p className="text-2xl font-bold text-black">
+                Racing Challenges:
+              </p>
+              <p className="text-black/70 text-base lg:text-lg text-justify">
                 Design unique tracks and physics for high-speed competition.
               </p>
             </div>
           </div>
 
-          <p className="max-w-4xl mx-auto text-lg lg:text-xl text-black">
+          <p className="max-w-4xl mx-auto text-lg lg:text-xl text-black text-justify">
             Start creating your next viral game today using our powerful AI game
             generator. The possibilities extend far beyond traditional genres,
             allowing you to blend mechanics and create entirely new gaming
@@ -294,7 +308,7 @@ export default function Teamplate() {
             <h2 className="text-4xl sm:text-5xl lg:text-7xl font-martian-mono text-black">
               Be A Part of AI Game Maker Community
             </h2>
-            <p className="mt-8 max-w-4xl mx-auto text-lg lg:text-xl text-black">
+            <p className="mt-8 max-w-4xl mx-auto text-lg lg:text-xl text-black text-justify">
               Our platform is the simplest way to make a game with AI. And
               that’s why we are quickly becoming the global hub for no-code game
               creators. This active community provides support, challenges, and
@@ -307,9 +321,25 @@ export default function Teamplate() {
 
           <div>
             <h2 className="text-4xl sm:text-5xl lg:text-7xl font-martian-mono text-black">
+              Why is Pikoo the Best AI Game Builder?
+            </h2>
+            <p className="mt-8 max-w-4xl mx-auto text-lg lg:text-xl text-black text-justify">
+              There is not a simple answer to that question. It is really an
+              experience that you cannot miss with our AI game creation tools in
+              easy steps. The revolutionary process is centered on making game
+              development instantaneous and accessible. Pikoo serves as your
+              personal AI game builder, managing all the intricate code and
+              design assets from a simple text prompt. This is the fundamental
+              difference: we don't just provide tools; we provide automated
+              creation.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-4xl sm:text-5xl lg:text-7xl font-martian-mono text-black">
               Create AI Games For Free
             </h2>
-            <p className="mt-8 max-w-4xl mx-auto text-lg lg:text-xl text-black">
+            <p className="mt-8 max-w-4xl mx-auto text-lg lg:text-xl text-black text-justify">
               By now, it must be evident to you that Pikoo is more than just an
               easy game maker. We're proud to offer the world's best AI game
               generator for free so you can create, play and share games with
