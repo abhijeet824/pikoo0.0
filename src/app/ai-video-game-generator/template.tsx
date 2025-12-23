@@ -143,9 +143,9 @@ export default function PikooPage() {
 
           <div className="space-y-6">
             <div>
-              <p className="font-bold text-lg">
+              <h3 className="font-bold text-lg">
                 Q: Can you create your own video game in 5 minutes?
-              </p>
+              </h3>
               <p className="text-lg">
                 A: While the initial core game loop is delivered in minutes, the
                 time required depends on the complexity of your vision. Our
@@ -155,9 +155,9 @@ export default function PikooPage() {
             </div>
 
             <div>
-              <p className="font-bold text-lg">
+              <h3 className="font-bold text-lg">
                 Q: How do I create my own video game with Pikoo?
-              </p>
+              </h3>
               <p className="text-lg">
                 A: The process is simple and can be done in three easy steps: 
               </p>
@@ -169,10 +169,10 @@ export default function PikooPage() {
             </div>
 
             <div>
-              <p className="font-bold text-lg">
+              <h3 className="font-bold text-lg">
                 Q: Can I make a video game with AI without any coding or game
                 creation experience?
-              </p>
+              </h3>
               <p className="text-lg">
                 A: Absolutely not! Pikoo is designed to be a no-code, game
                 generating AI tool. You only need to type your idea. This core
@@ -181,9 +181,9 @@ export default function PikooPage() {
             </div>
 
             <div>
-              <p className="font-bold text-lg">
+              <h3 className="font-bold text-lg">
                 Q: Can AI create a game and edit it for me? 
-              </p>
+              </h3>
               <p className="text-lg">
                 A: Yes. While the initial creation is done via our text to game
                 tool, you have complete control to modify it in the app with the
@@ -193,9 +193,9 @@ export default function PikooPage() {
             </div>
 
             <div>
-              <p className="font-bold text-lg">
+              <h3 className="font-bold text-lg">
                 Q: Can I create my own game for free?
-              </p>
+              </h3>
               <p className="text-lg">
                 A: Yes! You can absolutely make your own game for free with the
                 help of in-app credits. This free tier is perfect for students,
