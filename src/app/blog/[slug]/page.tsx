@@ -1,10 +1,10 @@
-// app/blog/[slug]/page.tsx 
+// app/blog/[slug]/page.tsx
 
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";          // ← Add this
+import Link from "next/link"; // ← Add this
 import { notFound } from "next/navigation";
 
 export async function generateStaticParams() {
@@ -46,6 +46,9 @@ export async function generateMetadata({
   return {
     title: yoast?.title || post.title.rendered,
     description: yoast?.description,
+    alternates: {
+      canonical: `https://www.pikoo.ai/blog/${slug}`,
+    },
     openGraph: {
       title: yoast?.og_title || yoast?.title || post.title.rendered,
       description: yoast?.og_description || yoast?.description,
@@ -165,14 +168,7 @@ export default async function PostPage({
 
             {featuredImage && (
               <div className="relative mt-10 w-full h-96 md:h-[500px] rounded-2xl overflow-hidden shadow-xl">
-                <Image
-                  src={featuredImage}
-                  alt={imageAlt}
-                  fill
-                  priority
-                
-                
-                />
+                <Image src={featuredImage} alt={imageAlt} fill priority />
               </div>
             )}
           </header>

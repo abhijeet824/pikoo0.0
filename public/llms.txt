@@ -12,6 +12,7 @@ Pikoo.ai turns your ideas into playable games instantly using advanced AI.
 - [blog](https://www.pikoo.ai/blog)
 - [about](https://www.pikoo.ai/about-us)
 - [game generator](https://www.pikoo.ai/ai-game-generator)
+- [video game generator](https://www.pikoo.ai/ai-video-game-generator)
 
 
 ## Contact
