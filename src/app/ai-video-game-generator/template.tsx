@@ -22,7 +22,7 @@ export default function PikooPage() {
             platform to turn fleeting thoughts into playable realities.
           </p>
 
-          <h2 className="text-3xl font-bold mb-4">
+          <h2 className="text-3xl font-bold mb-4 cursor-pointer">
             Stop Coding. Start Creating.
           </h2>
 

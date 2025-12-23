@@ -399,7 +399,7 @@ export default function App() {
     <div className="flex flex-col h-full">
       <div className="p-4 border-b border-slate-200">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xl font-bold">
+          {/* <div className="flex items-center gap-2 text-xl font-bold">
             <svg viewBox="0 0 24 24" className="w-6 h-6">
               <path
                 d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
@@ -407,7 +407,7 @@ export default function App() {
               />
             </svg>
             <span>Pikoo</span>
-          </div>
+          </div> */}
           <button
             onClick={createNewSession}
             className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg font-medium hover:border-blue-500 hover:text-blue-600 transition-all shadow-sm text-sm"
@@ -446,8 +446,8 @@ export default function App() {
             M
           </div>
           <div>
-            <div className="font-semibold text-sm">Gamegen</div>
-            <div className="text-xs text-slate-500">Pro Gamer Plan</div>
+            <div className="font-semibold text-sm">Pikoo.ai</div>
+            <div className="text-xs text-slate-500">Pro Gamer Plan (Free)</div>
           </div>
         </div>
       </div>
@@ -519,8 +519,8 @@ export default function App() {
           </div>
 
           {/* Top Nav */}
-          {/* <header className="absolute top-0 left-0 right-0 h-16 flex items-center justify-between px-4 border-b border-slate-200 bg-white/80 backdrop-blur z-40">
-            <button
+          <header className="absolute top-0 left-0 right-0 h-16 flex items-center justify-between px-4 border-b border-slate-200 bg-white/80 backdrop-blur z-40">
+            {/* <button
               onClick={() => setSidebarOpen(true)}
               className="md:hidden p-2 rounded-lg hover:bg-slate-100"
             >
@@ -540,10 +540,13 @@ export default function App() {
               >
                 Support
               </a>
-            </div>
-          </header> */}
+            </div> */}
+             <Header/> 
+          </header>
 
-          <Header/>
+ 
+
+        
 
           {/* Content */}
           {!hasStarted ? (
@@ -767,14 +770,14 @@ export default function App() {
                     </div>
                   )}
 
-                  {generatedHtml && activeSession?.editMode && (
+                  {generatedHtml && !isLoading && activeSession?.editMode && (
                     <div className="flex items-center gap-2 text-sm text-blue-600 bg-blue-50 px-4 py-2 rounded-lg max-w-fit mx-auto mb-4">
                       <Sparkles className="w-4 h-4" />
                       Edit Mode Active — Tell me what to change!
                     </div>
                   )}
 
-                  {generatedHtml && (
+                  {generatedHtml && !isLoading && (
                     <div className="mt-8 space-y-4">
                       <div className="flex items-center justify-between">
                         <h2 className="text-xl font-semibold text-slate-900">
