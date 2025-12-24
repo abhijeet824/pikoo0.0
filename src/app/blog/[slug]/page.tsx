@@ -4,8 +4,9 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link"; // ← Add this
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronRight, Home } from "lucide-react"; // Import for consistent icons
 
 export async function generateStaticParams() {
   const res = await fetch(
@@ -15,7 +16,6 @@ export async function generateStaticParams() {
     }
   );
   const posts = await res.json();
-  console.log(`Generating static params for ${posts.length} posts.`);
   return posts.map((post: { slug: string }) => ({ slug: post.slug }));
 }
 
@@ -98,35 +98,23 @@ export default async function PostPage({
     featuredMedia?.title?.rendered ||
     post.title.rendered;
 
-  // Breadcrumb JSON-LD Schema
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://www.pikoo.ai",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "blog",
-        item: "https://www.pikoo.ai/blog",
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: post.title.rendered.replace(/&amp;/g, "&"), // Clean HTML entities
-        item: `https://www.pikoo.ai/blog/${slug}`,
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.pikoo.ai" },
+      { "@type": "ListItem", position: 2, name: "Blog", item: "https://www.pikoo.ai/blog" },
+      { 
+        "@type": "ListItem", 
+        position: 3, 
+        name: post.title.rendered.replace(/&amp;/g, "&"), 
+        item: `https://www.pikoo.ai/blog/${slug}` 
       },
     ],
   };
 
   return (
     <>
-      {/* JSON-LD Breadcrumb Schema */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -134,57 +122,68 @@ export default async function PostPage({
 
       <Header />
 
-      {/* Visual Breadcrumbs */}
-      <nav className="bg-gray-50 border-b border-gray-200">
-        <div className="max-w-4xl mx-auto px-6 lg:px-8 py-4">
-          <ol className="flex items-center space-x-2 text-sm text-gray-600">
-            <li>
-              <Link href="/" className="hover:text-indigo-600 transition">
-                Home
-              </Link>
-            </li>
-            <li className="flex items-center">
-              <span className="mx-2">/</span>
-              <Link href="/blog" className="hover:text-indigo-600 transition">
-                Blog
-              </Link>
-            </li>
-            <li className="flex items-center">
-              <span className="mx-2">/</span>
-              <span className="text-gray-900 font-medium truncate max-w-md">
-                {post.title.rendered.replace(/&amp;/g, "&")}
-              </span>
-            </li>
-          </ol>
-        </div>
-      </nav>
+      {/* Main Container with pt-32 to clear the fixed header */}
+      <main className="min-h-screen bg-white text-slate-900 pt-32 pb-16">
+        <article className="max-w-4xl mx-auto px-6 lg:px-8">
+          
+          {/* Visual Breadcrumbs - Now safely below header inside main */}
+          <nav className="flex items-center gap-2 text-sm text-slate-500 mb-8" aria-label="Breadcrumb">
+            <Link href="/" className="hover:text-[#155dfc] transition-colors flex items-center gap-1">
+              <Home size={14} /> Home
+            </Link>
+            <ChevronRight size={14} className="text-slate-300" />
+            <Link href="/blog" className="hover:text-[#155dfc] transition-colors">
+              Blog
+            </Link>
+            <ChevronRight size={14} className="text-slate-300" />
+            <span className="font-medium text-[#155dfc] truncate max-w-[200px] md:max-w-md">
+              {post.title.rendered.replace(/&amp;/g, "&")}
+            </span>
+          </nav>
 
-      <main className="min-h-screen bg-gray-50 text-gray-900 pt-8 pb-16">
-        <article className="max-w-4xl mx-auto px-6 lg:px-8 text-black">
           <header className="mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 leading-tight tracking-tighter">
               {post.title.rendered}
             </h1>
+            
+            <div className="flex items-center gap-4 mt-6 text-sm text-slate-500 font-medium">
+                <span className="bg-blue-50 text-[#155dfc] px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+                    Pikoo AI Blog
+                </span>
+                <span>•</span>
+                <time>{new Date(post.date).toLocaleDateString('en-IN', { dateStyle: 'medium' })}</time>
+            </div>
 
             {featuredImage && (
-              <div className="relative mt-10 w-full h-96 md:h-[500px] rounded-2xl overflow-hidden shadow-xl">
-                <Image src={featuredImage} alt={imageAlt} fill priority />
+              <div className="relative mt-10 w-full h-96 md:h-[550px] rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-100">
+                <Image 
+                    src={featuredImage} 
+                    alt={imageAlt} 
+                    fill 
+                    priority 
+                    className="object-cover"
+                />
               </div>
             )}
           </header>
 
+          {/* Article Body */}
           <div
-            className="prose prose-lg max-w-none text-black 
-             prose-headings:font-bold 
+            className="prose prose-lg max-w-none text-slate-800 
+             prose-headings:text-slate-900 prose-headings:font-black prose-headings:tracking-tight
              prose-h1:text-4xl prose-h1:mb-8 prose-h1:mt-12
              prose-h2:text-3xl prose-h2:mb-6 prose-h2:mt-10
              prose-h3:text-2xl prose-h3:mb-4 prose-h3:mt-8
-             prose-a:text-indigo-600 hover:prose-a:underline 
-             prose-img:rounded-xl prose-blockquote:border-l-indigo-500 prose-blockquote:bg-indigo-50"
+             prose-p:leading-relaxed prose-p:text-slate-600
+             prose-a:text-[#155dfc] prose-a:no-underline hover:prose-a:underline font-medium
+             rose-img:rounded-4xl prose-img:shadow-lg
+             prose-blockquote:border-l-[#155dfc] prose-blockquote:bg-blue-50/50 prose-blockquote:rounded-r-2xl prose-blockquote:py-2 prose-blockquote:px-6
+             prose-strong:text-slate-900"
             dangerouslySetInnerHTML={{ __html: contentHtml }}
           />
         </article>
       </main>
+      
       <Footer />
     </>
   );
