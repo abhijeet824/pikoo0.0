@@ -6,9 +6,9 @@ const Page = () => {
   return (
     <>
       <Header />
-      <div className=" pt-20">
-        <div className="max-w-4xl mx-auto px-4 py-5 min-h-screen  text-gray-100">
-          <h1 className="md:text-5xl font-bold text-3xl font-600 mb-10 text-white">
+      <div className=" pt-20 text-black bg-white">
+        <div className="max-w-4xl mx-auto px-4 py-5 min-h-screen  textblack">
+          <h1 className="md:text-5xl font-bold text-3xl font-600 mb-10 text-black">
             Standards on Child Sexual Abuse and Exploitation (CSAE)
           </h1>
 
