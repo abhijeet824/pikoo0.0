@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Martian_Mono } from "next/font/google";
 import Script from "next/script";
-
 import "./globals.css";
+
+import FloatingGenerateButton from "@/components/FloatingButton";
 
 const martianMono = Martian_Mono({
   subsets: ["latin"],
@@ -11,14 +12,13 @@ const martianMono = Martian_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.pikoo.ai"), // Important: Set your base URL here
+  metadataBase: new URL("https://www.pikoo.ai"),
   alternates: {
-    canonical: "./", // This adds <link rel="canonical" href="current-page-url" /> on every page
+    canonical: "./",
   },
   title: "Make Your Own AI Game Generated From Text for Free with Pikoo.ai",
   description:
     "Create your own game for free with Pikoo.ai. Turn text into playable games instantly using our powerful AI game generator. No coding required — it’s easy, fast, and fun.",
-  // Add other metadata if needed
 };
 
 const organizationSchema = {
@@ -26,9 +26,8 @@ const organizationSchema = {
   "@type": "Organization",
   name: "Pikoo.ai",
   url: "https://www.pikoo.ai",
-  logo: "https://www.pikoo.ai/logo.png", // Replace with your actual logo URL if available
+  logo: "https://www.pikoo.ai/logo.png",
   sameAs: [
-    // Add your social profiles here, e.g.:
     "https://www.instagram.com/pikoo.ai",
     "https://x.com/PikooAi",
     "https://www.youtube.com/@PikooAI",
@@ -45,7 +44,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        {/* Organization Schema (JSON-LD) */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -63,7 +61,6 @@ export default function RootLayout({
           `}
         </script>
 
-        {/* Google tag (gtag.js) */}
         <Script
           async
           src="https://www.googletagmanager.com/gtag/js?id=G-C8GJWDXE2X"
@@ -83,7 +80,12 @@ export default function RootLayout({
         />
       </head>
 
-      <body className={martianMono.className}>{children}</body>
+      <body className={martianMono.className}>
+        {children}
+        
+        {/* 2. Place it here so it's on every page */}
+        <FloatingGenerateButton /> 
+      </body>
     </html>
   );
 }

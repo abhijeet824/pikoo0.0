@@ -13,7 +13,7 @@ export default function PikooPage() {
             Create & Play with AI Video Game Creator by Pikoo
           </h1>
 
-          <p className="text-lg mb-8">
+          <p className="text-lg mb-8 text-justify">
             Pikoo is the most accessible AI video game creation tool available,
             empowering anyone to be a game developer with absolutely no coding
             experience. Our cutting-edge video game creator harnesses the power
@@ -26,7 +26,7 @@ export default function PikooPage() {
             Stop Coding. Start Creating.
           </h2>
 
-          <p className="text-lg mb-8">
+          <p className="text-lg mb-8 text-justify">
             The days of wrestling with complicated code languages, frustrating
             engine setups, and spending months on a basic prototype are over. 
             Pikoo lets you skip the tedious steps of traditional game
@@ -44,7 +44,7 @@ export default function PikooPage() {
             Pikoo is designed to demolish the barriers to create games. How?
           </p>
 
-          <ul className="list-disc pl-8 space-y-4 mb-12 text-lg">
+          <ul className="list-disc pl-8 space-y-4 mb-12 text-lg text-justify">
             <li>
               <strong>No Coding Required</strong>
               <br />
@@ -78,7 +78,7 @@ export default function PikooPage() {
             AI Video Game Maker: From Text to Play in Three Steps
           </h2>
 
-          <p className="text-lg mb-8">
+          <p className="text-lg mb-8 text-justify">
             The core magic of Pikoo lies in its intuitive workflow. It is the
             fastest path from imagination to gameplay. All you have to do is
             follow three steps to create the game of your dreams.
@@ -89,7 +89,7 @@ export default function PikooPage() {
               <h3 className="text-2xl font-bold mb-2">
                 Step 1: Describe Your Vision
               </h3>
-              <p className="text-lg">
+              <p className="text-lg text-justify">
                 This is where your journey begins. Simply type any idea you can
                 imagine. Do you want a retro space shooter? A dark fantasy
                 role-playing game? A cute, pixel-art platformer? Describe your
@@ -105,7 +105,7 @@ export default function PikooPage() {
               <h3 className="text-2xl font-bold mb-2">
                 Step 2: Add Your Personal Touch
               </h3>
-              <p className="text-lg">
+              <p className="text-lg text-justify">
                 While the AI video game generator establishes the foundation,
                 you take on the hat of the artist perfecting their masterpiece.
                 Use the tool to make your game truly unique. Inject personality
@@ -121,7 +121,7 @@ export default function PikooPage() {
               <h3 className="text-2xl font-bold mb-2">
                 Step 3: Edit, Play & Share
               </h3>
-              <p className="text-lg">
+              <p className="text-lg text-justify">
                 The resulting AI generated game is fully customizable within our
                 intuitive editor. This is where you become the director. Tweak
                 levels, move objects, and add power-ups - all without writing a
@@ -136,7 +136,7 @@ export default function PikooPage() {
             Frequently Asked Questions
           </h2>
 
-          <p className="text-lg mb-8">
+          <p className="text-lg mb-8 text-justify">
             We understand you may have questions about this powerful new
             approach to video game creation.
           </p>
@@ -146,7 +146,7 @@ export default function PikooPage() {
               <h3 className="font-bold text-lg">
                 Q: Can you create your own video game in 5 minutes?
               </h3>
-              <p className="text-lg">
+              <p className="text-lg text-justify">
                 A: While the initial core game loop is delivered in minutes, the
                 time required depends on the complexity of your vision. Our
                 text-to-game AI engine interprets your prompt and builds a
@@ -173,7 +173,7 @@ export default function PikooPage() {
                 Q: Can I make a video game with AI without any coding or game
                 creation experience?
               </h3>
-              <p className="text-lg">
+              <p className="text-lg text-justify">
                 A: Absolutely not! Pikoo is designed to be a no-code, game
                 generating AI tool. You only need to type your idea. This core
                 principle ensures our platform is accessible to everyone.
@@ -184,7 +184,7 @@ export default function PikooPage() {
               <h3 className="font-bold text-lg">
                 Q: Can AI create a game and edit it for me? 
               </h3>
-              <p className="text-lg">
+              <p className="text-lg text-justify">
                 A: Yes. While the initial creation is done via our text to game
                 tool, you have complete control to modify it in the app with the
                 same procedure. You can change assets, level layouts, and game
@@ -196,7 +196,7 @@ export default function PikooPage() {
               <h3 className="font-bold text-lg">
                 Q: Can I create my own game for free?
               </h3>
-              <p className="text-lg">
+              <p className="text-lg text-justify">
                 A: Yes! You can absolutely make your own game for free with the
                 help of in-app credits. This free tier is perfect for students,
                 hobbyists, and anyone eager to test the power of the AI video

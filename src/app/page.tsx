@@ -81,7 +81,7 @@ export default function Home() {
                   From Text
                 </h1>
 
-                <p className="mt-8 sm:mt-12 lg:mt-28 text-base sm:text-lg text-black mix-blend-difference font-medium leading-relaxed max-w-sm">
+                <p className="mt-8 sm:mt-12 lg:mt-28 text-base text-justify sm:text-lg text-black mix-blend-difference font-medium leading-relaxed max-w-sm">
                   Turn your wild ideas into a playable AI generated game
                   instantly. Make Your Own Game for Free with the world’s best
                   AI Game Generator!
@@ -114,7 +114,7 @@ export default function Home() {
                 <h2 className="text-2xl sm:text-3xl lg:text-3xl text-black font-martian-mono">
                   In addition to fast game creation
                 </h2>
-                <p className="text-sm sm:text-base text-black/60 mt-3">
+                <p className="text-sm sm:text-base text-black/60 mt-3 text-justify">
                   Our platform is the fastest way to turn a simple concept into
                   a finished game, leveraging the best gaming AI technology
                   available. Start Creating Now - It’s the easiest text-to-game
@@ -129,10 +129,10 @@ export default function Home() {
       {/* Features Section */}
       <section id="#what-pikoo-can-do" className="py-16 sm:py-24 lg:py-48 bg-white">
         <div className="max-w-11/12 mx-auto px-6 sm:px-8 lg:px-16">
-          <h2 className="text-center text-3xl sm:text-4xl lg:text-7xl tracking-tighter mb-14 sm:mb-20 lg:mb-32 font-martian-mono text-black">
+          <h2 className="text-justify text-3xl sm:text-4xl lg:text-7xl tracking-tighter mb-14 sm:mb-20 lg:mb-32 font-martian-mono text-black">
             The Power of Text to Game Made Simple
           </h2>
-           <p className="text-center text-black max-w-7xl mx-auto mb-18">
+           <p className=" text-black max-w-7xl mx-auto mb-18 text-justify">
               Pikoo is a revolutionary AI game maker free platform that empowers
               anyone to become a game developer. Our three-step process
               harnesses our cutting-edge AI game generator to bring your vision
@@ -142,7 +142,7 @@ export default function Home() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-24">
             {/* Left Column */}
-            <div className="space-y-12 lg:space-y-16 text-center">
+            <div className="space-y-12 lg:space-y-16 text-justify">
               <div className="flex flex-col md:items-start items-center justify-start ">
                 <Image
                   src="/feature1.png"
@@ -154,7 +154,7 @@ export default function Home() {
                 <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono text-left font-bold">
                   Describe Your Game
                 </h3>
-                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
+                <p className="mt-3 sm:mt-4 text-justify text-base sm:text-lg text-black/70 md:text-justify ">
                   Type any idea you can imagine - Our text to game AI engine
                   immediately interprets your prompt and builds a complete,
                   playable AI text game. The ultimate text-to-game generator is
@@ -162,7 +162,7 @@ export default function Home() {
                   you.
                 </p>
               </div>
-              <div className="flex flex-col md:items-start items-center justify-start ">
+              <div className="flex flex-col md:items-start text-justify justify-start ">
                 <Image
                   src="/feature3.png"
                   width={230}
@@ -170,10 +170,10 @@ export default function Home() {
                   alt="Add your friends as Characters"
                   className="w-full max-w-[230px] h-auto"
                 />
-                <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono md:text-left text-center font-bold">
+                <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono md:text-justify text-justify font-bold">
                   Add Your Friends as Characters
                 </h3>
-                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
+                <p className="mt-3 sm:mt-4 text-base text-justify sm:text-lg text-black/70 md:text-justify ">
                   Create a truly personalized artificial intelligence game.
                   Upload photos of your friends, and our cutting-edge game AI
                   generator converts them into funny, cute, or heroic in-game
@@ -183,7 +183,7 @@ export default function Home() {
             </div>
 
             {/* Center Big Message */}
-            <div className="flex flex-col items-center justify-center text-center lg:scale-110 mt-10 lg:mt-0">
+            <div className="flex flex-col items-center justify-center text-justify lg:scale-110 mt-10 lg:mt-0">
               <Image
                 src="/feature5.png"
                 alt="Retro Boxman"
@@ -194,7 +194,7 @@ export default function Home() {
             </div>
 
             {/* Right Column */}
-            <div className="space-y-12 lg:space-y-16 text-center flex-col justify-between mt-10 lg:mt-0">
+            <div className="space-y-12 lg:space-y-16 text-justify flex-col justify-between mt-10 lg:mt-0">
               <div className="flex flex-col md:items-start items-center justify-start ">
                 <Image
                   src="/feature2.png"
@@ -206,7 +206,7 @@ export default function Home() {
                 <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono text-left font-bold">
                   Edit, Play & Share
                 </h3>
-                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
+                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-justify text-justify">
                   The resulting AI generated game is fully customizable. Tweak
                   levels, move objects, and add power-ups - all without writing
                   a single line of code. Once it's perfect, share the game and
@@ -225,7 +225,7 @@ export default function Home() {
                 <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl lg:text-4xl text-black font-martian-mono text-left font-bold">
                   Share the Game
                 </h3>
-                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-left text-center">
+                <p className="mt-3 sm:mt-4 text-base sm:text-lg text-black/70 md:text-justify text-justify">
                   Send your game to your group chat, challenge your squad, and
                   see who scores the highest. More plays = more creator credits
                   for you!
@@ -239,7 +239,7 @@ export default function Home() {
       {/* What You Can Make Section */}
       <section className="pb-20 sm:pb-32 lg:pb-48 bg-white w-full h-full">
         <div className="max-w-11/12 mx-auto px-6 sm:px-8 lg:px-16">
-          <h3 className="text-center text-3xl sm:text-4xl lg:text-7xl leading-tight mb-10 sm:mb-14 lg:mb-20 text-black font-medium">
+          <h3 className="text-justify text-3xl sm:text-4xl lg:text-7xl leading-tight mb-10 sm:mb-14 lg:mb-20 text-black font-medium">
             What You Can Make <br /> With Pikoo
           </h3>
 
@@ -268,7 +268,7 @@ export default function Home() {
             </div>
 
             {/* Center Big Message */}
-            <div className="flex flex-col items-center justify-between text-center lg:scale-110 text-black mt-10 lg:mt-0">
+            <div className="flex flex-col items-center justify-between text-justify lg:scale-110 text-black mt-10 lg:mt-0">
               <div className="pt-10 sm:pt-20 lg:pt-40">
                 <h3 className="text-2xl sm:text-3xl lg:text-4xl font-medium pb-6 sm:pb-10">
                   Adventure Games
@@ -311,7 +311,7 @@ export default function Home() {
             </div>
 
             {/* Right Column */}
-            <div className="space-y-16 text-center flex-col justify-between mt-10 lg:mt-0">
+            <div className="space-y-16 text-justify flex-col justify-between mt-10 lg:mt-0">
               <div className="flex flex-col items-center lg:items-start justify-between">
                 <Image
                   src="/fig4.png"
@@ -330,7 +330,7 @@ export default function Home() {
       <section id="faqs" className="py-20 sm:py-32 bg-white">
         <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
           {/* Header */}
-          <div className="text-center mb-12 sm:mb-16">
+          <div className="text-justify mb-12 sm:mb-16">
             <Image
               src="/fig5.png"
               width={200}

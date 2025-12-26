@@ -5,6 +5,17 @@ const nextConfig: NextConfig = {
   // 1. Silence Turbopack warning in Next.js 16+
   turbopack: {},
 
+   async redirects() {
+    return [
+      // Basic redirect
+      {
+        source: '/blog/hello-world',
+        destination: '/',
+        permanent: true,
+      }
+    ]
+  },
+
   // 2. Allow images from your WordPress blog
   images: {
     remotePatterns: [
