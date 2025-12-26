@@ -28,7 +28,6 @@ const config: Config = {
         '100%': { top: '0px', left: '0px' },
       },
     },
-
   },
 
   plugins: [require("@tailwindcss/typography")],
