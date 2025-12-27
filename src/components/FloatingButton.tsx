@@ -9,33 +9,50 @@ import Link from "next/link";
 const FloatingGenerateButton = () => {
   const pathname = usePathname();
 
-  // Add any routes here where the button should be HIDDEN
-  const excludedRoutes = [
-    "/ai-game-creator"
-  ];
-
-  // Check if the current pathname is in the excluded list
-  // .includes(pathname) works for exact matches
+  const excludedRoutes = ["/ai-game-creator"];
   const isExcluded = excludedRoutes.includes(pathname);
 
   return (
     <AnimatePresence>
       {!isExcluded && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-90 w-full max-w-fit px-4">
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-90 w-full max-w-fit px-4 pointer-events-none">
           <motion.div
+            className="pointer-events-auto"
             initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
+            animate={{ 
+              y: 0, 
+              opacity: 1,
+              // Heartbeat scale effect
+              scale: [1, 1.05, 1],
+              // Glowing pulse effect
+              boxShadow: [
+                "0_20px_50px_rgba(21,93,252,0.3)",
+                "0_20px_60px_rgba(21,93,252,0.6)",
+                "0_20px_50px_rgba(21,93,252,0.3)"
+              ]
+            }}
             exit={{ y: 100, opacity: 0 }}
-            whileHover={{ scale: 1.05 }}
+            whileHover={{ scale: 1.1, boxShadow: "0_20px_70px_rgba(21,93,252,0.7)" }}
             whileTap={{ scale: 0.95 }}
             transition={{ 
-              type: "spring", 
-              stiffness: 260, 
-              damping: 20 
+              // Initial entrance transition
+              y: { type: "spring", stiffness: 260, damping: 20 },
+              opacity: { duration: 0.2 },
+              // Heartbeat loop transition
+              scale: {
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut"
+              },
+              boxShadow: {
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }
             }}
           >
             <Link href="/ai-game-creator">
-              <button className="relative group flex items-center gap-3 bg-[#155dfc] text-white px-8 py-4 rounded-4xl shadow-[0_20px_50px_rgba(21,93,252,0.3)] hover:shadow-[0_20px_60px_rgba(21,93,252,0.5)] transition-all duration-300 border border-white/20 overflow-hidden">
+              <button className="relative group flex items-center gap-3 bg-[#155dfc] text-white px-8 py-4 rounded-4xl border border-white/20 overflow-hidden">
                 {/* Shimmer Effect Layer */}
                 <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] pointer-events-none" />
                 

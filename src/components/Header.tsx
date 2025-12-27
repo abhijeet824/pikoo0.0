@@ -34,7 +34,7 @@ const Header: React.FC = () => {
   }, [mobileMenuOpen]);
 
   const NAV_ITEMS = [
-    { label: "What Pikoo can do", href: "/#what-pikoo-can-do" },
+    { label: "Try Pikoo", href: "/ai-game-creator" },
     { label: "About us", href: "/about-us" },
     { label: "FAQs", href: "/#faqs" },
     { label: "Blog", href: "/blog" },
@@ -85,7 +85,7 @@ const Header: React.FC = () => {
             <Link href="/ai-game-creator">
               <button className="relative group overflow-hidden rounded-full bg-[#155dfc] px-6 py-2.5 text-white shadow-[0_0_20px_-5px_#155dfc] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_-5px_#155dfc]">
                 {/* Shine Effect */}
-                <span className="absolute inset-0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent z-10" />
+                <span className="absolute inset-0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] bg-linear-to-r from-transparent via-white/20 to-transparent z-10" />
                 
                 <div className="relative z-20 flex items-center gap-2 font-bold tracking-wide">
                   <span>Generate Game</span>
@@ -106,7 +106,7 @@ const Header: React.FC = () => {
           {/* MOBILE HAMBURGER */}
           <div className="md:hidden flex items-center gap-4">
              {/* Small Generate Button for Mobile Header (Optional, keeps it visible) */}
-            <Link href="/ai-game-creator" className="md:hidden">
+            <Link href="/generate-game" className="md:hidden">
                 <div className="w-8 h-8 rounded-full bg-[#155dfc] flex items-center justify-center text-white shadow-lg shadow-blue-500/40">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
                       <path d="M11.983 1.907a.75.75 0 00-1.292-.657l-8.5 9.5A.75.75 0 002.75 12h6.572l-1.289 6.093a.75.75 0 001.292.657l8.5-9.5A.75.75 0 0017.25 8h-6.572l1.305-6.093z" />
@@ -167,7 +167,7 @@ const Header: React.FC = () => {
           <div className="h-px w-12 bg-gray-200 my-4" />
 
           {/* Huge Mobile CTA */}
-          <Link href="/ai-game-creator" onClick={() => setMobileMenuOpen(false)}>
+          <Link href="/generate-game" onClick={() => setMobileMenuOpen(false)}>
             <button className="bg-[#155dfc] text-white text-xl font-bold px-8 py-4 rounded-full shadow-xl shadow-blue-500/30 active:scale-95 transition-transform">
               Generate Game ⚡
             </button>

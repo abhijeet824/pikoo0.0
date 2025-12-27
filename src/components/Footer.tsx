@@ -38,7 +38,7 @@ const Footer = () => {
           <div className="text-center lg:text-left max-w-2xl">
             <h2 className="text-4xl sm:text-6xl lg:text-8xl font-black leading-none tracking-tight">
               Let the <br />
-              <span className="relative inline-block text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-100 to-white">
+              <span className="relative inline-block text-transparent bg-clip-text bg-linear-to-r from-white via-blue-100 to-white">
                 creativity
               </span>{" "}
               begin!
@@ -81,7 +81,7 @@ const Footer = () => {
         <div className="flex flex-col lg:flex-row items-center justify-between w-full mt-10 gap-8 lg:gap-0">
           
           {/* Logo */}
-          <div className="flex-shrink-0">
+          <div className="shrink-0">
             <Image
               src="/logowhite.png"
               width={100}

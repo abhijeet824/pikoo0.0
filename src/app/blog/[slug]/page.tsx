@@ -29,7 +29,7 @@ export async function generateStaticParams() {
 async function getPostBySlug(slug: string) {
   const res = await fetch(
     `https://blogs.pikoo.ai/wp-json/wp/v2/posts?slug=${slug}&_embed`,
-    { next: { revalidate: 3600 } }
+    { next: { revalidate: 360 } }
   );
   if (!res.ok) return null;
   const posts = await res.json();
@@ -228,7 +228,7 @@ export default async function PostPage({
           <div className="max-w-2xl mx-auto">
             <div className="flex items-start gap-6">
               <div className="shrink-0">
-                <div className="w-20 h-20 rounded-2xl overflow-hidden ring-2 ring-slate-200 bg-gradient-to-br from-blue-50 to-indigo-50">
+                <div className="w-20 h-20 rounded-2xl overflow-hidden ring-2 ring-slate-200 bg-linear-to-br from-blue-50 to-indigo-50">
                   <Image
                     src="/logo.png"
                     alt={AUTHOR_DATA.name}

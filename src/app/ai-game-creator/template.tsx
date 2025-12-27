@@ -23,7 +23,6 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { tomorrow } from "react-syntax-highlighter/dist/esm/styles/prism";
 import type { Components } from "react-markdown";
 import Header from "@/components/Header";
-
 interface Message {
   role: "user" | "ai";
   content: string;
