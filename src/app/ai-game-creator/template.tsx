@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Send, Sparkles, Globe, MessageSquare, Loader2, Copy, Check, X } from "lucide-react";
+import { Plus, Send, Sparkles, Globe, MessageSquare, Loader2, Copy, Check, X, Menu } from "lucide-react";
 import { motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -51,6 +51,16 @@ export default function App() {
   return (
     <div className="flex h-screen bg-white text-slate-900 overflow-hidden">
       <svg width="0" height="0"><defs><linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#2b7fff" /><stop offset="100%" stopColor="#60a5fa" /></linearGradient></defs></svg>
+      
+      {!sidebarOpen && (
+        <button 
+          onClick={() => setSidebarOpen(true)} 
+          className="fixed bottom-6 left-6 z-50 md:hidden w-12 h-12 bg-white border border-slate-200 rounded-full shadow-xl flex items-center justify-center text-slate-600 hover:text-blue-600 transition-all"
+        >
+          <Menu className="w-6 h-6" />
+        </button>
+      )}
+
       <aside className="hidden md:block w-64 bg-slate-50 border-r border-slate-200 flex-col"><SidebarContent /></aside>
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
@@ -139,8 +149,9 @@ export default function App() {
                       <h2 className="text-xl font-semibold text-slate-900">Live Game Preview</h2>
                       <button onClick={() => { const blob = new Blob([generatedHtml], { type: "text/html" }); const url = URL.createObjectURL(blob); window.open(url, "_blank"); }} className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-medium">Open Game</button>
                     </div>
-                    <div className="border border-slate-300 rounded-xl overflow-hidden bg-white shadow-md">
-                      <iframe title="Generated Game Preview" srcDoc={generatedHtml} sandbox="allow-scripts allow-same-origin" className="w-full h-[400px] md:h-[600px] bg-white" />
+                    {/* Hidden on mobile, visible on desktop */}
+                    <div className="hidden md:block border border-slate-300 rounded-xl overflow-hidden bg-white shadow-md">
+                      <iframe title="Generated Game Preview" srcDoc={generatedHtml} sandbox="allow-scripts allow-same-origin" className="w-full h-[600px] bg-white" />
                     </div>
                     {deployedUrl && (
                       <div className="flex items-center justify-center gap-2 text-sm text-blue-600 bg-blue-50 px-4 py-2 rounded-lg max-w-fit mx-auto">
