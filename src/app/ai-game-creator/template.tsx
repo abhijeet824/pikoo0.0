@@ -23,6 +23,8 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { tomorrow } from "react-syntax-highlighter/dist/esm/styles/prism";
 import type { Components } from "react-markdown";
 import Header from "@/components/Header";
+import { v4 as uuidv4 } from 'uuid'; // NEW: Import for UUID generation
+
 interface Message {
   role: "user" | "ai";
   content: string;
@@ -33,9 +35,11 @@ interface ChatSession {
   title: string;
   messages: Message[];
   generatedHtml: string | null;
-  editMode: boolean; // ← NEW
+  editMode: boolean;
   createdAt: number;
   updatedAt: number;
+  uuid?: string; // NEW: Optional UUID for deployment
+  deployedUrl?: string; // NEW: Stores the live deployed URL after success
 }
 
 const SESSIONS_KEY = "pikooSessions";
@@ -43,6 +47,7 @@ const ACTIVE_SESSION_KEY = "pikooActiveSessionId";
 
 function createDefaultSession(): ChatSession {
   const id = Date.now().toString();
+  const uuid = uuidv4(); // NEW: Generate UUID immediately
   return {
     id,
     title: "New Game Project",
@@ -54,9 +59,10 @@ function createDefaultSession(): ChatSession {
       },
     ],
     generatedHtml: null,
-    editMode: false, // ← NEW: starts false
+    editMode: false,
     createdAt: Date.now(),
     updatedAt: Date.now(),
+    uuid, // NEW
   };
 }
 
@@ -75,7 +81,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [isMounted, setIsMounted] = useState(false); // Added to prevent hydration issues
+  const [isMounted, setIsMounted] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const chatTextareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -86,6 +92,7 @@ export default function App() {
     activeSession.messages.some((m) => m.role === "user");
   const messages: Message[] = activeSession?.messages ?? [];
   const generatedHtml = activeSession?.generatedHtml ?? null;
+  const deployedUrl = activeSession?.deployedUrl ?? null; // NEW
 
   // Load sessions (client-only)
   useEffect(() => {
@@ -96,8 +103,13 @@ export default function App() {
 
       if (saved) {
         const parsed: ChatSession[] = JSON.parse(saved);
-        setSessions(parsed);
-        setActiveSessionId(active || parsed[0]?.id || null);
+        // NEW: Backfill UUID for old sessions if missing
+        const updatedParsed = parsed.map(s => ({
+          ...s,
+          uuid: s.uuid || uuidv4(),
+        }));
+        setSessions(updatedParsed);
+        setActiveSessionId(active || updatedParsed[0]?.id || null);
       } else {
         const defaultSession = createDefaultSession();
         setSessions([defaultSession]);
@@ -168,6 +180,72 @@ export default function App() {
   const selectSession = (id: string) => {
     setActiveSessionId(id);
     setSidebarOpen(false);
+  };
+
+  // NEW: Function to deploy the game HTML to backend
+  const deployGame = async (sessionId: string) => {
+    const session = sessions.find((s) => s.id === sessionId);
+    if (!session?.generatedHtml || !session.uuid) return;
+
+    try {
+      const deployUrl =
+        process.env.NEXT_PUBLIC_DEPLOY_API_URL ||
+        "https://backend.pikoo.ai/api/deploy/"; // NEW: Assume this env var or default URL
+
+      const res = await fetch(deployUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          uuid: session.uuid,
+          html: session.generatedHtml,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`Deploy failed: ${res.statusText}`);
+      }
+
+      const data = await res.json();
+      const url = data.url; // Expect { url: "https://game.pikoo.ai/<uuid>/" }
+
+      // Save deployed URL to session
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === sessionId
+            ? {
+                ...s,
+                deployedUrl: url,
+                messages: [
+                  ...s.messages,
+                  { role: "ai", content: `Game deployed! Share it here: ${url}` },
+                ],
+                updatedAt: Date.now(),
+              }
+            : s
+        )
+      );
+    } catch (err: any) {
+      // Show error in chat
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === sessionId
+            ? {
+                ...s,
+                messages: [
+                  ...s.messages,
+                  {
+                    role: "ai",
+                    content: `Deploy error: ${err.message}. The preview still works locally.`,
+                  },
+                ],
+                updatedAt: Date.now(),
+              }
+            : s
+        )
+      );
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -256,7 +334,7 @@ export default function App() {
         },
         body: JSON.stringify({
           messages: apiMessages,
-          edit_mode: currentSession.editMode, // ← SEND THIS
+          edit_mode: currentSession.editMode,
         }),
       });
 
@@ -364,11 +442,15 @@ export default function App() {
             ...s,
             messages: newMessages,
             generatedHtml: html,
-            editMode: isFirstHtml ? true : s.editMode, // ← Activate only on first HTML
+            editMode: isFirstHtml ? true : s.editMode,
             updatedAt: Date.now(),
           };
         })
       );
+
+      // NEW: Auto-deploy on every HTML generation/update
+      await deployGame(sessionId);
+
     } catch (err: any) {
       setSessions((prev) =>
         prev.map((s) =>
@@ -398,15 +480,6 @@ export default function App() {
     <div className="flex flex-col h-full">
       <div className="p-4 border-b border-slate-200">
         <div className="flex items-center justify-between">
-          {/* <div className="flex items-center gap-2 text-xl font-bold">
-            <svg viewBox="0 0 24 24" className="w-6 h-6">
-              <path
-                d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
-                fill="url(#brandGradient)"
-              />
-            </svg>
-            <span>Pikoo</span>
-          </div> */}
           <button
             onClick={createNewSession}
             className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg font-medium hover:border-blue-500 hover:text-blue-600 transition-all shadow-sm text-sm"
@@ -519,33 +592,8 @@ export default function App() {
 
           {/* Top Nav */}
           <header className="absolute top-0 left-0 right-0 h-16 flex items-center justify-between px-4 border-b border-slate-200 bg-white/80 backdrop-blur z-40">
-            {/* <button
-              onClick={() => setSidebarOpen(true)}
-              className="md:hidden p-2 rounded-lg hover:bg-slate-100"
-            >
-              <Menu className="w-6 h-6 text-slate-600" />
-            </button>
-            <div className="flex-1" /> 
-            <div className="flex gap-6 text-slate-600">
-              <a
-                href="/blog"
-                className="hover:text-blue-600 font-medium transition"
-              >
-                Blogs
-              </a>
-              <a
-                href="#"
-                className="hover:text-blue-600 font-medium transition"
-              >
-                Support
-              </a>
-            </div> */}
              <Header/> 
           </header>
-
- 
-
-        
 
           {/* Content */}
           {!hasStarted ? (
@@ -604,24 +652,6 @@ export default function App() {
 
                     <div className="flex justify-between items-center mt-4 pt-4 border-t border-slate-100">
                       <div className="flex gap-2">
-                        {/* <button
-                          type="button"
-                          className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 transition"
-                        >
-                          <Upload className="w-5 h-5 text-slate-600" />
-                        </button>
-                        <button
-                          type="button"
-                          className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium flex items-center gap-2 transition"
-                        >
-                          <Sparkles className="w-4 h-4" /> Assets
-                        </button>
-                        <button
-                          type="button"
-                          className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium flex items-center gap-2 transition"
-                        >
-                          <Gamepad2 className="w-4 h-4" /> Genre
-                        </button> */}
                       </div>
 
                       <div className="flex items-center gap-3">
@@ -648,18 +678,6 @@ export default function App() {
                 </form>
               </motion.div>
 
-              {/* Fixed Footer Teaser */}
-              {/* <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur border-t border-slate-200 px-8 py-5 flex justify-between items-center z-50 pointer-events-none">
-                <div className="font-semibold pointer-events-auto">
-                  Community Creations
-                </div>
-                <a
-                  href="#"
-                  className="text-blue-600 font-semibold flex items-center gap-1 hover:gap-2 transition-all pointer-events-auto"
-                >
-                  View Gallery →
-                </a>
-              </div> */}
             </div>
           ) : (
             <>
@@ -803,6 +821,27 @@ export default function App() {
                           className="w-full h-[400px] md:h-[600px] bg-white"
                         />
                       </div>
+                      {/* NEW: Show deployed URL if available */}
+                      {deployedUrl && (
+                        <div className="flex items-center justify-center gap-2 text-sm text-blue-600 bg-blue-50 px-4 py-2 rounded-lg max-w-fit mx-auto">
+                          <Globe className="w-4 h-4" />
+                          Live at: {deployedUrl}
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(deployedUrl);
+                              setCopiedCode(deployedUrl);
+                              setTimeout(() => setCopiedCode(null), 2000);
+                            }}
+                            className="ml-2 p-1 rounded hover:bg-blue-100"
+                          >
+                            {copiedCode === deployedUrl ? (
+                              <Check className="w-4 h-4" />
+                            ) : (
+                              <Copy className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
 
