@@ -73,6 +73,7 @@ export function useGameLogic() {
   const generatedHtml = activeSession?.generatedHtml ?? null;
   const deployedUrl = activeSession?.deployedUrl ?? null;
 
+  // 1. Initial Load from LocalStorage
   useEffect(() => {
     setIsMounted(true);
     try {
@@ -81,6 +82,7 @@ export function useGameLogic() {
 
       if (saved) {
         const parsed: ChatSession[] = JSON.parse(saved);
+        // Ensure every session has a UUID
         const updatedParsed = parsed.map(s => ({
           ...s,
           uuid: s.uuid || uuidv4(),
@@ -100,9 +102,19 @@ export function useGameLogic() {
     }
   }, []);
 
+  // 2. Filtered Save to LocalStorage (Prevent empty chats from being stored)
   useEffect(() => {
-    if (sessions.length > 0 && isMounted) {
-      localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+    if (isMounted) {
+      // Only persist sessions that have at least one message from the 'user'
+      const validSessions = sessions.filter(s => 
+        s.messages.some(m => m.role === "user")
+      );
+
+      // Only update storage if valid sessions exist, or if the list is explicitly cleared
+      if (validSessions.length > 0) {
+        localStorage.setItem(SESSIONS_KEY, JSON.stringify(validSessions));
+      }
+
       if (activeSessionId) {
         localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
       }
@@ -143,6 +155,15 @@ export function useGameLogic() {
   }, [messages.length, activeSessionId]);
 
   const createNewSession = () => {
+    // If the currently active session is already empty, just clear input and stay there
+    const currentIsEmpty = activeSession?.messages.every(m => m.role !== "user");
+    
+    if (currentIsEmpty) {
+      setInput("");
+      setSidebarOpen(false);
+      return;
+    }
+
     const newSession = createDefaultSession();
     setSessions((prev) => [newSession, ...prev]);
     setActiveSessionId(newSession.id);
@@ -375,7 +396,6 @@ export function useGameLogic() {
         return;
       }
 
-      const wasInEditMode = currentSession.editMode;
       const isFirstHtml = !currentSession.generatedHtml && html;
 
       const aiReply: Message = {
