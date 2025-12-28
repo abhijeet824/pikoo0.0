@@ -210,7 +210,7 @@ export default function Home() {
                   The resulting AI generated game is fully customizable. Tweak
                   levels, move objects, and add power-ups - all without writing
                   a single line of code. Once it's perfect, share the game and
-                  challenge your squad! wer-ups — no coding needed. Make the
+                  challenge your squad. No coding needed. Make the
                   game truly yours.
                 </p>
               </div>
