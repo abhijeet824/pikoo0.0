@@ -217,8 +217,8 @@ export default async function PostPage({
              prose-h2:text-3xl prose-h2:mb-6 prose-h2:mt-10
              prose-h3:text-2xl prose-h3:mb-4 prose-h3:mt-8
              prose-p:leading-relaxed prose-p:text-slate-600
-             prose-a:text-[#155dfc] prose-a:no-underline hover:prose-a:underline font-medium
-             rose-img:rounded-4xl prose-img:shadow-lg
+             prose-a:!text-blue-600 prose-a:underline prose-a:!font-normal hover:prose-a:!text-blue-800
+             prose-img:rounded-4xl prose-img:shadow-lg
              prose-blockquote:border-l-[#155dfc] prose-blockquote:bg-blue-50/50 prose-blockquote:rounded-r-2xl prose-blockquote:py-2 prose-blockquote:px-6
              prose-strong:text-slate-900"
             dangerouslySetInnerHTML={{ __html: contentHtml }}
