@@ -51,6 +51,7 @@ export default function Home() {
   const [openId, setOpenId] = useState<string | null>("01"); // optional: open first by default
   return (
     <>
+    
       <Header />
 
       <section className="relative min-h-screen bg-white overflow-hidden">
