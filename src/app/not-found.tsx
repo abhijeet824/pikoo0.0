@@ -3,6 +3,7 @@
 import Header from "@/components/Header";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   FaInstagram,
   FaTwitter,
@@ -12,6 +13,9 @@ import {
 } from "react-icons/fa";
 
 export default function NotFound() {
+
+ redirect('/ai-game-creator') 
+
   return (
     <>
       <Header />
