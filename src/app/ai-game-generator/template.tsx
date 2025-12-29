@@ -5,6 +5,8 @@ import Image from "next/image";
 import { ChevronDown } from "lucide-react";
 import Footer from "@/components/Footer";
 import { useState } from "react";
+import Script from "next/script";
+import type { FAQPage, Question, Answer } from "schema-dts";
 
 const faqs = [
   {
@@ -45,11 +47,33 @@ const faqs = [
   },
 ];
 
+const faqSchema: FAQPage = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map<Question>((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: faq.answer,
+    } satisfies Answer,
+  })) satisfies readonly Question[],
+} satisfies FAQPage;
+
 export default function Teamplate() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
     <>
+      <Script
+        id="faq-schema"
+        type="application/ld+json"
+        strategy="beforeInteractive"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqSchema),
+        }}
+      />
+
       <Header />
 
       {/* Hero Section: Improved with better vertical spacing and mobile-friendly text sizes */}
