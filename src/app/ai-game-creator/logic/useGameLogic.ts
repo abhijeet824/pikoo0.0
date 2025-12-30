@@ -73,6 +73,35 @@ export function useGameLogic() {
   const generatedHtml = activeSession?.generatedHtml ?? null;
   const deployedUrl = activeSession?.deployedUrl ?? null;
 
+const [searchQuery, setSearchQuery] = useState<string>("");
+
+  // 2. State based on an existing Interface (ChatSession)
+  const [filteredSessions, setFilteredSessions] = useState<ChatSession[]>([]);
+
+  // 3. Boolean state for UI toggles
+  const [isSearching, setIsSearching] = useState<boolean>(false);
+
+
+
+  useEffect(() => {
+  if (!searchQuery.trim()) {
+    setFilteredSessions(sessions);
+    return;
+  }
+
+  const query = searchQuery.toLowerCase();
+  
+  const filtered = sessions.filter((session) => {
+    const title = session.title.toLowerCase();
+    // Smart matching: splits query into words and checks if all words exist in title
+    const keywords = query.split(" ").filter(k => k.length > 0);
+    return keywords.every(word => title.includes(word));
+  });
+
+  setFilteredSessions(filtered);
+}, [searchQuery, sessions]);
+
+
   // 1. Initial Load from LocalStorage
   useEffect(() => {
     setIsMounted(true);
@@ -132,23 +161,7 @@ export function useGameLogic() {
     resizeTextarea(chatTextareaRef.current);
   }, [input]);
 
-  useEffect(() => {
-    if (!hasStarted && isTyping && activeSession && isMounted) {
-      const text =
-        " Create a retro pixel platformer with lava caves and flying enemies...";
-      let i = 0;
-      const timer = setInterval(() => {
-        if (i < text.length - 1) {
-          setInput((prev) => prev + text[i]);
-          i++;
-        } else {
-          clearInterval(timer);
-          setIsTyping(false);
-        }
-      }, 40);
-      return () => clearInterval(timer);
-    }
-  }, [hasStarted, isTyping, activeSession, isMounted]);
+  
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -472,5 +485,8 @@ export function useGameLogic() {
     createNewSession,
     selectSession,
     handleSubmit,
+    filteredSessions, // Return the filtered list
+    searchQuery,      // Return the query string
+    setSearchQuery,   // Return the setter function
   };
 }
