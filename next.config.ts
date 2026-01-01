@@ -5,15 +5,26 @@ const nextConfig: NextConfig = {
   // 1. Silence Turbopack warning in Next.js 16+
   turbopack: {},
 
-   async redirects() {
+  async redirects() {
     return [
       // Basic redirect
       {
-        source: '/blog/hello-world',
-        destination: '/',
+        source: "/blog/hello-world",
+        destination: "/",
         permanent: true,
-      }
-    ]
+      },
+      {
+        source: "/__/auth/:path*",
+        destination: "https://pikoo-a2ab5.firebaseapp.com/__/auth/:path*",
+        permanent: true, // Your project
+      },
+      {
+        source: "/__/firebase/:path*",
+        destination: "https://pikoo-a2ab5.firebaseapp.com/__/firebase/:path*",
+        permanent: true,
+      },
+    
+    ];
   },
 
   // 2. Allow images from your WordPress blog
@@ -45,7 +56,7 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "imgv3.fotor.com",
       },
-        {
+      {
         protocol: "https",
         hostname: "a16z.com",
       },
