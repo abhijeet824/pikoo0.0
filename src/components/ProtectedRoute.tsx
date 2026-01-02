@@ -16,7 +16,7 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   }, [user, loading, router]);
 
   if (loading) return <div>Loading...</div>;
-  if (!user) return null;
+  if (!user) return null; 
 
   return <>{children}</>;
 }
