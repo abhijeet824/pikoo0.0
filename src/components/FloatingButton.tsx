@@ -9,7 +9,7 @@ import Link from "next/link";
 const FloatingGenerateButton = () => {
   const pathname = usePathname();
 
-  const excludedRoutes = ["/ai-game-creator"];
+  const excludedRoutes = ["/ai-game-creator" , "/login"];
   const isExcluded = excludedRoutes.includes(pathname);
 
   return (

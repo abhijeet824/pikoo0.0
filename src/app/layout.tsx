@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Martian_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import { AuthProvider } from '@/contexts/AuthContext';
 
 import FloatingGenerateButton from "@/components/FloatingButton";
 
@@ -81,10 +82,12 @@ export default function RootLayout({
       </head>
 
       <body className={martianMono.className}>
+        <AuthProvider>
         {children}
         
         {/* 2. Place it here so it's on every page */}
         <FloatingGenerateButton /> 
+        </AuthProvider>
       </body>
     </html>
   );
