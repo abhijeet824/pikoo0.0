@@ -9,10 +9,13 @@ import {
   FaTiktok,
   FaFacebookF,
 } from "react-icons/fa";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import Footer from "@/components/Footer";
-
+import ProfileCard from "@/components/ProfileCard";
+import SidebarProfile from "@/components/SidebarProfile";
+import AuthModal from "@/components/AuthModal";
+import { useAuth } from "@/contexts/AuthContext";
 
 const faqs = [
   {
@@ -48,11 +51,36 @@ const faqs = [
 ];
 
 export default function Home() {
+const [showAuthModal, setShowAuthModal] = useState(false);
+const { user, loading } = useAuth();
+
+useEffect(() => {
+   
+    if (!loading && !user) {
+      const timer = setTimeout(() => {
+        setShowAuthModal(true);
+      }, 1500); 
+      
+      return () => clearTimeout(timer);
+    }
+  }, [user, loading]); 
+
+
+
   const [openId, setOpenId] = useState<string | null>("01"); // optional: open first by default
   return (
     <>
-    
-      <Header />
+
+
+<Header/>
+
+
+
+<AuthModal 
+        isOpen={showAuthModal} 
+        onClose={() => setShowAuthModal(false)} 
+      />
+
 
       <section className="relative min-h-screen bg-white overflow-hidden">
         {/* Image layer – centered, behind content */}
