@@ -51,19 +51,7 @@ const faqs = [
 ];
 
 export default function Home() {
-const [showAuthModal, setShowAuthModal] = useState(false);
-const { user, loading } = useAuth();
 
-useEffect(() => {
-   
-    if (!loading && !user) {
-      const timer = setTimeout(() => {
-        setShowAuthModal(true);
-      }, 1500); 
-      
-      return () => clearTimeout(timer);
-    }
-  }, [user, loading]); 
 
 
 
@@ -76,10 +64,6 @@ useEffect(() => {
 
 
 
-<AuthModal 
-        isOpen={showAuthModal} 
-        onClose={() => setShowAuthModal(false)} 
-      />
 
 
       <section className="relative min-h-screen bg-white overflow-hidden">
