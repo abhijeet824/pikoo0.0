@@ -1,0 +1,115 @@
+'use client';
+
+import { motion, AnimatePresence } from 'framer-motion';
+import { useAuth } from '@/contexts/AuthContext';
+import { useState } from 'react';
+
+import { useRouter } from 'next/navigation';
+
+export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const { signInWithGoogle, loading } = useAuth();
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+const router = useRouter();
+  const handleLogin = async () => {
+    setIsLoggingIn(true);
+    try {
+      await signInWithGoogle();
+      onClose(); // Close modal on success
+
+      router.push('/ai-game-creator');
+    } catch (error) {
+      console.error('Login failed:', error);
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-hidden">
+          {/* Backdrop with slight blur to isolate the modal */}
+          <motion.div 
+            initial={{ opacity: 0 }} 
+            animate={{ opacity: 1 }} 
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="absolute inset-0 bg-slate-900/10 backdrop-blur-sm"
+          />
+
+          {/* Modal Card Container */}
+          <motion.div
+            initial={{ scale: 0.95, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.95, opacity: 0, y: 20 }}
+            className="relative w-full max-w-md bg-white border border-slate-200 rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.12)] overflow-hidden"
+          >
+            {/* The Login Theme Elements inside the Modal */}
+            <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] bg-blue-50 rounded-full filter blur-[80px] opacity-70 pointer-events-none"></div>
+            <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] bg-purple-50 rounded-full filter blur-[80px] opacity-70 pointer-events-none"></div>
+            <div className="absolute inset-0 z-0 opacity-[0.3] pointer-events-none" 
+                 style={{ backgroundImage: 'radial-gradient(#e2e8f0 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
+            </div>
+
+            <div className="relative z-10 p-10 text-center">
+              {/* Logo Brand Icon */}
+              <div className="mb-6 flex justify-center">
+                <div className="w-16 h-16 bg-white border border-slate-100 rounded-2xl flex items-center justify-center shadow-sm">
+                   <svg viewBox="0 0 24 24" className="w-10 h-10">
+                     <defs>
+                       <linearGradient id="modal-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                         <stop offset="0%" stopColor="#2563eb" />
+                         <stop offset="100%" stopColor="#60a5fa" />
+                       </linearGradient>
+                     </defs>
+                     <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="url(#modal-logo-grad)" />
+                   </svg>
+                </div>
+              </div>
+
+              <h2 className="text-3xl font-extrabold text-slate-900 mb-2 tracking-tight">
+                Join <span className="text-blue-600">Pikoo</span> for Free
+              </h2>
+              <p className="text-slate-500 mb-8 text-lg">
+                Join now to turn your ideas into games and save your progress.
+              </p>
+
+              <button
+                onClick={handleLogin}
+                disabled={loading || isLoggingIn}
+                className="group relative w-full flex items-center justify-center gap-3 px-6 py-4 font-semibold text-slate-700 transition-all duration-300 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.98] disabled:opacity-50"
+              >
+                {isLoggingIn ? (
+                  <div className="flex items-center gap-2">
+                    <svg className="animate-spin h-5 w-5 text-blue-600" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Signing in...</span>
+                  </div>
+                ) : (
+                  <>
+                    <svg className="w-5 h-5" viewBox="0 0 24 24">
+                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
+                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 12-4.53z" />
+                    </svg>
+                    <span>Continue with Google</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                onClick={onClose}
+                className="mt-4 text-sm font-bold text-slate-400 hover:text-slate-600 transition-colors uppercase tracking-widest"
+              >
+                Maybe Later
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}

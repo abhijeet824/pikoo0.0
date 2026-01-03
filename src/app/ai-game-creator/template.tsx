@@ -22,6 +22,7 @@ import type { Components } from "react-markdown";
 import Header from "@/components/Header";
 import { useGameLogic } from "./logic/useGameLogic";
 import SidebarContent from "./templates/Sidebar";
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function App() {
   const {
@@ -50,6 +51,8 @@ export default function App() {
     searchQuery,
     setSearchQuery,
   } = useGameLogic();
+
+  const { user } = useAuth();
 
   if (!isMounted) return <div className="flex h-screen bg-white" />;
 
