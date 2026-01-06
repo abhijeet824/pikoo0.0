@@ -308,13 +308,13 @@ export default function App() {
                     </div>
                   </div>
                 )}
-                {generatedHtml && !isLoading && activeSession?.editMode && (
+                {deployedUrl && !isLoading && activeSession?.editMode && (
                   <div className="flex items-center gap-2 text-sm text-blue-600 bg-blue-50 px-4 py-2 rounded-lg max-w-fit mx-auto mb-4">
                     <Sparkles className="w-4 h-4" /> Edit Mode Active — Tell me
                     what to change!
                   </div>
                 )}
-                {generatedHtml && !isLoading && (
+                {deployedUrl && !isLoading && (
                   <div className="mt-8 space-y-4">
                     <div className="flex items-center justify-between">
                       <h2 className="text-xl font-semibold text-slate-900">
@@ -322,11 +322,7 @@ export default function App() {
                       </h2>
                       <button
                         onClick={() => {
-                          const blob = new Blob([generatedHtml], {
-                            type: "text/html",
-                          });
-                          const url = URL.createObjectURL(blob);
-                          window.open(url, "_blank");
+                          window.open(deployedUrl, "_blank");
                         }}
                         className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-medium"
                       >
@@ -337,7 +333,7 @@ export default function App() {
                     <div className="hidden md:block border border-slate-300 rounded-xl overflow-hidden bg-white shadow-md">
                       <iframe
                         title="Generated Game Preview"
-                        srcDoc={generatedHtml}
+                        src={deployedUrl}
                         sandbox="allow-scripts allow-same-origin"
                         className="w-full h-[600px] bg-white"
                       />
