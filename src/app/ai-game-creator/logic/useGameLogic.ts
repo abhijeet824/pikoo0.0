@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from "uuid";
 
 export interface Message {
   role: "user" | "ai";
@@ -14,6 +14,7 @@ export interface ChatSession {
   title: string;
   messages: Message[];
   generatedHtml: string | null;
+  generatedConfig: string | null;
   editMode: boolean;
   createdAt: number;
   updatedAt: number;
@@ -38,6 +39,7 @@ export function createDefaultSession(): ChatSession {
       },
     ],
     generatedHtml: null,
+    generatedConfig: null,
     editMode: false,
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -71,38 +73,32 @@ export function useGameLogic() {
     activeSession.messages.some((m) => m.role === "user");
   const messages: Message[] = activeSession?.messages ?? [];
   const generatedHtml = activeSession?.generatedHtml ?? null;
+  const generatedConfig = activeSession?.generatedConfig ?? null;
   const deployedUrl = activeSession?.deployedUrl ?? null;
 
-const [searchQuery, setSearchQuery] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
-  // 2. State based on an existing Interface (ChatSession)
   const [filteredSessions, setFilteredSessions] = useState<ChatSession[]>([]);
 
-  // 3. Boolean state for UI toggles
   const [isSearching, setIsSearching] = useState<boolean>(false);
 
-
-
   useEffect(() => {
-  if (!searchQuery.trim()) {
-    setFilteredSessions(sessions);
-    return;
-  }
+    if (!searchQuery.trim()) {
+      setFilteredSessions(sessions);
+      return;
+    }
 
-  const query = searchQuery.toLowerCase();
-  
-  const filtered = sessions.filter((session) => {
-    const title = session.title.toLowerCase();
-    // Smart matching: splits query into words and checks if all words exist in title
-    const keywords = query.split(" ").filter(k => k.length > 0);
-    return keywords.every(word => title.includes(word));
-  });
+    const query = searchQuery.toLowerCase();
 
-  setFilteredSessions(filtered);
-}, [searchQuery, sessions]);
+    const filtered = sessions.filter((session) => {
+      const title = session.title.toLowerCase();
+      const keywords = query.split(" ").filter((k) => k.length > 0);
+      return keywords.every((word) => title.includes(word));
+    });
 
+    setFilteredSessions(filtered);
+  }, [searchQuery, sessions]);
 
-  // 1. Initial Load from LocalStorage
   useEffect(() => {
     setIsMounted(true);
     try {
@@ -111,8 +107,7 @@ const [searchQuery, setSearchQuery] = useState<string>("");
 
       if (saved) {
         const parsed: ChatSession[] = JSON.parse(saved);
-        // Ensure every session has a UUID
-        const updatedParsed = parsed.map(s => ({
+        const updatedParsed = parsed.map((s) => ({
           ...s,
           uuid: s.uuid || uuidv4(),
         }));
@@ -131,15 +126,12 @@ const [searchQuery, setSearchQuery] = useState<string>("");
     }
   }, []);
 
-  // 2. Filtered Save to LocalStorage (Prevent empty chats from being stored)
   useEffect(() => {
     if (isMounted) {
-      // Only persist sessions that have at least one message from the 'user'
-      const validSessions = sessions.filter(s => 
-        s.messages.some(m => m.role === "user")
+      const validSessions = sessions.filter((s) =>
+        s.messages.some((m) => m.role === "user")
       );
 
-      // Only update storage if valid sessions exist, or if the list is explicitly cleared
       if (validSessions.length > 0) {
         localStorage.setItem(SESSIONS_KEY, JSON.stringify(validSessions));
       }
@@ -161,16 +153,15 @@ const [searchQuery, setSearchQuery] = useState<string>("");
     resizeTextarea(chatTextareaRef.current);
   }, [input]);
 
-  
-
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, activeSessionId]);
 
   const createNewSession = () => {
-    // If the currently active session is already empty, just clear input and stay there
-    const currentIsEmpty = activeSession?.messages.every(m => m.role !== "user");
-    
+    const currentIsEmpty = activeSession?.messages.every(
+      (m) => m.role !== "user"
+    );
+
     if (currentIsEmpty) {
       setInput("");
       setSidebarOpen(false);
@@ -189,9 +180,9 @@ const [searchQuery, setSearchQuery] = useState<string>("");
     setSidebarOpen(false);
   };
 
-  const deployGame = async (sessionId: string) => {
+  const deployGame = async (sessionId: string, htmlToDeploy: string, configToDeploy: string) => {
     const session = sessions.find((s) => s.id === sessionId);
-    if (!session?.generatedHtml || !session.uuid) return;
+    if (!session?.uuid) return;  // Only check for UUID, since HTML/config are passed directly
 
     try {
       const deployUrl =
@@ -205,7 +196,8 @@ const [searchQuery, setSearchQuery] = useState<string>("");
         },
         body: JSON.stringify({
           uuid: session.uuid,
-          html: session.generatedHtml,
+          html: htmlToDeploy,
+          config: configToDeploy,
         }),
       });
 
@@ -224,7 +216,10 @@ const [searchQuery, setSearchQuery] = useState<string>("");
                 deployedUrl: url,
                 messages: [
                   ...s.messages,
-                  { role: "ai", content: `Game deployed! Share it here: ${url}` },
+                  {
+                    role: "ai",
+                    content: `Game deployed! Share it here: ${url}`,
+                  },
                 ],
                 updatedAt: Date.now(),
               }
@@ -241,7 +236,7 @@ const [searchQuery, setSearchQuery] = useState<string>("");
                   ...s.messages,
                   {
                     role: "ai",
-                    content: `Deploy error: ${err.message}. The preview still works locally.`,
+                    content: `Deploy error: ${err.message}.`,
                   },
                 ],
                 updatedAt: Date.now(),
@@ -310,7 +305,9 @@ const [searchQuery, setSearchQuery] = useState<string>("");
         apiMessages = [
           {
             role: "assistant",
-            content: `CURRENT GAME CODE (full index.html):\n\n${currentSession.generatedHtml.trim()}`,
+            content: `CURRENT GAME CODE (full index.html):\n\n${currentSession.generatedHtml.trim()}\n\nCURRENT CONFIG (full config.json):\n\n${
+              currentSession.generatedConfig?.trim() ?? ""
+            }`,
           },
           ...recentMessages.map((m) => ({
             role: m.role === "user" ? "user" : "assistant",
@@ -358,8 +355,8 @@ const [searchQuery, setSearchQuery] = useState<string>("");
             )
           );
         } else {
-          const detail =
-            (errBody && errBody.detail) ||
+          const details =
+            (errBody && errBody.details) ||
             `Backend error: ${res.status} ${res.statusText}`;
 
           setSessions((prev) =>
@@ -371,7 +368,7 @@ const [searchQuery, setSearchQuery] = useState<string>("");
                       ...s.messages,
                       {
                         role: "ai",
-                        content: `Error from game generator API: ${detail}`,
+                        content: `Error from game generator API: ${details}`,
                       },
                     ],
                     updatedAt: Date.now(),
@@ -385,9 +382,10 @@ const [searchQuery, setSearchQuery] = useState<string>("");
 
       const data = await res.json();
       const html = data.html as string | undefined;
-      const assistantText = data.assistant_text as string | undefined;
+      const config = data.config as string | undefined;
+      const details = data.details as string | undefined;
 
-      if (!html) {
+      if ((!html || html.trim() === '') && (!config || config.trim() === '')) {
         setSessions((prev) =>
           prev.map((s) =>
             s.id === sessionId
@@ -398,7 +396,8 @@ const [searchQuery, setSearchQuery] = useState<string>("");
                     {
                       role: "ai",
                       content:
-                        "The backend did not return any HTML (`data.html` was missing).",
+                        details ??
+                        "The backend did not return any HTML or config (`data.html` or `data.config` was missing).",
                     },
                   ],
                   updatedAt: Date.now(),
@@ -409,34 +408,43 @@ const [searchQuery, setSearchQuery] = useState<string>("");
         return;
       }
 
+      // Compute the values to deploy upfront (use existing if not new)
+      const htmlToDeploy = (html && html.trim() !== '') ? html : currentSession.generatedHtml ?? '';
+      const configToDeploy = (config && config.trim() !== '') ? config : currentSession.generatedConfig ?? '';
+
+      // Bail if nothing to deploy (though your earlier check should catch this)
+      if (htmlToDeploy === '' && configToDeploy === '') return;
+
       const isFirstHtml = !currentSession.generatedHtml && html;
 
       const aiReply: Message = {
         role: "ai",
         content:
-          "Your game has been generated/updated. Scroll down to play it in the preview below. 🎮👇",
+          "Your game has been generated/updated. Deploying now... Scroll down to play it in the preview below. 🎮👇",
       };
 
       setSessions((prev) =>
         prev.map((s) => {
           if (s.id !== sessionId) return s;
           const newMessages = [...s.messages];
-          if (assistantText && assistantText.trim().length > 0) {
-            newMessages.push({ role: "ai", content: assistantText });
+          if (details && details.trim().length > 0) {
+            newMessages.push({ role: "ai", content: details });
           }
           newMessages.push(aiReply);
 
           return {
             ...s,
             messages: newMessages,
-            generatedHtml: html,
+            generatedHtml: html && html.trim() !== '' ? html : s.generatedHtml,
+            generatedConfig: config && config.trim() !== '' ? config : s.generatedConfig,
             editMode: isFirstHtml ? true : s.editMode,
             updatedAt: Date.now(),
           };
         })
       );
 
-      await deployGame(sessionId);
+      // Now deploy with the computed values
+      await deployGame(sessionId, htmlToDeploy, configToDeploy);
 
     } catch (err: any) {
       setSessions((prev) =>
@@ -481,12 +489,13 @@ const [searchQuery, setSearchQuery] = useState<string>("");
     hasStarted,
     messages,
     generatedHtml,
+    generatedConfig,
     deployedUrl,
     createNewSession,
     selectSession,
     handleSubmit,
-    filteredSessions, // Return the filtered list
-    searchQuery,      // Return the query string
-    setSearchQuery,   // Return the setter function
+    filteredSessions,
+    searchQuery,
+    setSearchQuery,
   };
 }
