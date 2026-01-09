@@ -61,7 +61,7 @@ const Page = () => {
             </p>
             <p>
               These Terms of Use (the “<strong>Terms</strong>”) constitute a
-              legally binding agreement between Chaoswale Private Limited
+              legally binding agreement between Pikoo.ai
               (&quot;
               <strong>Company</strong>,&quot; &quot;<strong>we</strong>,&quot;
               &quot;
@@ -78,7 +78,7 @@ const Page = () => {
               offer from time to time by or in connection therewith (together
               referred to as the (“
               <strong>Platform” or “pikoo”</strong>). The Platform is owned
-              and operated by Chaoswale Private Limited, having its registered
+              and operated by Pikoo.ai, having its registered
               office at 2-A/3 S/F Front Side, Asaf Ali Road, Turkman Gate,
               Ajmeri Gate Extn., Central Delhi, Delhi, India, 110002.
             </p>
