@@ -34,7 +34,6 @@ export const metadata: Metadata = {
   },
 };
 
-
 const Page = () => {
   return (
     <>
@@ -46,7 +45,7 @@ const Page = () => {
               <strong>TERMS OF USE</strong>
             </h1>
             <p>
-              <em>Effective from:</em> <strong>June 28, 2025</strong>
+              <em>Effective from:</em> <strong>Jan 1, 2026</strong>
             </p>
             <p>
               <strong>
@@ -61,8 +60,7 @@ const Page = () => {
             </p>
             <p>
               These Terms of Use (the “<strong>Terms</strong>”) constitute a
-              legally binding agreement between Pikoo.ai
-              (&quot;
+              legally binding agreement between Pikoo.ai (&quot;
               <strong>Company</strong>,&quot; &quot;<strong>we</strong>,&quot;
               &quot;
               <strong>our</strong>,&quot; or &quot;<strong>us</strong>&quot;)
@@ -77,10 +75,10 @@ const Page = () => {
               websites, mobile or digital applications, or any other services we
               offer from time to time by or in connection therewith (together
               referred to as the (“
-              <strong>Platform” or “pikoo”</strong>). The Platform is owned
-              and operated by Pikoo.ai, having its registered
-              office at 2-A/3 S/F Front Side, Asaf Ali Road, Turkman Gate,
-              Ajmeri Gate Extn., Central Delhi, Delhi, India, 110002.
+              <strong>Platform” or “pikoo”</strong>). The Platform is owned and
+              operated by Pikoo.ai, having its registered office number 823 8th
+              floor, A, 5, Block A, Sector 68, Noida, Basi Bahuddin Nagar, Uttar
+              Pradesh 201316
             </p>
             <p>
               Our Platform provides a gaming experience and creative
@@ -436,8 +434,10 @@ const Page = () => {
                       <li>
                         If you suspect that unauthorised access has been made to
                         your Account, you must notify us immediately by email at{" "}
-                        <a href="mailto:contactpikoo2000@gmail.com">contactpikoo2000@gmail.com</a>.
-                        We will investigate any alleged unauthorised Account
+                        <a href="mailto:contactpikoo2000@gmail.com">
+                          contactpikoo2000@gmail.com
+                        </a>
+                        . We will investigate any alleged unauthorised Account
                         activity. Notwithstanding any other terms pertaining to
                         our right to disable or block access to your Account, we
                         reserve the right to disable or block your Account at
@@ -675,8 +675,10 @@ const Page = () => {
                     offer dedicated troubleshooting or technical support
                     services. However, if you face any issues or wish to report
                     a bug, you may write to us at{" "}
-                    <a href="mailto:contactpikoo2000@gmail.com">contactpikoo2000@gmail.com</a>, and
-                    we will make reasonable efforts to assist.
+                    <a href="mailto:contactpikoo2000@gmail.com">
+                      contactpikoo2000@gmail.com
+                    </a>
+                    , and we will make reasonable efforts to assist.
                   </li>
                 </ol>
               </li>
@@ -687,11 +689,11 @@ const Page = () => {
               </li>
             </ol>
             <p>
-              Pikoo is a community-powered Platform that thrives on
-              creativity, respect, and fair participation. To preserve the
-              integrity of the Services and ensure a safe, inclusive, and
-              abuse-free experience for all Users, we require that every User
-              adhere to this Fair Usage Policy (“
+              Pikoo is a community-powered Platform that thrives on creativity,
+              respect, and fair participation. To preserve the integrity of the
+              Services and ensure a safe, inclusive, and abuse-free experience
+              for all Users, we require that every User adhere to this Fair
+              Usage Policy (“
               <strong>Fair Usage Policy</strong>”). By using the Platform or any
               of its Services, you acknowledge and agree to comply with the
               terms set out below, pursuant to other provisions of these Terms.{" "}
@@ -910,7 +912,10 @@ const Page = () => {
                         Platform related to transactions conducted on the
                         Platform includes profanity, you are encouraged to
                         submit a formal request at{" "}
-                        <a href="mailto:contactpikoo2000@gmail.com">contactpikoo2000@gmail.com</a>.{" "}
+                        <a href="mailto:contactpikoo2000@gmail.com">
+                          contactpikoo2000@gmail.com
+                        </a>
+                        .{" "}
                       </li>
                     </ol>
                   </li>
@@ -1859,7 +1864,10 @@ const Page = () => {
                       <li>
                         To report intellectual property infringement claims,
                         please send an Infringement Notice to{" "}
-                        <a href="mailto:contactpikoo2000@gmail.com">contactpikoo2000@gmail.com</a>.{" "}
+                        <a href="mailto:contactpikoo2000@gmail.com">
+                          contactpikoo2000@gmail.com
+                        </a>
+                        .{" "}
                       </li>
                       <li>
                         Upon receipt of a proper Infringement Notice of claimed
@@ -1920,12 +1928,15 @@ const Page = () => {
                       </li>
                       <li>
                         Submit your Counter-Notice to us at{" "}
-                        <a href="mailto:contactpikoo2000@gmail.com">contactpikoo2000@gmail.com</a>.
-                        Once we receive a valid Counter Notice, we will forward
-                        it to the party who submitted the original infringement
-                        notice. If the original complainant does not file an
-                        action seeking a court order against you within 10-14
-                        Business Days, we may restore the removed content.
+                        <a href="mailto:contactpikoo2000@gmail.com">
+                          contactpikoo2000@gmail.com
+                        </a>
+                        . Once we receive a valid Counter Notice, we will
+                        forward it to the party who submitted the original
+                        infringement notice. If the original complainant does
+                        not file an action seeking a court order against you
+                        within 10-14 Business Days, we may restore the removed
+                        content.
                       </li>
                     </ol>
                   </li>
@@ -2007,8 +2018,8 @@ const Page = () => {
                         While using our Platform, you are strictly prohibited
                         from purchasing search engines or other pay-per-click
                         keywords (such as Google AdWords), or domain names that
-                        use the name &#39;Pikoo&#39; or Pikoo&#39;s
-                        trademarks and/or variations and misspellings thereof.{" "}
+                        use the name &#39;Pikoo&#39; or Pikoo&#39;s trademarks
+                        and/or variations and misspellings thereof.{" "}
                       </li>
                       <li>
                         You shall not edit or otherwise modify any material on
@@ -3031,7 +3042,10 @@ const Page = () => {
               contact us in writing at:
             </p>
             <p>
-              Email: <a href="mailto:contactpikoo2000@gmail.com">contactpikoo2000@gmail.com</a>{" "}
+              Email:{" "}
+              <a href="mailto:contactpikoo2000@gmail.com">
+                contactpikoo2000@gmail.com
+              </a>{" "}
             </p>
           </article>
         </div>
