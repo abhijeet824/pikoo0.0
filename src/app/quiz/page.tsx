@@ -7,18 +7,32 @@ export const metadata: Metadata = {
   description: "Watch and play interactive AI-powered quizzes.",
 };
 
+const PLAYLIST_DETAILS = {
+  title: "AI Mastery Series",
+  totalLessons: 2,
+  difficulty: "Beginner to Intermediate",
+  description: "This series is designed to take you from AI curious to AI fluent. Each module contains a deep-dive video followed by a high-stakes interactive challenge to test your retention."
+};
+
 const LEARNING_SESSIONS = [
   {
     id: 1,
     title: "The Future of AI Gaming",
-    description: "Watch the video then test your knowledge in the interactive lab.",
-    youtubeId: "LPZh9BOjkQs", // Replace with actual ID
+    description: "Explore how generative agents are changing NPC behavior forever. Watch for the hidden clues about 'Neural Pathfinding'—you'll need them for the boss fight.",
+    youtubeId: "LPZh9BOjkQs",
     quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
   },
   {
     id: 2,
     title: "Mastering Prompt Engineering",
-    description: "Learn how to talk to machines and beat the final boss quiz.",
+    description: "Learn the 'Chain of Thought' framework. Pay close attention to the syntax examples in the second half of the video to clear the final stage.",
+    youtubeId: "G2fqAlgmoPo",
+    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+  },
+  {
+    id: 3,
+    title: "Mastering Prompt Engineering",
+    description: "Learn the 'Chain of Thought' framework. Pay close attention to the syntax examples in the second half of the video to clear the final stage.",
     youtubeId: "G2fqAlgmoPo",
     quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
   }
@@ -26,61 +40,101 @@ const LEARNING_SESSIONS = [
 
 const QuizPage = () => {
   return (
-    <div className="bg-white min-h-screen font-sans">
+    <div className="bg-[#fafafa] min-h-screen font-sans text-black">
       <Header />
 
-      {/* Hero Header */}
-      <section className="px-6 pt-24 pb-12 md:px-18 md:pt-32">
-        <h1 className="text-6xl md:text-8xl lg:text-9xl text-black font-medium leading-tight tracking-tighter">
-          Watch & <br /> Play.
-        </h1>
-        <p className="text-lg text-black max-w-md mt-8 opacity-70">
-          Master new skills through our interactive video series. Watch the lesson, then jump straight into the game.
-        </p>
+      {/* Hero & Playlist Info */}
+      <section className="px-6 pt-24 pb-12 md:px-18 md:pt-32 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+          <div className="lg:col-span-8">
+            <h1 className="text-6xl md:text-8xl font-medium leading-tight tracking-tighter">
+              Watch & <br /> Play.
+            </h1>
+          </div>
+          <div className="lg:col-span-4 pb-2">
+            <div className="p-6 bg-white rounded-2xl border border-gray-200 shadow-sm">
+              <span className="text-xs font-bold uppercase tracking-widest text-blue-600">Current Playlist</span>
+              <h2 className="text-2xl font-bold mt-1">{PLAYLIST_DETAILS.title}</h2>
+              <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+                {PLAYLIST_DETAILS.description}
+              </p>
+              <div className="flex gap-4 mt-4 pt-4 border-t border-gray-100">
+                <div>
+                  <p className="text-[10px] uppercase font-bold text-gray-400">Lessons</p>
+                  <p className="text-sm font-semibold">{PLAYLIST_DETAILS.totalLessons} Modules</p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase font-bold text-gray-400">Level</p>
+                  <p className="text-sm font-semibold">{PLAYLIST_DETAILS.difficulty}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* Dynamic Sections */}
-      <main className="pb-32">
+      {/* Main Content Flow */}
+      <main className="pb-32 max-w-5xl mx-auto px-6">
         {LEARNING_SESSIONS.map((session, index) => (
-          <section key={session.id} className="mb-24 md:mb-40">
-            {/* Session Info */}
-            <div className="px-6 md:px-18 mb-10">
-               <div className="flex items-center gap-4 mb-4">
-                  <span className="text-sm font-bold bg-black text-white px-3 py-1 rounded-full">
-                    Step 0{index + 1}
-                  </span>
-                  <h2 className="text-3xl md:text-5xl font-medium text-black">
-                    {session.title}
-                  </h2>
-               </div>
-               <p className="text-base text-gray-600 max-w-xl">{session.description}</p>
+          <section key={session.id} className="mb-32">
+            
+            {/* Header: Lesson Number & Title */}
+            <div className="flex flex-col items-center text-center mb-12">
+               <span className="w-12 h-12 flex items-center justify-center rounded-full bg-black text-white font-bold mb-4">
+                 {index + 1}
+               </span>
+               <h2 className="text-3xl md:text-5xl font-medium mb-4">
+                 {session.title}
+               </h2>
+               <p className="text-gray-600 max-w-2xl text-lg leading-relaxed">
+                 {session.description}
+               </p>
             </div>
 
-            {/* Content Display: Video & Iframe Wrapper */}
-            <div className="px-4 md:px-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
-              
-              {/* YouTube Container */}
-              <div className="relative aspect-video w-full bg-black rounded-3xl overflow-hidden shadow-2xl">
+            {/* Step 1: Video (Widescreen) */}
+            <div className="group relative mb-8">
+              <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-[2rem] blur opacity-20 group-hover:opacity-30 transition duration-1000"></div>
+              <div className="relative aspect-video w-full bg-black rounded-[1.5rem] md:rounded-[2rem] overflow-hidden shadow-2xl">
                 <iframe
-                  className="absolute top-0 left-0 w-full h-full"
+                  className="w-full h-full"
                   src={`https://www.youtube.com/embed/${session.youtubeId}`}
                   title="YouTube video player"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 ></iframe>
               </div>
+              <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-black text-white px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-xl">
+                STEP 1: WATCH LESSON
+              </div>
+            </div>
 
-              {/* Quiz Iframe Container */}
-              <div className="relative aspect-video w-full bg-gray-100 rounded-3xl overflow-hidden shadow-2xl border-4 border-black">
+            {/* Divider Decor */}
+            <div className="flex justify-center py-12">
+                <div className="h-20 w-[2px] bg-gradient-to-b from-black to-transparent"></div>
+            </div>
+
+            {/* Step 2: Quiz (Portrait Focus) */}
+            <div className="flex flex-col items-center">
+              <div className="text-center mb-8">
+                <h3 className="text-2xl font-bold">The Knowledge Lab</h3>
+                <p className="text-gray-500">Apply what you've learned to unlock the next level.</p>
+              </div>
+
+              {/* Quiz Container - Portrait forced for mobile feel */}
+              <div className="relative w-full max-w-[450px] aspect-[9/16] bg-white rounded-[2.5rem] overflow-hidden shadow-[0_0_50px_-12px_rgba(0,0,0,0.3)] border-[8px] border-black">
                 <iframe
-                  className="absolute top-0 left-0 w-full h-full"
+                  className="w-full h-full"
                   src={session.quizUrl}
                   title="Interactive Quiz"
                   allow="autoplay"
                 ></iframe>
               </div>
-
+              
+              <div className="mt-8 bg-black text-white px-8 py-3 rounded-full text-sm font-bold animate-bounce">
+                STEP 2: PLAY QUIZ
+              </div>
             </div>
+
           </section>
         ))}
       </main>
