@@ -247,6 +247,14 @@ export function useGameLogic() {
     }
   };
 
+  // CHANGED: Define an interface for the expected API response structure
+  interface GameApiResponse {
+    html: string;
+    config: string;
+    details: string;
+    raw?: string;  // Optional, for backward compatibility with some error cases
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading || !activeSessionId) return;
@@ -332,60 +340,45 @@ export function useGameLogic() {
         }),
       });
 
+      // CHANGED: Use the new interface for typing the response/error body
       if (!res.ok) {
-        const errBody: any = await res.json().catch(() => ({}));
+        const errBody: Partial<GameApiResponse> = await res.json().catch(() => ({}));
 
-        if (
-          errBody &&
-          typeof errBody.raw === "string" &&
-          errBody.raw.length > 0
-        ) {
-          setSessions((prev) =>
-            prev.map((s) =>
-              s.id === sessionId
-                ? {
-                    ...s,
-                    messages: [
-                      ...s.messages,
-                      { role: "ai", content: errBody.raw },
-                    ],
-                    updatedAt: Date.now(),
-                  }
-                : s
-            )
-          );
+        let errorContent: string;
+
+        // CHANGED: Prioritize 'raw' over 'details' so user sees raw text instead
+        if (errBody.raw && errBody.raw.trim() !== '') {
+          errorContent = errBody.raw;
+        } else if (errBody.details && errBody.details.trim() !== '') {
+          errorContent = errBody.details;
         } else {
-          const details =
-            (errBody && errBody.details) ||
-            `Backend error: ${res.status} ${res.statusText}`;
-
-          setSessions((prev) =>
-            prev.map((s) =>
-              s.id === sessionId
-                ? {
-                    ...s,
-                    messages: [
-                      ...s.messages,
-                      {
-                        role: "ai",
-                        content: `Error from game generator API: ${details}`,
-                      },
-                    ],
-                    updatedAt: Date.now(),
-                  }
-                : s
-            )
-          );
+          errorContent = `Backend error: ${res.status} ${res.statusText}`;
         }
+
+        setSessions((prev) =>
+          prev.map((s) =>
+            s.id === sessionId
+              ? {
+                  ...s,
+                  messages: [
+                    ...s.messages,
+                    { role: "ai", content: errorContent },
+                  ],
+                  updatedAt: Date.now(),
+                }
+              : s
+          )
+        );
         return;
       }
 
-      const data = await res.json();
-      const html = data.html as string | undefined;
-      const config = data.config as string | undefined;
-      const details = data.details as string | undefined;
+      const data: GameApiResponse = await res.json();
+      const html = data.html;  // CHANGED: Assume always string (no | undefined)
+      const config = data.config;  // CHANGED: Assume always string (no | undefined)
+      const details = data.details;  // CHANGED: Assume always string (no | undefined)
 
-      if ((!html || html.trim() === '') && (!config || config.trim() === '')) {
+      // CHANGED: Simplified check—no need for !html/!config since always present; just check trimmed emptiness
+      if (html.trim() === '' && config.trim() === '') {
         setSessions((prev) =>
           prev.map((s) =>
             s.id === sessionId
@@ -396,8 +389,8 @@ export function useGameLogic() {
                     {
                       role: "ai",
                       content:
-                        details ??
-                        "The backend did not return any HTML or config (`data.html` or `data.config` was missing).",
+                        details ||
+                        "The backend did not return any HTML or config.",
                     },
                   ],
                   updatedAt: Date.now(),
@@ -409,8 +402,8 @@ export function useGameLogic() {
       }
 
       // Compute the values to deploy upfront (use existing if not new)
-      const htmlToDeploy = (html && html.trim() !== '') ? html : currentSession.generatedHtml ?? '';
-      const configToDeploy = (config && config.trim() !== '') ? config : currentSession.generatedConfig ?? '';
+      const htmlToDeploy = html.trim() !== '' ? html : currentSession.generatedHtml ?? '';
+      const configToDeploy = config.trim() !== '' ? config : currentSession.generatedConfig ?? '';
 
       // Bail if nothing to deploy (though your earlier check should catch this)
       if (htmlToDeploy === '' && configToDeploy === '') return;
@@ -435,8 +428,8 @@ export function useGameLogic() {
           return {
             ...s,
             messages: newMessages,
-            generatedHtml: html && html.trim() !== '' ? html : s.generatedHtml,
-            generatedConfig: config && config.trim() !== '' ? config : s.generatedConfig,
+            generatedHtml: html.trim() !== '' ? html : s.generatedHtml,
+            generatedConfig: config.trim() !== '' ? config : s.generatedConfig,
             editMode: isFirstHtml ? true : s.editMode,
             updatedAt: Date.now(),
           };
