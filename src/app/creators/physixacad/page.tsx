@@ -20,7 +20,7 @@ const LEARNING_SESSIONS = [
     title: "Trigonometry for Physics",
     description: "An essential tool for understanding vectors and mechanics. Covering angle definitions, radian conversions, and trigonometric functions.",
     youtubeId: "suUj7ggGdTQ",
-    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+    quizUrl: "https://game.pikoo.ai/physixacad/lecture1"
   },
   {
     id: 2,
