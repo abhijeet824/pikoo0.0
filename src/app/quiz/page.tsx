@@ -8,32 +8,59 @@ export const metadata: Metadata = {
 };
 
 const PLAYLIST_DETAILS = {
-  title: "AI Mastery Series",
-  totalLessons: 2,
+  title: "Mathematical Tools",
+  totalLessons: 10,
   difficulty: "Beginner to Intermediate",
-  description: "This series is designed to take you from AI curious to AI fluent. Each module contains a deep-dive video followed by a high-stakes interactive challenge to test your retention."
+  description: "This series is for all the NEET/JEE Aspirants who are just starting out their physics journey or want to revise all the core mathematical tools they need."
 };
 
 const LEARNING_SESSIONS = [
   {
     id: 1,
-    title: "The Future of AI Gaming",
-    description: "Explore how generative agents are changing NPC behavior forever. Watch for the hidden clues about 'Neural Pathfinding'—you'll need them for the boss fight.",
-    youtubeId: "LPZh9BOjkQs",
+    title: "Trigonometry Physics JEE/NEET",
+    description: "Trigonometry is presented as an essential mathematical tool for understanding physics, covering angle definitions, radian conversions, and six trigonometric functions for right-angled triangles", youtubeId: "suUj7ggGdTQ",
     quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
   },
   {
     id: 2,
     title: "Mastering Prompt Engineering",
     description: "Learn the 'Chain of Thought' framework. Pay close attention to the syntax examples in the second half of the video to clear the final stage.",
-    youtubeId: "G2fqAlgmoPo",
+    youtubeId: "0nYHoB7h-1w",
     quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
   },
   {
     id: 3,
     title: "Mastering Prompt Engineering",
     description: "Learn the 'Chain of Thought' framework. Pay close attention to the syntax examples in the second half of the video to clear the final stage.",
-    youtubeId: "G2fqAlgmoPo",
+    youtubeId: "0tR54O3Q4q0",
+    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+  },
+    {
+    id: 4,
+    title: "Trigonometry Physics JEE/NEET",
+    description: "Trigonometry is presented as an essential mathematical tool for understanding physics, covering angle definitions, radian conversions, and six trigonometric functions for right-angled triangles", 
+    youtubeId: "HBqujAA7EnE",
+    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+  },
+  {
+    id: 5,
+    title: "Mastering Prompt Engineering",
+    description: "Learn the 'Chain of Thought' framework. Pay close attention to the syntax examples in the second half of the video to clear the final stage.",
+    youtubeId: "pbhji9qwCEU",
+    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+  },
+  {
+    id: 6,
+    title: "Mastering Prompt Engineering",
+    description: "Learn the 'Chain of Thought' framework. Pay close attention to the syntax examples in the second half of the video to clear the final stage.",
+    youtubeId: "-1QNR2xt0J8",
+    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+  },
+    {
+    id: 7,
+    title: "Trigonometry Physics JEE/NEET",
+    description: "Trigonometry is presented as an essential mathematical tool for understanding physics, covering angle definitions, radian conversions, and six trigonometric functions for right-angled triangles", 
+    youtubeId: "kP-ArqwxfLc",
     quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
   }
 ];
