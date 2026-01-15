@@ -57,8 +57,8 @@ const Header: React.FC = () => {
   const NAV_ITEMS = [
     { label: "Try Pikoo", href: "/ai-game-creator" },
     { label: "About us", href: "/about-us" },
-    { label: "FAQs", href: "/#faqs" },
-    { label: "Blog", href: "/blog" },
+    // { label: "FAQs", href: "/#faqs" },
+    // { label: "Blog", href: "/blog" },
   ];
 
   return (
