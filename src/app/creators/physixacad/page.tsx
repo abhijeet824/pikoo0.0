@@ -17,52 +17,66 @@ const PLAYLIST_DETAILS = {
 const LEARNING_SESSIONS = [
   {
     id: 1,
-    title: "Trigonometry for Physics",
+    title: "Trigonometry",
     description: "An essential tool for understanding vectors and mechanics. Covering angle definitions, radian conversions, and trigonometric functions.",
     youtubeId: "suUj7ggGdTQ",
-    quizUrl: "https://game.pikoo.ai/physixacad/lecture1"
+    quizUrl: "https://game.pikoo.ai/physixacad/l1"
   },
   {
     id: 2,
-    title: "Calculus Fundamentals",
-    description: "Understanding rates of change. Pay close attention to the derivation techniques used in the latter half of the session.",
+    title: "Trigonometry",
+    description: "Master trigonometric functions for higher angles and essential formulae for JEE and NEET Physics. Learn the ASTC rule for quadrants, how to calculate values beyond 90°, and key identities like double-angle and half-angle formulas.",
     youtubeId: "0nYHoB7h-1w",
-    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+    quizUrl: "https://game.pikoo.ai/physixacad/l2"
   },
   {
     id: 3,
-    title: "Vector Algebra",
-    description: "Learn how to decompose forces and velocities into their components using pure mathematical logic.",
+    title: "Differentiation",
+    description: "Master the five fundamental rules of differentiation for JEE and NEET with Puneet Sir.",
     youtubeId: "0tR54O3Q4q0",
-    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+    quizUrl: "https://game.pikoo.ai/physixacad/l3"
   },
   {
     id: 4,
-    title: "Advanced Trigonometry",
-    description: "Moving beyond right-angled triangles into wave functions and periodic motion applications.", 
+    title: "Differentiation",
+    description: "Master the essential differentiation rules for JEE and NEET physics, covering the Sum Rule, Product Rule, and Chain Rule.", 
     youtubeId: "HBqujAA7EnE",
-    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+    quizUrl: "https://game.pikoo.ai/physixacad/l4"
   },
   {
     id: 5,
-    title: "Differentiation in Motion",
-    description: "Applying derivatives to position-time graphs to unlock velocity and acceleration insights.",
+    title: "Integration",
+    description: "Master the fundamentals of integration for physics, including the power rule, handling constants, and calculating the area under a curve.",
     youtubeId: "pbhji9qwCEU",
-    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+    quizUrl: "https://game.pikoo.ai/physixacad/l5"
   },
   {
     id: 6,
-    title: "Integration Basics",
-    description: "The reverse process: finding total displacement from velocity functions through area calculation.",
+    title: "Integration",
+    description: "Learn to solve indefinite and definite integrals and understand their critical role in calculating the area under a curve.",
     youtubeId: "-1QNR2xt0J8",
-    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+    quizUrl: "https://game.pikoo.ai/physixacad/l6"
   },
   {
     id: 7,
-    title: "Logarithms & Exponentials",
-    description: "Essential for radioactive decay and capacitor charging problems in high-level physics.", 
+    title: "Vector Algebra",
+    description: "Basics of vector algebra and the differences between scalar and vector quantities.", 
     youtubeId: "kP-ArqwxfLc",
-    quizUrl: "https://game.pikoo.ai/04d70964-ab17-46ba-8e3a-8519ec7f71af"
+    quizUrl: "https://game.pikoo.ai/physixacad/l7"
+  },
+  {
+    id: 8,
+    title: "Vector Algebra",
+    description: "Fundamentals of vector algebra, specifically focusing on the triangle and parallelogram laws of vector addition,. It provides a detailed explanation of the resultant formula and includes various practice problems to assist with JEE and NEET preparation.", 
+    youtubeId: "OnohGANnyhk",
+    quizUrl: "https://game.pikoo.ai/physixacad/l8"
+  },
+  {
+    id: 9,
+    title: "Vector Algebra",
+    description: "Derivation and application of the vector subtraction formula alongside solved numerical examples designed for competitive exams like JEE and NEET. The video further explores the essential concept of unit vectors.", 
+    youtubeId: "mCvHCbEVFqY",
+    quizUrl: "https://game.pikoo.ai/physixacad/l9"
   }
 ];
 
