@@ -23,7 +23,7 @@ const Header: React.FC = () => {
       if (!loading && !user) {
         const timer = setTimeout(() => {
           setShowAuthModal(true);
-        }, 1500);
+        },120000);
 
         return () => clearTimeout(timer);
       }
