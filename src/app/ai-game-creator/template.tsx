@@ -17,7 +17,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { tomorrow } from "react-syntax-highlighter/dist/esm/styles/prism";
+// Switched to a cleaner light-mode syntax style
+import { prism } from "react-syntax-highlighter/dist/esm/styles/prism";
 import type { Components } from "react-markdown";
 import Header from "@/components/Header";
 import { useGameLogic } from "./logic/useGameLogic";
@@ -66,113 +67,95 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-screen bg-white text-slate-900 overflow-hidden">
-      <svg width="0" height="0">
-        <defs>
-          <linearGradient
-            id="brandGradient"
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="100%"
-          >
-            <stop offset="0%" stopColor="#2b7fff" />
-            <stop offset="100%" stopColor="#60a5fa" />
-          </linearGradient>
-        </defs>
-      </svg>
+    <div className="flex h-screen bg-white text-black overflow-hidden selection:bg-black selection:text-white">
+      {/* Global Style overrides for a cleaner look */}
+      <style jsx global>{`
+        ::-webkit-scrollbar {
+          width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: #e5e7eb;
+          border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background: #d1d5db;
+        }
+      `}</style>
 
       {!sidebarOpen && (
         <button
           onClick={() => setSidebarOpen(true)}
-          className="fixed bottom-6 left-6 z-50 md:hidden w-12 h-12 bg-white border border-slate-200 rounded-full shadow-xl flex items-center justify-center text-slate-600 hover:text-blue-600 transition-all"
+          className="fixed bottom-6 left-6 z-50 md:hidden w-12 h-12 bg-black text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-105 transition-all"
         >
           <Menu className="w-6 h-6" />
         </button>
       )}
 
       {/* Desktop Sidebar */}
-      <aside className="hidden md:block w-64 bg-slate-50 border-r border-slate-200">
+      <aside className="hidden md:block w-64 bg-white border-r border-gray-100">
         <SidebarContent {...sidebarProps} />
       </aside>
 
       {/* Mobile Sidebar */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
-          <div className="w-64 bg-slate-50 h-full border-r border-slate-200 shadow-xl relative">
-            <div className="flex items-center justify-between p-4 border-b border-slate-200">
-              <div className="flex items-center gap-2 text-xl font-bold">
-                <svg viewBox="0 0 24 24" className="w-6 h-6">
-                  <path
-                    d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
-                    fill="url(#brandGradient)"
-                  />
-                </svg>
+          <div className="w-64 bg-white h-full border-r border-gray-100 shadow-2xl relative">
+            <div className="flex items-center justify-between p-4 border-b border-gray-50">
+              <div className="flex items-center gap-2 text-xl font-black uppercase tracking-tighter">
+                <div className="w-6 h-6 bg-black rounded-sm" />
                 <span>Pikoo</span>
               </div>
               <button onClick={() => setSidebarOpen(false)} className="p-1">
-                <X className="w-6 h-6 text-slate-600" />
+                <X className="w-6 h-6 text-black" />
               </button>
             </div>
             <SidebarContent {...sidebarProps} />
           </div>
           <div
-            className="flex-1 bg-black/40"
+            className="flex-1 bg-black/20 backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}
           />
         </div>
       )}
 
       <main className="flex-1 relative flex flex-col overflow-hidden">
-        {/* ... rest of your main UI (hasStarted ? ... : ...) ... */}
-        {/* [Keep your existing <main> content here unchanged] */}
-        <div className="absolute inset-0 -z-10 opacity-60">
-          <div className="absolute top-0 left-10 w-[50vw] h-[50vh] rounded-full blur-3xl bg-blue-500/10"></div>
-          <div className="absolute bottom-0 right-0 w-[60vw] h-[60vh] rounded-full blur-3xl bg-purple-500/10"></div>
-        </div>
-        <header className="absolute top-0 left-0 right-0 h-16 flex items-center justify-between px-4 border-b border-slate-200 bg-white/80 backdrop-blur z-40">
+        {/* Minimalist Background Pattern */}
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] opacity-40"></div>
+        
+        <header className="absolute top-0 left-0 right-0 h-16 flex items-center justify-between px-4 border-b border-gray-100 bg-white/80 backdrop-blur-md z-40">
           <Header />
         </header>
 
         {!hasStarted ? (
           <div className="flex-1 flex flex-col justify-center items-center px-8 relative">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="w-full max-w-6xl text-center space-y-8 pb-24"
+              transition={{ duration: 0.5 }}
+              className="w-full max-w-4xl text-center space-y-8 pb-24"
             >
-              <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200 px-4 py-2 rounded-full text-sm font-medium">
-                <span className="bg-blue-600 text-white px-2 py-0.5 rounded-full text-xs">
-                  New
-                </span>
-                Pikoo Game Engine 2.0 is live →
+              <div className="inline-flex items-center gap-2 bg-gray-100 text-black px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-[0.2em]">
+                Engine 2.0
               </div>
-              <h1 className="text-6xl md:text-6xl font-extrabold leading-tight">
-                Build something{" "}
-                <svg
-                  viewBox="0 0 24 24"
-                  className="inline-block w-14 h-14 mx-2 -mt-2 align-middle"
-                >
-                  <path
-                    d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
-                    fill="url(#brandGradient)"
-                  />
-                </svg>{" "}
-                Pikoo
+              <h1 className="text-7xl md:text-8xl font-black tracking-tighter leading-[0.9] text-black">
+                PIKOO<span className="text-gray-200">.</span>
               </h1>
-              <p className="text-xl text-slate-600">
-                Vibe coding gaming platform for everyone.
+              <p className="text-lg text-gray-400 font-medium">
+                Vibe coding for the creativists.
               </p>
-              <form onSubmit={handleSubmit} className="w-full">
-                <div className="bg-white rounded-3xl p-6 shadow-2xl border border-slate-200/80 hover:shadow-3xl transition-shadow text-left">
+              
+              <form onSubmit={handleSubmit} className="w-full max-w-2xl mx-auto">
+                <div className="bg-white rounded-2xl p-6 shadow-[0_10px_40px_rgba(0,0,0,0.04)] border border-gray-100 hover:border-black/10 transition-all text-left">
                   <div className="flex items-start gap-3 flex-1">
                     <textarea
                       ref={chatTextareaRef}
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
-                      placeholder="Alright, game time 🎮 what’s the idea?"
-                      className="flex-1 bg-transparent text-lg resize-none outline-none min-h-12 max-h-32 overflow-y-auto placeholder:text-slate-400"
+                      placeholder="What are we building today?"
+                      className="flex-1 bg-transparent text-xl resize-none outline-none min-h-12 max-h-32 overflow-y-auto placeholder:text-gray-300 font-medium"
                       rows={1}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && !e.shiftKey) {
@@ -182,25 +165,27 @@ export default function App() {
                       }}
                     />
                   </div>
-                  <div className="flex justify-between items-center mt-4 pt-4 border-t border-slate-100">
-                    <div className="flex gap-2"></div>
+                  <div className="flex justify-between items-center mt-6 pt-4 border-t border-gray-50">
+                    <div className="flex gap-2">
+                       <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Studio Edition</span>
+                    </div>
                     <div className="flex items-center gap-3">
-                      <button
+                      {/* <button
                         type="button"
-                        className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium flex items-center gap-2 transition"
+                        className="px-4 py-2 rounded-lg bg-gray-50 hover:bg-gray-100 text-xs font-bold transition uppercase tracking-tight"
                       >
-                        <Globe className="w-4 h-4" /> Vibe
-                      </button>
+                        Settings
+                      </button> */}
                       <button
                         type="submit"
                         disabled={!input.trim() || isLoading}
-                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                        className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
                           input.trim() && !isLoading
-                            ? "bg-blue-600 text-white shadow-lg hover:bg-blue-700"
-                            : "bg-slate-200 text-slate-400"
+                            ? "bg-black text-white shadow-xl hover:scale-105"
+                            : "bg-gray-100 text-gray-300"
                         }`}
                       >
-                        <Send className="w-5 h-5" />
+                        {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
                       </button>
                     </div>
                   </div>
@@ -210,8 +195,8 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div className="flex-1 overflow-y-auto pt-20 pb-40 px-4 md:px-8">
-              <div className="max-w-3xl mx-auto space-y-6">
+            <div className="flex-1 overflow-y-auto pt-24 pb-40 px-4 md:px-8">
+              <div className="max-w-3xl mx-auto space-y-10">
                 {messages.map((msg, i) => (
                   <div
                     key={i}
@@ -220,10 +205,10 @@ export default function App() {
                     }`}
                   >
                     <div
-                      className={`max-w-2xl px-6 py-4 rounded-3xl ${
+                      className={`max-w-2xl px-6 py-4 rounded-2xl ${
                         msg.role === "user"
-                          ? "bg-blue-600 text-white"
-                          : "bg-white text-slate-900 border border-slate-200"
+                          ? "bg-black text-white shadow-lg"
+                          : "bg-white text-black border border-gray-100 shadow-sm"
                       }`}
                     >
                       <ReactMarkdown
@@ -235,49 +220,30 @@ export default function App() {
                             children,
                             ...props
                           }: any) => {
-                            const match = /language-(\w+)/.exec(
-                              className || ""
-                            );
-                            const codeString = String(children).replace(
-                              /\n$/,
-                              ""
-                            );
+                            const match = /language-(\w+)/.exec(className || "");
+                            const codeString = String(children).replace(/\n$/, "");
                             if (!inline && match) {
                               return (
-                                <div className="my-4 relative group rounded-lg overflow-hidden border border-slate-300 text-left">
+                                <div className="my-4 relative group rounded-lg overflow-hidden border border-gray-100 text-left">
                                   <button
                                     onClick={() => {
                                       navigator.clipboard.writeText(codeString);
                                       setCopiedCode(codeString);
-                                      setTimeout(
-                                        () => setCopiedCode(null),
-                                        2000
-                                      );
+                                      setTimeout(() => setCopiedCode(null), 2000);
                                     }}
-                                    className="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition bg-slate-800 hover:bg-slate-700 text-white text-xs px-3 py-1.5 rounded flex items-center gap-1.5 z-10 shadow-lg"
+                                    className="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition bg-black text-white text-[10px] px-2 py-1 rounded font-bold z-10"
                                   >
-                                    {copiedCode === codeString ? (
-                                      <>
-                                        <Check className="w-3.5 h-3.5" />{" "}
-                                        Copied!
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Copy className="w-3.5 h-3.5" /> Copy
-                                      </>
-                                    )}
+                                    {copiedCode === codeString ? "COPIED" : "COPY"}
                                   </button>
                                   <SyntaxHighlighter
                                     language={match[1] || "text"}
-                                    style={tomorrow}
+                                    style={prism}
                                     customStyle={{
                                       margin: 0,
-                                      borderRadius: "8px",
-                                      fontSize: "13px",
-                                      padding: "12px",
+                                      background: '#f9fafb',
+                                      padding: '1.5rem',
+                                      fontSize: '13px'
                                     }}
-                                    showLineNumbers
-                                    wrapLines
                                   >
                                     {codeString}
                                   </SyntaxHighlighter>
@@ -285,10 +251,7 @@ export default function App() {
                               );
                             }
                             return (
-                              <code
-                                className="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-medium text-red-600"
-                                {...props}
-                              >
+                              <code className="bg-gray-100 px-1.5 py-0.5 rounded text-[13px] font-mono font-bold text-black" {...props}>
                                 {children}
                               </code>
                             );
@@ -300,95 +263,73 @@ export default function App() {
                     </div>
                   </div>
                 ))}
+
                 {isLoading && (
-                  <div className="flex justify-start my-8">
-                    <div className="bg-white border border-slate-200 px-6 py-4 rounded-3xl flex items-center gap-3">
-                      <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-                      <span className="text-slate-600">Generating...</span>
+                  <div className="flex justify-start">
+                    <div className="bg-white border border-gray-100 px-6 py-4 rounded-2xl flex items-center gap-3">
+                      <div className="flex gap-1">
+                        <span className="w-1.5 h-1.5 bg-black rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                        <span className="w-1.5 h-1.5 bg-black rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                        <span className="w-1.5 h-1.5 bg-black rounded-full animate-bounce"></span>
+                      </div>
+                      <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Processing</span>
                     </div>
                   </div>
                 )}
-                {deployedUrl && !isLoading && activeSession?.editMode && (
-                  <div className="flex items-center gap-2 text-sm text-blue-600 bg-blue-50 px-4 py-2 rounded-lg max-w-fit mx-auto mb-4">
-                    <Sparkles className="w-4 h-4" /> Edit Mode Active — Tell me
-                    what to change!
-                  </div>
-                )}
+
                 {deployedUrl && !isLoading && (
-                  <div className="mt-8 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-xl font-semibold text-slate-900">
-                        Live Game Preview
+                  <div className="mt-12 space-y-6">
+                    <div className="flex items-center justify-between border-b border-black pb-2">
+                      <h2 className="text-xs font-black uppercase tracking-[0.2em] text-black">
+                        Live Preview
                       </h2>
                       <button
-                        onClick={() => {
-                          window.open(deployedUrl, "_blank");
-                        }}
-                        className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-medium"
+                        onClick={() => window.open(deployedUrl, "_blank")}
+                        className="text-[10px] font-black uppercase tracking-widest bg-black text-white px-3 py-1 rounded-sm hover:bg-gray-800 transition"
                       >
-                        Open Game
+                        Launch Game ↗
                       </button>
                     </div>
-                    {/* Hidden on mobile, visible on desktop */}
-                    <div className="hidden md:block border border-slate-300 rounded-xl overflow-hidden bg-white shadow-md">
+                    <div className="hidden md:block border border-black rounded-xl overflow-hidden bg-white shadow-[10px_10px_0px_0px_rgba(0,0,0,0.03)]">
                       <iframe
-                        title="Generated Game Preview"
+                        title="Game Preview"
                         src={deployedUrl}
-                        sandbox="allow-scripts allow-same-origin"
                         className="w-full h-[600px] bg-white"
                       />
                     </div>
-                    {deployedUrl && (
-                      <div className="flex items-center justify-center gap-2 text-sm text-blue-600 bg-blue-50 px-4 py-2 rounded-lg max-w-fit mx-auto">
-                        <Globe className="w-4 h-4" /> Live at: {deployedUrl}
-                        <button
-                          onClick={async () => {
-                            if (navigator.share) {
-                              try {
-                                await navigator.share({ url: deployedUrl });
-                                // Success: Show brief feedback using your existing state
-                                setCopiedCode(deployedUrl); // Repurposed as "shared" indicator
-                                setTimeout(() => setCopiedCode(null), 2000);
-                              } catch (err) {
-                                // User cancelled or error: Silently fallback to copy
+                    
+                    <div className="flex items-center justify-center gap-3 py-4">
+                        <div className="h-px bg-gray-100 flex-1"></div>
+                        <button 
+                            onClick={() => {
                                 navigator.clipboard.writeText(deployedUrl);
                                 setCopiedCode(deployedUrl);
                                 setTimeout(() => setCopiedCode(null), 2000);
-                              }
-                            } else {
-                              // Fallback for unsupported browsers: Just copy
-                              navigator.clipboard.writeText(deployedUrl);
-                              setCopiedCode(deployedUrl);
-                              setTimeout(() => setCopiedCode(null), 2000);
-                            }
-                          }}
-                          className="ml-2 p-1 rounded hover:bg-blue-100 transition-colors"
-                          title="Share this game"
+                            }}
+                            className="text-[10px] font-bold text-gray-400 hover:text-black transition uppercase tracking-widest flex items-center gap-2"
                         >
-                          {copiedCode === deployedUrl ? (
-                            <Check className="w-4 h-4 text-green-600" />
-                          ) : (
-                            <Share2 className="w-4 h-4" />
-                          )}
+                            {copiedCode === deployedUrl ? <Check className="w-3 h-3" /> : <Globe className="w-3 h-3" />}
+                            {deployedUrl}
                         </button>
-                      </div>
-                    )}
+                        <div className="h-px bg-gray-100 flex-1"></div>
+                    </div>
                   </div>
                 )}
                 <div ref={messagesEndRef} />
               </div>
             </div>
 
-            <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur border-t border-slate-200 z-10 md:bottom-6 md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-3xl md:px-8 md:rounded-3xl md:shadow-2xl md:border md:border-slate-200/80">
-              <form onSubmit={handleSubmit} className="p-4 md:p-6">
-                <div className="flex items-end gap-3">
+            {/* Bottom Input Field */}
+            <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-gray-100 z-10 md:bottom-8 md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-2xl md:rounded-2xl md:shadow-[0_20px_50px_rgba(0,0,0,0.1)] md:border md:border-black/5">
+              <form onSubmit={handleSubmit} className="p-4">
+                <div className="flex items-center gap-4">
                   <textarea
                     ref={textareaRef}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder="Describe the game you want to build..."
-                    className="w-full bg-transparent text-lg resize-none outline-none min-h-16 max-h-64"
-                    rows={3}
+                    placeholder="Ask for an adjustment..."
+                    className="w-full bg-transparent text-base resize-none outline-none min-h-[24px] max-h-32 py-2"
+                    rows={1}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
                         e.preventDefault();
@@ -399,17 +340,9 @@ export default function App() {
                   <button
                     type="submit"
                     disabled={!input.trim() || isLoading}
-                    className={`mb-1 w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${
-                      input.trim() && !isLoading
-                        ? "bg-blue-600 text-white shadow-lg hover:bg-blue-700"
-                        : "bg-slate-100 text-slate-400"
-                    }`}
+                    className="w-10 h-10 shrink-0 bg-black text-white rounded-full flex items-center justify-center hover:scale-105 transition-all disabled:bg-gray-100 disabled:text-gray-300"
                   >
-                    {isLoading ? (
-                      <Loader2 className="w-6 h-6 animate-spin" />
-                    ) : (
-                      <Send className="w-6 h-6" />
-                    )}
+                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-5 h-5" />}
                   </button>
                 </div>
               </form>

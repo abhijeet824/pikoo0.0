@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Plus, Search, X, MessageSquare, LogOut, LogIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useAuth } from '@/contexts/AuthContext'; // Import your hook
+import { useAuth } from '@/contexts/AuthContext'; 
 import { useRouter } from 'next/navigation';
 
 interface SidebarContentProps {
@@ -28,12 +28,12 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
   const router = useRouter();
 
   return (
-    <div className="flex flex-col h-full bg-slate-50/50 backdrop-blur-md">
+    <div className="flex flex-col h-full bg-white border-r border-gray-100">
       {/* Header & New Game */}
       <div className="p-4 space-y-4">
         <button 
           onClick={createNewSession} 
-          className="group w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 text-white rounded-xl font-medium hover:bg-blue-600 transition-all duration-300 shadow-[0_10px_20px_-10px_rgba(0,0,0,0.2)] hover:shadow-blue-500/30 active:scale-95 text-sm"
+          className="group w-full flex items-center justify-center gap-2 px-4 py-3 bg-black text-white rounded-xl font-bold hover:bg-gray-800 transition-all duration-300 active:scale-95 text-xs uppercase tracking-widest shadow-lg shadow-black/10"
         >
           <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" /> 
           New Game 
@@ -42,17 +42,17 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
         {/* Smart Search Bar */}
         <div className="relative group">
           <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-            <Search className={`w-4 h-4 transition-colors ${searchQuery ? 'text-blue-500' : 'text-slate-400'}`} />
+            <Search className={`w-4 h-4 transition-colors ${searchQuery ? 'text-black' : 'text-gray-300'}`} />
           </div>
           <input
             type="text"
-            placeholder="Search your games..."
+            placeholder="Search games..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white/80 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/50 transition-all placeholder:text-slate-400"
+            className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm outline-none focus:ring-1 focus:ring-black focus:bg-white transition-all placeholder:text-gray-300 font-medium"
           />
           {searchQuery && (
-            <button onClick={() => setSearchQuery("")} className="absolute inset-y-0 right-2 flex items-center px-1 text-slate-400 hover:text-slate-600">
+            <button onClick={() => setSearchQuery("")} className="absolute inset-y-0 right-2 flex items-center px-1 text-gray-300 hover:text-black">
               <X className="w-3.5 h-3.5" />
             </button>
           )}
@@ -61,16 +61,16 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
 
       {/* Navigation Section */}
       <div className="flex-1 px-4 overflow-y-auto custom-scrollbar">
-        <div className="flex items-center justify-between px-2 mb-4">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.15em]">
-            {searchQuery ? 'Search Results' : 'Your Games'}
+        <div className="flex items-center justify-between px-2 mb-4 mt-2">
+          <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
+            {searchQuery ? 'Results' : 'Library'}
           </span>
-          <span className="text-[10px] bg-slate-200/50 text-slate-600 px-1.5 py-0.5 rounded-md font-bold">
+          <span className="text-[10px] bg-black text-white px-2 py-0.5 rounded-full font-bold">
             {filteredSessions.length}
           </span>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <AnimatePresence mode="popLayout">
             {filteredSessions.length > 0 ? (
               filteredSessions.map((session) => {
@@ -78,25 +78,30 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
                 return (
                   <motion.button
                     layout
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
+                    initial={{ opacity: 0, x: -5 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -5 }}
                     key={session.id}
                     onClick={() => selectSession(session.id)}
-                    className={`group w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm transition-all duration-200 relative cursor-pointer hover:-translate-y-[1px] ${
-                      isActive ? "bg-white text-blue-600 shadow-sm border border-slate-100" : "text-slate-600 hover:bg-white/60 hover:text-slate-900"
+                    className={`group w-full text-left px-3 py-3 rounded-xl flex items-center gap-3 text-sm transition-all duration-200 relative ${
+                      isActive 
+                        ? "bg-black text-white shadow-xl translate-x-1" 
+                        : "text-gray-500 hover:bg-gray-50 hover:text-black"
                     }`}
                   >
-                    {isActive && <div className="absolute left-0 w-1 h-4 bg-blue-600 rounded-full" />}
-                    <MessageSquare className={`w-4 h-4 ${isActive ? "text-blue-600" : "text-slate-400 group-hover:text-blue-500"}`} />
-                    <span className="truncate flex-1">{session.title}</span>
-                    {isActive && <div className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />}
+                    <MessageSquare className={`w-4 h-4 ${isActive ? "text-white" : "text-gray-300 group-hover:text-black"}`} />
+                    <span className={`truncate flex-1 ${isActive ? "font-bold" : "font-medium"}`}>
+                      {session.title}
+                    </span>
+                    {isActive && (
+                      <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                    )}
                   </motion.button>
                 );
               })
             ) : (
               <div className="text-center py-10">
-                <p className="text-xs text-slate-400 font-medium italic">Describe your game above...</p>
+                <p className="text-[11px] text-gray-300 font-bold uppercase tracking-widest">Empty State</p>
               </div>
             )}
           </AnimatePresence>
@@ -104,20 +109,20 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
       </div>
 
       {/* Footer / Profile Section */}
-      <div className="p-4 mt-auto relative">
+      <div className="p-4 mt-auto border-t border-gray-50">
         <AnimatePresence>
           {showMenu && user && (
             <motion.div 
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              className="absolute bottom-[90px] left-4 right-4 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              className="absolute bottom-[90px] left-4 right-4 bg-white border border-black/10 rounded-2xl shadow-2xl z-50 overflow-hidden"
             >
               <button 
                 onClick={() => { signOutUser(); setShowMenu(false); }}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-red-500 hover:bg-red-50 transition-colors"
+                className="w-full flex items-center gap-3 px-4 py-4 text-xs font-black uppercase tracking-widest text-red-500 hover:bg-red-50 transition-colors"
               >
-                <LogOut className="w-4 h-4" /> Sign Out
+                <LogOut className="w-4 h-4" /> Log Out
               </button>
             </motion.div>
           )}
@@ -127,22 +132,28 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
           /* LOGGED IN STATE */
           <button 
             onClick={() => setShowMenu(!showMenu)}
-            className={`w-full p-3 bg-white/40 border border-white/60 rounded-2xl backdrop-blur-sm transition-all duration-300 hover:bg-white/60 hover:border-white/80 ${showMenu ? 'ring-2 ring-blue-500/20 shadow-md' : ''}`}
+            className={`w-full p-2 bg-white border rounded-2xl transition-all duration-300 ${
+              showMenu ? 'border-black' : 'border-gray-100 hover:border-black/20'
+            }`}
           >
             <div className="flex items-center gap-3">
               <div className="relative">
                 {user.photoURL ? (
-                  <img src={user.photoURL} alt="User" className="w-10 h-10 rounded-xl border-2 border-white shadow-lg shadow-blue-500/10 object-cover" />
+                  <img src={user.photoURL} alt="User" className="w-10 h-10 rounded-xl grayscale hover:grayscale-0 transition-all object-cover" />
                 ) : (
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-400 flex items-center justify-center text-white font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-black flex items-center justify-center text-white font-black">
                     {user.displayName?.charAt(0) || 'U'}
                   </div>
                 )}
-                <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full" />
+                <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-black border-2 border-white rounded-full" />
               </div>
               <div className="overflow-hidden text-left">
-                <div className="font-bold text-sm text-slate-800 truncate">{user.displayName || 'Pikoo User'}</div>
-                <div className="text-[11px] text-blue-600 font-bold bg-blue-50 px-1.5 py-0.5 rounded inline-block tracking-tight uppercase">FREE PLAN</div>
+                <div className="font-black text-[13px] text-black truncate leading-tight uppercase tracking-tighter">
+                  {user.displayName || 'Pikoo User'}
+                </div>
+                <div className="text-[9px] text-gray-400 font-black tracking-widest uppercase">
+                  Studio Plan
+                </div>
               </div>
             </div>
           </button>
@@ -150,12 +161,10 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
           /* LOGGED OUT STATE */
           <button 
             onClick={() => router.push('/login')}
-            className="w-full p-3 bg-white border border-slate-200 rounded-2xl flex items-center justify-center gap-2 hover:bg-slate-50 transition-all duration-300 group shadow-sm active:scale-95"
+            className="w-full p-4 bg-black text-white rounded-2xl flex items-center justify-center gap-3 hover:bg-gray-800 transition-all duration-300 group shadow-lg active:scale-95"
           >
-            <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center group-hover:bg-blue-50 transition-colors">
-              <LogIn className="w-4 h-4 text-slate-400 group-hover:text-blue-500" />
-            </div>
-            <span className="font-bold text-sm text-slate-700">Sign In</span>
+            <LogIn className="w-4 h-4" />
+            <span className="font-black text-xs uppercase tracking-[0.2em]">Sign In</span>
           </button>
         )}
       </div>
