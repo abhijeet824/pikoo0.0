@@ -3,19 +3,18 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { useState } from 'react';
-
 import { useRouter } from 'next/navigation';
 
 export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { signInWithGoogle, loading } = useAuth();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
-const router = useRouter();
+  const router = useRouter();
+
   const handleLogin = async () => {
     setIsLoggingIn(true);
     try {
       await signInWithGoogle();
       onClose(); // Close modal on success
-
       router.push('/ai-game-creator');
     } catch (error) {
       console.error('Login failed:', error);
@@ -28,60 +27,54 @@ const router = useRouter();
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-hidden">
-          {/* Backdrop with slight blur to isolate the modal */}
+          {/* Backdrop with dark overlay for focus */}
           <motion.div 
             initial={{ opacity: 0 }} 
             animate={{ opacity: 1 }} 
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-slate-900/10 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/20 backdrop-blur-[2px]"
           />
 
           {/* Modal Card Container */}
           <motion.div
-            initial={{ scale: 0.95, opacity: 0, y: 20 }}
+            initial={{ scale: 0.98, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.95, opacity: 0, y: 20 }}
-            className="relative w-full max-w-md bg-white border border-slate-200 rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.12)] overflow-hidden"
+            exit={{ scale: 0.98, opacity: 0, y: 10 }}
+            className="relative w-full max-w-md bg-white border border-gray-200 rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] overflow-hidden"
           >
-            {/* The Login Theme Elements inside the Modal */}
-            <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] bg-blue-50 rounded-full filter blur-[80px] opacity-70 pointer-events-none"></div>
-            <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] bg-purple-50 rounded-full filter blur-[80px] opacity-70 pointer-events-none"></div>
+            {/* Soft Gray Accents inside the Modal */}
+            <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] bg-gray-50 rounded-full filter blur-[80px] opacity-70 pointer-events-none"></div>
+            <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] bg-gray-100 rounded-full filter blur-[80px] opacity-70 pointer-events-none"></div>
             <div className="absolute inset-0 z-0 opacity-[0.3] pointer-events-none" 
-                 style={{ backgroundImage: 'radial-gradient(#e2e8f0 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
+                 style={{ backgroundImage: 'radial-gradient(#e5e7eb 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
             </div>
 
             <div className="relative z-10 p-10 text-center">
               {/* Logo Brand Icon */}
               <div className="mb-6 flex justify-center">
-                <div className="w-16 h-16 bg-white border border-slate-100 rounded-2xl flex items-center justify-center shadow-sm">
+                <div className="w-16 h-16 bg-white border border-gray-100 rounded-2xl flex items-center justify-center shadow-sm">
                    <svg viewBox="0 0 24 24" className="w-10 h-10">
-                     <defs>
-                       <linearGradient id="modal-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                         <stop offset="0%" stopColor="#2563eb" />
-                         <stop offset="100%" stopColor="#60a5fa" />
-                       </linearGradient>
-                     </defs>
-                     <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="url(#modal-logo-grad)" />
+                     <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="black" />
                    </svg>
                 </div>
               </div>
 
-              <h2 className="text-3xl font-extrabold text-slate-900 mb-2 tracking-tight">
-                Join <span className="text-blue-600">Pikoo</span> for Free
+              <h2 className="text-3xl font-extrabold text-black mb-2 tracking-tight">
+                Join <span className="text-black underline decoration-gray-200 underline-offset-4">Pikoo</span> for Free
               </h2>
-              <p className="text-slate-500 mb-8 text-lg">
+              <p className="text-gray-500 mb-8 text-lg">
                 Join now to turn your ideas into games and save your progress.
               </p>
 
               <button
                 onClick={handleLogin}
                 disabled={loading || isLoggingIn}
-                className="group relative w-full flex items-center justify-center gap-3 px-6 py-4 font-semibold text-slate-700 transition-all duration-300 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.98] disabled:opacity-50"
+                className="group relative w-full flex items-center justify-center gap-3 px-6 py-4 font-semibold text-gray-700 transition-all duration-300 bg-white border border-gray-200 rounded-2xl hover:bg-gray-50 hover:border-gray-300 hover:shadow-md active:scale-[0.98] disabled:opacity-50"
               >
                 {isLoggingIn ? (
                   <div className="flex items-center gap-2">
-                    <svg className="animate-spin h-5 w-5 text-blue-600" viewBox="0 0 24 24">
+                    <svg className="animate-spin h-5 w-5 text-black" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
@@ -95,14 +88,14 @@ const router = useRouter();
                       <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
                       <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 12-4.53z" />
                     </svg>
-                    <span>Continue with Google</span>
+                    <span className="text-sm">Continue with Google</span>
                   </>
                 )}
               </button>
 
               <button
                 onClick={onClose}
-                className="mt-4 text-sm font-bold text-slate-400 hover:text-slate-600 transition-colors uppercase tracking-widest"
+                className="mt-6 text-xs font-bold text-gray-400 hover:text-black transition-colors uppercase tracking-[0.2em]"
               >
                 Maybe Later
               </button>
