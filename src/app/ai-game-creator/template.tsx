@@ -12,10 +12,10 @@ import {
   X,
   Menu,
   Share2,
-  FileCode, // Added for file icons
-  File,     // Added for file icons
+  FileCode,
+  File,
   Terminal,
-  Download, // Added for flavor
+  Download,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
@@ -58,8 +58,6 @@ export default function App() {
     setSearchQuery,
   } = useGameLogic();
 
-
-
   const { user } = useAuth();
 
   if (!isMounted) return <div className="flex h-screen bg-white" />;
@@ -101,7 +99,7 @@ export default function App() {
       )}
 
       {/* Desktop Sidebar */}
-      <aside className="hidden md:block w-64 bg-white border-r border-gray-100">
+      <aside className="hidden md:block w-64 bg-white border-r border-gray-100 shrink-0">
         <SidebarContent {...sidebarProps} />
       </aside>
 
@@ -128,7 +126,8 @@ export default function App() {
       )}
 
       <main className="flex-1 relative flex flex-col overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] opacity-40"></div>
+        {/* Background Pattern */}
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
 
         <header className="absolute top-0 left-0 right-0 h-16 flex items-center justify-between px-4 border-b border-gray-100 bg-white/80 backdrop-blur-md z-40">
           <Header />
@@ -193,7 +192,7 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div className="flex-1 overflow-y-auto pt-24 pb-40 px-4 md:px-8">
+            <div className="flex-1 overflow-y-auto pt-24 pb-12 px-4 md:px-8 scroll-smooth">
               <div className="max-w-3xl mx-auto space-y-10">
                 {messages.map((msg, i) => (
                   <div
@@ -202,7 +201,7 @@ export default function App() {
                       }`}
                   >
                     <div
-                      className={`max-w-2xl px-6 py-4 rounded-2xl ${msg.role === "user"
+                      className={`max-w-[85%] md:max-w-2xl px-6 py-4 rounded-2xl ${msg.role === "user"
                         ? "bg-black text-white shadow-lg"
                         : "bg-white text-black border border-gray-100 shadow-sm"
                         }`}
@@ -275,9 +274,7 @@ export default function App() {
 
                 {deployedUrl && !isLoading && (
                   <div className="mt-12 space-y-6">
-                    
-                   <BundleExport deployedUrl={deployedUrl} />
-
+                    <BundleExport deployedUrl={deployedUrl} />
                     <div className="hidden md:block border border-black rounded-xl overflow-hidden bg-white shadow-[10px_10px_0px_0px_rgba(0,0,0,0.03)]">
                       <iframe
                         title="Game Preview"
@@ -285,7 +282,6 @@ export default function App() {
                         className="w-full h-[600px] bg-white"
                       />
                     </div>
-
                     <div className="flex items-center justify-center gap-3 py-4">
                       <div className="h-px bg-gray-100 flex-1"></div>
                       <button
@@ -307,33 +303,37 @@ export default function App() {
               </div>
             </div>
 
-            {/* Bottom Input Field */}
-            <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-gray-100 z-10 md:bottom-8 md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-2xl md:rounded-2xl md:shadow-[0_20px_50px_rgba(0,0,0,0.1)] md:border md:border-black/5">
-              <form onSubmit={handleSubmit} className="p-4">
-                <div className="flex items-center gap-4">
-                  <textarea
-                    ref={textareaRef}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder="Ask for an adjustment..."
-                    className="w-full bg-transparent text-base resize-none outline-none min-h-[24px] max-h-32 py-2"
-                    rows={1}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSubmit(e);
-                      }
-                    }}
-                  />
-                  <button
-                    type="submit"
-                    disabled={!input.trim() || isLoading}
-                    className="w-10 h-10 shrink-0 bg-black text-white rounded-full flex items-center justify-center hover:scale-105 transition-all disabled:bg-gray-100 disabled:text-gray-300"
-                  >
-                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-5 h-5" />}
-                  </button>
+            {/* Aligned Input Section */}
+            <div className="w-full px-4 md:px-8 pb-8 mt-auto">
+              <div className="max-w-3xl mx-auto">
+                <div className="bg-white border border-black rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-all">
+                  <form onSubmit={handleSubmit} className="p-4">
+                    <div className="flex items-center gap-4">
+                      <textarea
+                        ref={textareaRef}
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        placeholder="Ask for an adjustment..."
+                        className="w-full bg-transparent text-base resize-none outline-none min-h-[24px] max-h-32 py-2 placeholder:text-gray-400 font-medium"
+                        rows={1}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.shiftKey) {
+                            e.preventDefault();
+                            handleSubmit(e);
+                          }
+                        }}
+                      />
+                      <button
+                        type="submit"
+                        disabled={!input.trim() || isLoading}
+                        className="w-10 h-10 shrink-0 bg-black text-white rounded-full flex items-center justify-center hover:scale-105 transition-all disabled:bg-gray-100 disabled:text-gray-300 shadow-sm"
+                      >
+                        {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-5 h-5" />}
+                      </button>
+                    </div>
+                  </form>
                 </div>
-              </form>
+              </div>
             </div>
           </>
         )}
