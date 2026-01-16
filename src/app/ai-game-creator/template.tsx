@@ -298,10 +298,10 @@ export default function App() {
                         </div>
 
                         {/* Button 2: Config Icon */}
-                        {/* <div onClick={handleConfigClick} className="flex items-center gap-3 px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-black/10 transition-all cursor-pointer group">
+                        <div onClick={handleConfigClick} className="flex items-center gap-3 px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-black/10 transition-all cursor-pointer group">
                           <div className="p-2 bg-blue-50 rounded-lg"><File className="w-5 h-5 text-blue-600" /></div>
                           <div><p className="text-xs font-bold text-black">config.json</p><p className="text-[10px] text-gray-400 uppercase">Metadata</p></div>
-                        </div> */}
+                        </div>
 
                         {/* Button 3: Download All */}
                         {/* <button onClick={handleDownloadAll} className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-black bg-white hover:bg-black hover:text-white transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
