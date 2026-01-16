@@ -14,7 +14,8 @@ import {
   Share2,
   FileCode, // Added for file icons
   File,     // Added for file icons
-  Terminal, // Added for flavor
+  Terminal,
+  Download, // Added for flavor
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
@@ -26,6 +27,7 @@ import Header from "@/components/Header";
 import { useGameLogic } from "./logic/useGameLogic";
 import SidebarContent from "./templates/Sidebar";
 import { useAuth } from '@/contexts/AuthContext';
+import { useFileActions } from "./logic/useFileActions";
 
 export default function App() {
   const {
@@ -54,6 +56,13 @@ export default function App() {
     searchQuery,
     setSearchQuery,
   } = useGameLogic();
+
+  const {
+    handleHtmlClick,
+    handleConfigClick,
+    handleShare,
+    handleDownloadAll
+  } = useFileActions({ deployedUrl });
 
   const { user } = useAuth();
 
@@ -124,7 +133,7 @@ export default function App() {
 
       <main className="flex-1 relative flex flex-col overflow-hidden">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] opacity-40"></div>
-        
+
         <header className="absolute top-0 left-0 right-0 h-16 flex items-center justify-between px-4 border-b border-gray-100 bg-white/80 backdrop-blur-md z-40">
           <Header />
         </header>
@@ -146,7 +155,7 @@ export default function App() {
               <p className="text-lg text-gray-400 font-medium">
                 Vibe coding for the creativists.
               </p>
-              
+
               <form onSubmit={handleSubmit} className="w-full max-w-2xl mx-auto">
                 <div className="bg-white rounded-2xl p-6 shadow-[0_10px_40px_rgba(0,0,0,0.04)] border border-gray-100 hover:border-black/10 transition-all text-left">
                   <div className="flex items-start gap-3 flex-1">
@@ -167,17 +176,16 @@ export default function App() {
                   </div>
                   <div className="flex justify-between items-center mt-6 pt-4 border-t border-gray-50">
                     <div className="flex gap-2">
-                       <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Studio Edition</span>
+                      <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Studio Edition</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <button
                         type="submit"
                         disabled={!input.trim() || isLoading}
-                        className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
-                          input.trim() && !isLoading
-                            ? "bg-black text-white shadow-xl hover:scale-105"
-                            : "bg-gray-100 text-gray-300"
-                        }`}
+                        className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${input.trim() && !isLoading
+                          ? "bg-black text-white shadow-xl hover:scale-105"
+                          : "bg-gray-100 text-gray-300"
+                          }`}
                       >
                         {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
                       </button>
@@ -194,16 +202,14 @@ export default function App() {
                 {messages.map((msg, i) => (
                   <div
                     key={i}
-                    className={`flex ${
-                      msg.role === "user" ? "justify-end" : "justify-start"
-                    }`}
+                    className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"
+                      }`}
                   >
                     <div
-                      className={`max-w-2xl px-6 py-4 rounded-2xl ${
-                        msg.role === "user"
-                          ? "bg-black text-white shadow-lg"
-                          : "bg-white text-black border border-gray-100 shadow-sm"
-                      }`}
+                      className={`max-w-2xl px-6 py-4 rounded-2xl ${msg.role === "user"
+                        ? "bg-black text-white shadow-lg"
+                        : "bg-white text-black border border-gray-100 shadow-sm"
+                        }`}
                     >
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
@@ -273,37 +279,37 @@ export default function App() {
 
                 {deployedUrl && !isLoading && (
                   <div className="mt-12 space-y-6">
-                    {/* FILE ICONS SECTION */}
                     <div className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <Terminal className="w-3 h-3 text-black" />
-                        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">
-                          Bundle Export
-                        </h3>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Terminal className="w-3 h-3 text-black" />
+                          <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">
+                            Bundle Export
+                          </h3>
+                        </div>
                       </div>
-                      
+
                       <div className="flex flex-wrap gap-3">
-                        {/* index.html icon */}
-                        <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-black/10 hover:bg-white transition-all group cursor-default">
-                          <div className="p-2 bg-orange-50 rounded-lg group-hover:bg-orange-100 transition-colors">
-                            <FileCode className="w-5 h-5 text-orange-600" />
-                          </div>
-                          <div>
-                            <p className="text-xs font-bold text-black">index.html</p>
-                            <p className="text-[10px] text-gray-400 uppercase font-medium">Source</p>
-                          </div>
+
+                        {/* Button 1: HTML Icon */}
+                        <div onClick={handleHtmlClick} className="flex items-center gap-3 px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-black/10 transition-all cursor-pointer group">
+                          <div className="p-2 bg-orange-50 rounded-lg"><FileCode className="w-5 h-5 text-orange-600" /></div>
+                          <div><p className="text-xs font-bold text-black">index.html</p><p className="text-[10px] text-gray-400 uppercase">Launcher</p></div>
                         </div>
 
-                        {/* game logic icon */}
-                        <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-black/10 hover:bg-white transition-all group cursor-default">
-                          <div className="p-2 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors">
-                            <File className="w-5 h-5 text-blue-600" />
-                          </div>
-                          <div>
-                            <p className="text-xs font-bold text-black">config.json</p>
-                            <p className="text-[10px] text-gray-400 uppercase font-medium">Configurations</p>
-                          </div>
+                        {/* Button 2: Config Icon */}
+                        <div onClick={handleConfigClick} className="flex items-center gap-3 px-4 py-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-black/10 transition-all cursor-pointer group">
+                          <div className="p-2 bg-blue-50 rounded-lg"><File className="w-5 h-5 text-blue-600" /></div>
+                          <div><p className="text-xs font-bold text-black">config.json</p><p className="text-[10px] text-gray-400 uppercase">Metadata</p></div>
                         </div>
+
+                        {/* Button 3: Download All */}
+                        <button onClick={handleDownloadAll} className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-black bg-white hover:bg-black hover:text-white transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+                          <Download className="w-5 h-5" />
+                          <div className="text-left"><p className="text-xs font-black uppercase">Download All</p></div>
+                        </button>
+
+                     
                       </div>
                     </div>
 
@@ -331,7 +337,7 @@ export default function App() {
                         </button>
                       </div>
                     </div>
-                    
+
                     <div className="hidden md:block border border-black rounded-xl overflow-hidden bg-white shadow-[10px_10px_0px_0px_rgba(0,0,0,0.03)]">
                       <iframe
                         title="Game Preview"
@@ -339,21 +345,21 @@ export default function App() {
                         className="w-full h-[600px] bg-white"
                       />
                     </div>
-                    
+
                     <div className="flex items-center justify-center gap-3 py-4">
-                        <div className="h-px bg-gray-100 flex-1"></div>
-                        <button 
-                            onClick={() => {
-                                navigator.clipboard.writeText(deployedUrl);
-                                setCopiedCode(deployedUrl);
-                                setTimeout(() => setCopiedCode(null), 2000);
-                            }}
-                            className="text-[10px] font-bold text-gray-400 hover:text-black transition uppercase tracking-widest flex items-center gap-2"
-                        >
-                            {copiedCode === deployedUrl ? <Check className="w-3 h-3" /> : <Globe className="w-3 h-3" />}
-                            {deployedUrl}
-                        </button>
-                        <div className="h-px bg-gray-100 flex-1"></div>
+                      <div className="h-px bg-gray-100 flex-1"></div>
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(deployedUrl);
+                          setCopiedCode(deployedUrl);
+                          setTimeout(() => setCopiedCode(null), 2000);
+                        }}
+                        className="text-[10px] font-bold text-gray-400 hover:text-black transition uppercase tracking-widest flex items-center gap-2"
+                      >
+                        {copiedCode === deployedUrl ? <Check className="w-3 h-3" /> : <Globe className="w-3 h-3" />}
+                        {deployedUrl}
+                      </button>
+                      <div className="h-px bg-gray-100 flex-1"></div>
                     </div>
                   </div>
                 )}
