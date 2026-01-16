@@ -9,7 +9,7 @@ import Link from "next/link";
 const FloatingGenerateButton = () => {
   const pathname = usePathname();
 
-  const excludedRoutes = ["/ai-game-creator" , "/login" , "/creators/physixacad"];
+  const excludedRoutes = ["/ai-game-creator", "/login", "/creators/physixacad"];
   const isExcluded = excludedRoutes.includes(pathname);
 
   return (
@@ -22,55 +22,56 @@ const FloatingGenerateButton = () => {
             animate={{ 
               y: 0, 
               opacity: 1,
-              // Heartbeat scale effect
-              scale: [1, 1.05, 1],
-              // Glowing pulse effect
+              // Minimalist scale pulse
+              scale: [1, 1.03, 1],
+              // Subtle black shadow pulse
               boxShadow: [
-                "0_20px_50px_rgba(21,93,252,0.3)",
-                "0_20px_60px_rgba(21,93,252,0.6)",
-                "0_20px_50px_rgba(21,93,252,0.3)"
+                "0 20px 40px rgba(0,0,0,0.1)",
+                "0 20px 50px rgba(0,0,0,0.2)",
+                "0 20px 40px rgba(0,0,0,0.1)"
               ]
             }}
             exit={{ y: 100, opacity: 0 }}
-            whileHover={{ scale: 1.1, boxShadow: "0_20px_70px_rgba(21,93,252,0.7)" }}
+            whileHover={{ 
+              scale: 1.05, 
+              boxShadow: "0 25px 60px rgba(0,0,0,0.25)" 
+            }}
             whileTap={{ scale: 0.95 }}
             transition={{ 
-              // Initial entrance transition
               y: { type: "spring", stiffness: 260, damping: 20 },
               opacity: { duration: 0.2 },
-              // Heartbeat loop transition
               scale: {
-                duration: 2,
+                duration: 3,
                 repeat: Infinity,
                 ease: "easeInOut"
               },
               boxShadow: {
-                duration: 2,
+                duration: 3,
                 repeat: Infinity,
                 ease: "easeInOut"
               }
             }}
           >
             <Link href="/ai-game-creator">
-              <button className="relative group flex items-center gap-3 bg-[#155dfc] text-white px-8 py-4 rounded-4xl border border-white/20 overflow-hidden">
-                {/* Shimmer Effect Layer */}
-                <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] pointer-events-none" />
+              <button className="relative group flex items-center gap-3 bg-black text-white px-8 py-4 rounded-full border border-white/10 overflow-hidden">
+                {/* Minimalist Shimmer Effect */}
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:animate-[shimmer_2s_infinite] pointer-events-none" />
                 
-                {/* Icon Container */}
-                <div className="flex items-center justify-center w-8 h-8 bg-white/20 rounded-xl">
-                  <Gamepad2 size={20} className="group-hover:rotate-12 transition-transform" />
+                {/* Icon Container - High Contrast */}
+                <div className="flex items-center justify-center w-8 h-8 bg-white/10 rounded-xl group-hover:bg-white/20 transition-colors">
+                  <Gamepad2 size={18} className="group-hover:rotate-[-10deg] transition-transform text-white" />
                 </div>
                 
-                {/* Button Text */}
-                <span className="text-lg font-black tracking-tight whitespace-nowrap">
+                {/* Button Text - Modern Bold Style */}
+                <span className="text-sm font-black uppercase tracking-[0.2em] whitespace-nowrap">
                   Generate Game
                 </span>
                 
                 {/* Sparkle Icon */}
-                <Sparkles size={18} className="text-blue-200 group-hover:scale-125 transition-transform" />
+                <Sparkles size={16} className="text-gray-400 group-hover:text-white group-hover:scale-110 transition-all" />
                 
-                {/* Top Gloss Overlay */}
-                <div className="absolute top-0 left-0 w-full h-1/2 bg-white/10" />
+                {/* Subtle Gloss Overlay for Premium Look */}
+                <div className="absolute top-0 left-0 w-full h-[40%] bg-white/5 pointer-events-none" />
               </button>
             </Link>
           </motion.div>
