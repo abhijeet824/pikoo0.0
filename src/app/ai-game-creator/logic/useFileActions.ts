@@ -1,17 +1,30 @@
 "use client";
 
-import { Share2, Download, FileCode, File } from "lucide-react";
+import { useState } from "react";
+import JSZip from "jszip";
+import { getPikooFile } from "./download";
+
 
 interface FileActionsProps {
   deployedUrl: string | null;
 }
 
 export const useFileActions = ({ deployedUrl }: FileActionsProps) => {
-  
-  // Internal helper to trigger browser downloads
-  const triggerDownload = (content: string, fileName: string, type: string) => {
-    if (!deployedUrl) return;
-    const blob = new Blob([content], { type });
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const extractUuid = (url: string): string | null => {
+    try {
+      const parsedUrl = new URL(url);
+      const pathParts = parsedUrl.pathname.split('/').filter(p => p.length > 0);
+      return pathParts[0] || null;
+    } catch {
+      return null;
+    }
+  };
+
+  // Shared helper to trigger browser downloads for single files or blobs
+  const triggerDownload = (content: string | Blob, fileName: string, type: string) => {
+    const blob = content instanceof Blob ? content : new Blob([content], { type });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -22,58 +35,77 @@ export const useFileActions = ({ deployedUrl }: FileActionsProps) => {
     URL.revokeObjectURL(url);
   };
 
-  // 1. Download HTML Redirector
+  // 1. Download ONLY index.html
   const handleHtmlClick = async () => {
-  if (!deployedUrl) return;
+    if (!deployedUrl) return;
+    const uuid = extractUuid(deployedUrl);
+    if (!uuid) return;
 
-  try {
-    const response = await fetch(`${deployedUrl}index.html`);
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch HTML");
+    try {
+      setIsDownloading(true);
+      const htmlContent = await getPikooFile(uuid, "index.html");
+      triggerDownload(htmlContent, "index.html", "text/html");
+    } catch (error) {
+      console.error("HTML download failed:", error);
+    } finally {
+      setIsDownloading(false);
     }
+  };
 
-    const htmlContent = await response.text();
-
-    triggerDownload(htmlContent, "index.html", "text/html");
-  } catch (error) {
-    console.error("HTML download failed:", error);
-  }
-};
-
-
-  // 2. Download JSON Manifest
+  // 2. Download ONLY config.json
   const handleConfigClick = () => {
     if (!deployedUrl) return;
+    const uuid = extractUuid(deployedUrl);
+    
     const content = JSON.stringify({ 
       url: deployedUrl, 
       exportedAt: new Date().toISOString(),
-      generator: "Pikoo Studio" 
+      generator: "Pikoo Studio",
+      uuid: uuid
     }, null, 2);
+    
     triggerDownload(content, "config.json", "application/json");
   };
 
-  // 3. Share URL
-  const handleShare = async () => {
+  // 3. Download Everything as a ZIP
+  const handleDownloadAll = async () => {
     if (!deployedUrl) return;
+    const uuid = extractUuid(deployedUrl);
+    if (!uuid) return;
+
+    setIsDownloading(true);
+    const zip = new JSZip();
+
     try {
-      await navigator.clipboard.writeText(deployedUrl);
-      // If you have a toast/alert system, trigger it here
-    } catch (err) {
-      console.error("Copy failed", err);
+      // Fetch HTML via Server Action
+      const htmlContent = await getPikooFile(uuid, "index.html");
+      zip.file("index.html", htmlContent);
+
+      // Create Config JSON
+      const configContent = JSON.stringify({ 
+        url: deployedUrl, 
+        exportedAt: new Date().toISOString(),
+        uuid: uuid 
+      }, null, 2);
+      zip.file("config.json", configContent);
+
+      // Generate and Download ZIP
+      const zipBlob = await zip.generateAsync({ type: "blob" });
+      triggerDownload(zipBlob, `pikoo-project-${uuid}.zip`, "application/zip");
+
+    } catch (error) {
+      console.error("Bundle download failed:", error);
+    } finally {
+      setIsDownloading(false);
     }
   };
 
-  // 4. Download All
-  const handleDownloadAll = () => {
-    handleHtmlClick();
-    setTimeout(handleConfigClick, 250);
-  };
+
 
   return {
-    handleHtmlClick,
-    handleConfigClick,
-    handleShare,
-    handleDownloadAll,
+    handleHtmlClick,   // Individual HTML download
+    handleConfigClick, // Individual JSON download
+    handleDownloadAll, // Combined ZIP download
+    isDownloading,
   };
 };
