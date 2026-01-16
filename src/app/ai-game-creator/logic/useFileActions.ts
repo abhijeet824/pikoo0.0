@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import JSZip from "jszip";
-import { getPikooFile } from "./download";
+import { getPikooFile } from "../action/download";
 
 
 interface FileActionsProps {

@@ -16,6 +16,7 @@ import {
   File,
   Terminal,
   Download,
+  ExternalLink,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
@@ -273,32 +274,78 @@ export default function App() {
                 )}
 
                 {deployedUrl && !isLoading && (
-                  <div className="mt-12 space-y-6">
+                  <div className="mt-12 space-y-4 animate-in fade-in duration-500">
                     <BundleExport deployedUrl={deployedUrl} />
-                    <div className="hidden md:block border border-black rounded-xl overflow-hidden bg-white shadow-[10px_10px_0px_0px_rgba(0,0,0,0.03)]">
-                      <iframe
-                        title="Game Preview"
-                        src={deployedUrl}
-                        className="w-full h-[600px] bg-white"
-                      />
+
+                    <div className="hidden md:block border border-zinc-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                      {/* Sleek Control Bar */}
+                      <div className="bg-zinc-50 border-b border-zinc-200 px-4 py-3 flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className="flex gap-1.5">
+                            <div className="w-2.5 h-2.5 rounded-full bg-zinc-300"></div>
+                            <div className="w-2.5 h-2.5 rounded-full bg-zinc-300"></div>
+                            <div className="w-2.5 h-2.5 rounded-full bg-zinc-300"></div>
+                          </div>
+                          <span className="text-[11px] font-medium text-zinc-400 font-mono tracking-tight truncate max-w-[300px]">
+                            {deployedUrl}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {/* Action: Share */}
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(deployedUrl);
+                              setCopiedCode(deployedUrl);
+                              setTimeout(() => setCopiedCode(null), 2000);
+                            }}
+                            className="flex items-center gap-2 px-3 py-1.5 cursor-pointer rounded-md border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-600 hover:text-black transition-all text-xs font-semibold"
+                          >
+                            {copiedCode === deployedUrl ? (
+                              <><Check className="w-3.5 h-3.5" /> Copied</>
+                            ) : (
+                              <><Share2 className="w-3.5 h-3.5  "  /> Share</>
+                            )}
+                          </button>
+
+                          {/* Action: Open in New Tab */}
+                          <a
+                            href={deployedUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-black text-white hover:bg-zinc-800 transition-all text-xs font-semibold"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Open
+                          </a>
+                        </div>
+                      </div>
+
+                      {/* Game Content */}
+                      <div className="bg-white">
+                        <iframe
+                          title="Game Preview"
+                          src={deployedUrl}
+                          className="w-full h-[600px] border-none"
+                        />
+                      </div>
                     </div>
-                    <div className="flex items-center justify-center gap-3 py-4">
-                      <div className="h-px bg-gray-100 flex-1"></div>
-                      <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(deployedUrl);
-                          setCopiedCode(deployedUrl);
-                          setTimeout(() => setCopiedCode(null), 2000);
-                        }}
-                        className="text-[10px] font-bold text-gray-400 hover:text-black transition uppercase tracking-widest flex items-center gap-2"
+
+                    {/* Simple Mobile Fallback / Bottom Link */}
+                    <div className="md:hidden flex flex-col gap-3">
+                      <a
+                        href={deployedUrl}
+                        target="_blank"
+                        className="w-full py-3 bg-black text-white rounded-lg text-center font-bold text-sm"
                       >
-                        {copiedCode === deployedUrl ? <Check className="w-3 h-3" /> : <Globe className="w-3 h-3" />}
-                        {deployedUrl}
-                      </button>
-                      <div className="h-px bg-gray-100 flex-1"></div>
+                        Launch Game
+                      </a>
                     </div>
                   </div>
                 )}
+
+
+
                 <div ref={messagesEndRef} />
               </div>
             </div>
