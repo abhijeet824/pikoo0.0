@@ -77,6 +77,13 @@ const LEARNING_SESSIONS = [
     description: "Derivation and application of the vector subtraction formula alongside solved numerical examples designed for competitive exams like JEE and NEET. The video further explores the essential concept of unit vectors.", 
     youtubeId: "mCvHCbEVFqY",
     quizUrl: "https://game.pikoo.ai/physixacad/l9"
+  },
+   {
+    id: 10,
+    title: "Vector Algebra",
+    description: "Dive into the essentials of Vector Algebra with this comprehensive lesson on the multiplication of vectors. Master the differences between Dot (Scalar) and Cross (Vector) products, learn to calculate unit vector operations, and solve practical physics problems for JEE and NEET.", 
+    youtubeId: "ycjjdVdtras",
+    quizUrl: "https://game.pikoo.ai/physixacad/l10"
   }
 ];
 
