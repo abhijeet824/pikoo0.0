@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import AuthModal from "./AuthModal";
 import { usePathname } from "next/navigation";
-import { Plus, Menu, X, ArrowUpRight } from "lucide-react";
+import { Gamepad2, Sparkles, ArrowUpRight } from "lucide-react";
 
 const Header: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -23,7 +23,7 @@ const Header: React.FC = () => {
       if (!loading && !user) {
         const timer = setTimeout(() => {
           setShowAuthModal(true);
-        },120000);
+        }, 120000);
 
         return () => clearTimeout(timer);
       }
@@ -57,8 +57,6 @@ const Header: React.FC = () => {
   const NAV_ITEMS = [
     { label: "Try Pikoo", href: "/ai-game-creator" },
     { label: "About us", href: "/about-us" },
-    // { label: "FAQs", href: "/#faqs" },
-    // { label: "Blog", href: "/blog" },
   ];
 
   return (
@@ -81,7 +79,6 @@ const Header: React.FC = () => {
           {/* LEFT: LOGO */}
           <Link href="/" className="z-50 relative group">
             <div className="shrink-0 flex items-center transition-transform duration-300 group-hover:scale-105">
-              {/* Added brightness-0 to make any logo pure black for the theme */}
               <img
                 className="h-8 w-auto md:h-9 object-contain brightness-0"
                 src="/logo.png"
@@ -99,30 +96,44 @@ const Header: React.FC = () => {
                 className="relative px-4 py-1 text-[11px] font-black uppercase tracking-[0.15em] text-gray-500 transition-colors duration-300 hover:text-black group"
               >
                 {item.label}
-                {/* Minimalist underline animation */}
                 <span className="absolute inset-x-4 -bottom-0.5 h-0.5 bg-black transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100" />
               </Link>
             ))}
           </nav>
 
-          {/* RIGHT: BLACK CTA BUTTON */}
+          {/* RIGHT: PREMIUM CTA BUTTON (Desktop) */}
           <div className="hidden md:flex items-center space-x-4">
             <Link href="/ai-game-creator">
-              <button className="relative group overflow-hidden bg-black px-7 py-2.5 rounded-full shadow-2xl transition-all duration-300 hover:bg-gray-800 active:scale-95">
-                <div className="relative z-20 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-white">
-                  <span>Generate Game</span>
-                  <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" />
+              <button className="relative group flex items-center gap-3 bg-black text-white px-6 py-2.5 rounded-full border border-white/10 overflow-hidden transition-all duration-300 active:scale-95 shadow-xl">
+                
+                {/* Minimalist Shimmer Effect */}
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-[shimmer_2s_infinite] pointer-events-none" />
+                
+                {/* Icon Container - Matches Floating Button */}
+                <div className="flex items-center justify-center w-6 h-6 bg-white/10 rounded-lg group-hover:bg-white/20 transition-colors">
+                  <Gamepad2 size={14} className="group-hover:rotate-[-10deg] transition-transform text-white" />
                 </div>
+                
+                {/* Button Text */}
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] whitespace-nowrap">
+                  Generate Game
+                </span>
+                
+                {/* Sparkle Icon */}
+                <Sparkles size={14} className="text-gray-400 group-hover:text-white group-hover:scale-110 transition-all" />
+                
+                {/* Subtle Gloss Overlay */}
+                <div className="absolute top-0 left-0 w-full h-[40%] bg-white/5 pointer-events-none" />
               </button>
             </Link>
           </div>
 
           {/* MOBILE ELEMENTS */}
           <div className="md:hidden flex items-center gap-4">
-            {/* Small Mobile CTA */}
+            {/* Mobile Icon Button */}
             <Link href="/ai-game-creator" className="md:hidden">
-              <div className="w-9 h-9 rounded-full bg-black flex items-center justify-center text-white shadow-lg active:scale-90 transition-transform">
-                <Plus className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center text-white shadow-lg active:scale-90 transition-transform">
+                <Gamepad2 size={18} />
               </div>
             </Link>
 
@@ -175,19 +186,28 @@ const Header: React.FC = () => {
 
           <div className="h-px w-16 bg-gray-100 my-4" />
 
-          {/* Large Mobile Action Button */}
+          {/* Mobile Full-Style Button */}
           <Link href="/ai-game-creator" onClick={() => setMobileMenuOpen(false)}>
-            <button className="bg-black text-white text-sm font-black uppercase tracking-[0.2em] px-10 py-5 rounded-full shadow-2xl active:scale-95 transition-transform flex items-center gap-2">
-              Generate Game <ArrowUpRight className="w-5 h-5" />
+            <button className="relative bg-black text-white text-sm font-black uppercase tracking-[0.2em] px-10 py-5 rounded-full shadow-2xl active:scale-95 transition-transform flex items-center gap-3">
+              <Gamepad2 size={20} />
+              Generate Game 
+              <Sparkles size={18} className="text-gray-400" />
             </button>
           </Link>
         </nav>
         
-        {/* Subtle Branding at Bottom of Mobile Menu */}
         <div className="absolute bottom-10 text-[10px] font-bold tracking-[0.3em] text-gray-300 uppercase">
           Pikoo Engine v2.0
         </div>
       </div>
+
+      <style jsx>{`
+        @keyframes shimmer {
+          100% {
+            transform: translateX(100%);
+          }
+        }
+      `}</style>
     </>
   );
 };

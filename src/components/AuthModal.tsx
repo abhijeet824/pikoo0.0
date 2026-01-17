@@ -70,7 +70,7 @@ export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClos
               <button
                 onClick={handleLogin}
                 disabled={loading || isLoggingIn}
-                className="group relative w-full flex items-center justify-center gap-3 px-6 py-4 font-semibold text-gray-700 transition-all duration-300 bg-white border border-gray-200 rounded-2xl hover:bg-gray-50 hover:border-gray-300 hover:shadow-md active:scale-[0.98] disabled:opacity-50"
+                className="group relative w-full cursor-pointer flex items-center justify-center gap-3 px-6 py-4 font-semibold text-gray-700 transition-all duration-300 bg-white border border-gray-200 rounded-2xl hover:bg-gray-50 hover:border-gray-300 hover:shadow-md active:scale-[0.98] disabled:opacity-50"
               >
                 {isLoggingIn ? (
                   <div className="flex items-center gap-2">
@@ -92,6 +92,29 @@ export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClos
                   </>
                 )}
               </button>
+
+
+          <p className="text-gray-500 mb-5 mt-5 text-sm">
+            Before using this app, you can review Pikoo AI’s{" "}
+            <a
+              href="privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-500 underline hover:text-blue-600"
+            >
+              Privacy Policy
+            </a>{" "}
+            and{" "}
+            <a
+              href="terms-and-services"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-500 underline hover:text-blue-600"
+            >
+              Terms & Services
+            </a>.
+          </p>
+
 
               <button
                 onClick={onClose}
