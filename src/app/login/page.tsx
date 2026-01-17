@@ -101,6 +101,13 @@ export default function LoginPage() {
             )}
           </button>
 
+            <p className="text-gray-500 mb-5 text">
+              Before using this app, you can review OpenAI’s privacy policy and terms of service.
+          
+          </p>
+
+          
+
           <div className="mt-10 pt-8 border-t border-gray-100">
             <div className="flex justify-center gap-4 text-gray-400">
                 <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-widest">
