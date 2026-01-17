@@ -56,9 +56,9 @@ export default function Home() {
       <Header />
 
       {/* --- HERO SECTION --- */}
-      <section className="relative min-h-screen bg-white overflow-hidden flex flex-col justify-center">
-        {/* Central Background Image - Forced Grayscale */}
-        <div className="hidden lg:flex absolute inset-0 items-start justify-center pointer-events-none pt-32 opacity-20 grayscale transition-all duration-1000 hover:opacity-40">
+      <section className="relative min-h-screen bg-white overflow-hidden flex flex-col justify-center border-b border-gray-100">
+        {/* Central Background Image - Opacity lowered to prevent clashing with H1 */}
+        <div className="hidden lg:flex absolute inset-0 items-start justify-center pointer-events-none pt-32 opacity-[0.07] grayscale transition-all duration-1000">
           <Image
             src="/hero-image-tall.png"
             alt="Pikoo AI Decor"
@@ -70,66 +70,62 @@ export default function Home() {
         </div>
 
         {/* Hero Content Grid */}
-        <div className="relative max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 pt-32 pb-20 z-10 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-end">
+        <div className="relative max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 pt-40 pb-24 z-10 w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
             
-            {/* Left: Huge Headline */}
+            {/* Left: Headline - Hierarchy: H1 is King */}
             <div className="lg:col-span-8">
-              <div className="space-y-2">
-                <h1 className="text-black text-6xl sm:text-7xl lg:text-[110px] font-black leading-[0.85] tracking-tighter uppercase">
-                  Your Ultimate
-                  <br />
-                  AI Game
-                  <br />
-                  Generator
-                  <br />
-                  From Text
+              <div className="space-y-6">
+                <p className="text-xs font-black uppercase tracking-[0.4em] text-gray-400">Pikoo Studio / AI Engine v1.0</p>
+                <h1 className="text-black text-6xl sm:text-7xl lg:text-[120px] font-black leading-[0.82] tracking-tighter uppercase italic">
+                  Your Ultimate<br />AI Game<br />Generator<br />
+                  <span className="text-gray-200 not-italic">From Text</span>
                 </h1>
               </div>
 
-              <div className="mt-12 max-w-md">
-                <p className="text-lg sm:text-xl text-black font-bold leading-relaxed border-l-4 border-black pl-6">
+              <div className="mt-16 max-w-xl">
+                {/* Body text weight reduced to font-medium for contrast */}
+                <p className="text-xl sm:text-2xl text-gray-500 font-medium leading-relaxed border-l-8 border-black pl-8">
                   Turn your wild ideas into a playable AI generated game
-                  instantly. Make Your Own Game for Free with Pikoo.
+                  instantly. <span className="text-black font-black italic">Make Your Own Game for Free with Pikoo.</span>
                 </p>
                 
-                <div className="mt-10 flex gap-4">
-                  <Link href="/ai-game-creator" className="bg-black text-white px-10 py-5 rounded-full font-black uppercase text-xs tracking-[0.2em] hover:scale-105 active:scale-95 transition-all shadow-xl flex items-center gap-3">
-                    Start Creating Now <ArrowRight size={16} />
+                <div className="mt-12 flex flex-col sm:flex-row gap-8 items-start sm:items-center">
+                  <Link href="/ai-game-creator" className="bg-black text-white px-12 py-6 rounded-full font-black uppercase text-sm tracking-[0.2em] hover:bg-gray-800 hover:scale-105 active:scale-95 transition-all shadow-2xl flex items-center gap-4 group">
+                    Start Creating Now <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
                   </Link>
+                  <div className="flex items-center gap-4">
+                    <div className="flex -space-x-3">
+                        {[1,2,3].map(i => <div key={i} className="w-10 h-10 rounded-full border-4 border-white bg-gray-200" />)}
+                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Join 20K+ Creators</span>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Right: Stats & Cards */}
-            <div className="lg:col-span-4 flex flex-col space-y-12">
-              <div className="space-y-4">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-6xl font-black tracking-tighter italic">20K+</span>
-                  <span className="text-xs font-black uppercase tracking-widest text-gray-400">Creators</span>
-                </div>
-                <p className="text-xs font-bold uppercase tracking-widest leading-loose text-gray-500">
-                  Building the future of interactive <br /> entertainment with Pikoo Studio.
-                </p>
-              </div>
-
+            <div className="lg:col-span-4 flex flex-col space-y-16 lg:pt-20">
               <div className="relative group">
-                <div className="absolute -inset-1 bg-black rounded-[2rem] opacity-0 group-hover:opacity-5 transition duration-500"></div>
-                <Image
-                  src="/heroimg1.png"
-                  width={400}
-                  height={300}
-                  alt="Interface Preview"
-                  className="relative w-full h-auto rounded-[2rem] grayscale group-hover:grayscale-0 transition-all duration-700 shadow-2xl"
-                />
+                <div className="absolute -inset-2 bg-black/5 rounded-[2.5rem] blur-xl opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                <div className="relative border border-gray-100 rounded-[2.5rem] overflow-hidden bg-white p-2 shadow-xl">
+                  <Image
+                    src="/heroimg1.png"
+                    width={400}
+                    height={300}
+                    alt="Interface Preview"
+                    className="w-full h-auto rounded-[2rem] grayscale group-hover:grayscale-0 transition-all duration-700"
+                  />
+                </div>
               </div>
 
-              <div className="space-y-4">
-                <h2 className="text-xl font-black uppercase tracking-tight">
-                  Fast Game Creation
-                </h2>
-                <p className="text-sm text-gray-500 font-medium leading-relaxed text-justify">
-                  The fastest way to turn a simple concept into a finished game. 
+              <div className="space-y-6">
+                <div className="flex items-center gap-4">
+                  <div className="h-px w-12 bg-black"></div>
+                  <h2 className="text-xl font-black uppercase tracking-tight italic">Fast Execution</h2>
+                </div>
+                <p className="text-sm text-gray-500 font-medium leading-relaxed">
+                  The fastest way to turn a concept into a finished game. 
                   Leveraging cutting-edge gaming AI technology available for everyone.
                 </p>
               </div>
@@ -139,74 +135,77 @@ export default function Home() {
       </section>
 
       {/* --- FEATURES SECTION --- */}
-      <section id="what-pikoo-can-do" className="py-32 lg:py-56 bg-white border-t border-gray-100">
+      <section id="what-pikoo-can-do" className="py-32 lg:py-56 bg-white">
         <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20">
           
           <div className="mb-32">
-            <h2 className="text-4xl lg:text-8xl font-black uppercase tracking-tighter text-black mb-10 leading-none">
-              THE POWER OF <br /> TEXT TO GAME
+            <h2 className="text-5xl lg:text-[140px] font-black uppercase tracking-tighter text-black leading-[0.8] mb-12">
+              THE POWER <br /> OF <span className="text-gray-200">AI TOOLS</span>
             </h2>
-            <p className="text-gray-400 font-bold uppercase tracking-[0.3em] text-sm max-w-2xl">
-              Harnessing our cutting-edge AI engine to bring your vision to life in three simple steps.
+            <p className="text-gray-400 font-bold uppercase tracking-[0.3em] text-xs max-w-2xl leading-loose">
+              01 — DESCRIBE YOUR VISION <br />
+              02 — CUSTOMIZE WITH FRIENDS <br />
+              03 — EDIT WITHOUT CODE <br />
+              04 — GO VIRAL GLOBALLY
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-24 items-start">
             
             {/* Column 1 */}
-            <div className="space-y-24">
+            <div className="space-y-32">
               <div className="group">
-                <div className="mb-8 overflow-hidden rounded-3xl bg-gray-50 p-6 grayscale group-hover:grayscale-0 transition-all duration-500">
-                  <Image src="/feature1.png" width={230} height={268} alt="Describe" className="w-40 h-auto mx-auto group-hover:scale-110 transition-transform duration-500" />
+                <div className="mb-10 overflow-hidden rounded-[3rem] bg-gray-50 aspect-square flex items-center justify-center p-12 grayscale group-hover:grayscale-0 transition-all duration-500 border border-transparent hover:border-gray-100">
+                  <Image src="/feature1.png" width={230} height={268} alt="Describe" className="w-48 h-auto group-hover:scale-110 transition-transform duration-500" />
                 </div>
-                <h3 className="text-3xl font-black uppercase tracking-tighter mb-4">Describe Your Game</h3>
+                <h3 className="text-4xl font-black uppercase tracking-tighter mb-4 italic">01. Describe</h3>
                 <p className="text-gray-500 font-medium leading-relaxed text-justify">
                   Type any idea you can imagine. Our text to game AI engine immediately interprets your prompt and builds a complete, playable AI text game. 
                 </p>
               </div>
 
               <div className="group">
-                <div className="mb-8 overflow-hidden rounded-3xl bg-gray-50 p-6 grayscale group-hover:grayscale-0 transition-all duration-500">
-                  <Image src="/feature3.png" width={230} height={268} alt="Friends" className="w-40 h-auto mx-auto group-hover:scale-110 transition-transform duration-500" />
+                <div className="mb-10 overflow-hidden rounded-[3rem] bg-gray-50 aspect-square flex items-center justify-center p-12 grayscale group-hover:grayscale-0 transition-all duration-500 border border-transparent hover:border-gray-100">
+                  <Image src="/feature3.png" width={230} height={268} alt="Friends" className="w-48 h-auto group-hover:scale-110 transition-transform duration-500" />
                 </div>
-                <h3 className="text-3xl font-black uppercase tracking-tighter mb-4">Add Friends</h3>
+                <h3 className="text-4xl font-black uppercase tracking-tighter mb-4 italic">02. Add Friends</h3>
                 <p className="text-gray-500 font-medium leading-relaxed text-justify">
                   Create a truly personalized experience. Upload photos, and our cutting-edge game AI converts them into heroic avatars.
                 </p>
               </div>
             </div>
 
-            {/* Column 2: Center Image */}
-            <div className="flex justify-center pt-20 lg:pt-0">
+            {/* Column 2: Center Mascot (Higher Hierarchy Visual) */}
+            <div className="flex justify-center pt-20 lg:pt-0 sticky top-32">
               <div className="relative">
-                <div className="absolute -inset-10 bg-gray-50 rounded-full blur-[80px] opacity-50"></div>
+                <div className="absolute -inset-20 bg-gray-50 rounded-full blur-[100px] opacity-60"></div>
                 <Image
                   src="/feature5.png"
                   alt="Retro Mascot"
                   width={527}
                   height={748}
-                  className="relative z-10 w-full max-w-[450px] grayscale hover:grayscale-0 transition-all duration-1000"
+                  className="relative z-10 w-full max-w-[450px] grayscale hover:grayscale-0 transition-all duration-1000 rotate-2 hover:rotate-0"
                 />
               </div>
             </div>
 
             {/* Column 3 */}
-            <div className="space-y-24">
+            <div className="space-y-32">
               <div className="group">
-                <div className="mb-8 overflow-hidden rounded-3xl bg-gray-50 p-6 grayscale group-hover:grayscale-0 transition-all duration-500">
-                  <Image src="/feature2.png" width={230} height={268} alt="Edit" className="w-40 h-auto mx-auto group-hover:scale-110 transition-transform duration-500" />
+                <div className="mb-10 overflow-hidden rounded-[3rem] bg-gray-50 aspect-square flex items-center justify-center p-12 grayscale group-hover:grayscale-0 transition-all duration-500 border border-transparent hover:border-gray-100">
+                  <Image src="/feature2.png" width={230} height={268} alt="Edit" className="w-48 h-auto group-hover:scale-110 transition-transform duration-500" />
                 </div>
-                <h3 className="text-3xl font-black uppercase tracking-tighter mb-4">Edit & Share</h3>
+                <h3 className="text-4xl font-black uppercase tracking-tighter mb-4 italic">03. Edit</h3>
                 <p className="text-gray-500 font-medium leading-relaxed text-justify">
                   The resulting game is fully customizable. Tweak levels and add power-ups without writing a single line of code.
                 </p>
               </div>
 
               <div className="group">
-                <div className="mb-8 overflow-hidden rounded-3xl bg-gray-50 p-6 grayscale group-hover:grayscale-0 transition-all duration-500">
-                  <Image src="/feature4.png" width={230} height={268} alt="Share" className="w-40 h-auto mx-auto group-hover:scale-110 transition-transform duration-500" />
+                <div className="mb-10 overflow-hidden rounded-[3rem] bg-gray-50 aspect-square flex items-center justify-center p-12 grayscale group-hover:grayscale-0 transition-all duration-500 border border-transparent hover:border-gray-100">
+                  <Image src="/feature4.png" width={230} height={268} alt="Share" className="w-48 h-auto group-hover:scale-110 transition-transform duration-500" />
                 </div>
-                <h3 className="text-3xl font-black uppercase tracking-tighter mb-4">Global Reach</h3>
+                <h3 className="text-4xl font-black uppercase tracking-tighter mb-4 italic">04. Reach</h3>
                 <p className="text-gray-500 font-medium leading-relaxed text-justify">
                   Send your game to your group chat. More plays = more creator credits. Challenge your squad and see who scores highest.
                 </p>
@@ -217,36 +216,36 @@ export default function Home() {
         </div>
       </section>
 
-      {/* --- WHAT YOU CAN MAKE SECTION --- */}
+      {/* --- WHAT YOU CAN MAKE SECTION (Dark Mode Contrast) --- */}
       <section className="py-32 bg-black text-white overflow-hidden">
         <div className="max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20">
-          <div className="grid lg:grid-cols-2 gap-20 items-center">
+          <div className="grid lg:grid-cols-2 gap-24 items-center">
             
-            <div>
-              <h2 className="text-5xl lg:text-[100px] font-black uppercase tracking-tighter leading-none mb-12">
-                WHAT YOU <br /> CAN <span className="text-gray-600 italic">MAKE</span>
+            <div className="space-y-16">
+              <h2 className="text-6xl lg:text-[100px] font-black uppercase tracking-tighter leading-none">
+                WHAT YOU <br /> CAN <span className="text-gray-700 italic underline decoration-1">MAKE</span>
               </h2>
               
-              <div className="grid grid-cols-2 gap-8">
-                <div className="p-8 border border-gray-800 rounded-3xl hover:bg-white hover:text-black transition-all duration-500 group">
-                  <Gamepad2 className="mb-4 text-gray-500 group-hover:text-black" size={32} />
-                  <h4 className="text-xl font-black uppercase mb-2">Platformers</h4>
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Physics-based action.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="p-10 border border-neutral-800 rounded-[2.5rem] hover:bg-white hover:text-black transition-all duration-500 group">
+                  <Gamepad2 className="mb-6 text-gray-600 group-hover:text-black transition-colors" size={40} />
+                  <h4 className="text-2xl font-black uppercase mb-3 italic">Platformers</h4>
+                  <p className="text-xs font-bold text-gray-500 uppercase tracking-widest leading-relaxed">Advanced Physics-based action worlds.</p>
                 </div>
-                <div className="p-8 border border-gray-800 rounded-3xl hover:bg-white hover:text-black transition-all duration-500 group">
-                  <Zap className="mb-4 text-gray-500 group-hover:text-black" size={32} />
-                  <h4 className="text-xl font-black uppercase mb-2">Arcade</h4>
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Fast-paced reflexes.</p>
+                <div className="p-10 border border-neutral-800 rounded-[2.5rem] hover:bg-white hover:text-black transition-all duration-500 group">
+                  <Zap className="mb-6 text-gray-600 group-hover:text-black transition-colors" size={40} />
+                  <h4 className="text-2xl font-black uppercase mb-3 italic">Arcade</h4>
+                  <p className="text-xs font-bold text-gray-500 uppercase tracking-widest leading-relaxed">Fast-paced reflexes and high scores.</p>
                 </div>
-                <div className="p-8 border border-gray-800 rounded-3xl hover:bg-white hover:text-black transition-all duration-500 group">
-                  <Shield className="mb-4 text-gray-500 group-hover:text-black" size={32} />
-                  <h4 className="text-xl font-black uppercase mb-2">RPG</h4>
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Story-driven worlds.</p>
+                <div className="p-10 border border-neutral-800 rounded-[2.5rem] hover:bg-white hover:text-black transition-all duration-500 group">
+                  <Shield className="mb-6 text-gray-600 group-hover:text-black transition-colors" size={40} />
+                  <h4 className="text-2xl font-black uppercase mb-3 italic">RPG</h4>
+                  <p className="text-xs font-bold text-gray-500 uppercase tracking-widest leading-relaxed">Immersive, Story-driven AI worlds.</p>
                 </div>
-                <div className="p-8 border border-gray-800 rounded-3xl hover:bg-white hover:text-black transition-all duration-500 group">
-                  <Share2 className="mb-4 text-gray-500 group-hover:text-black" size={32} />
-                  <h4 className="text-xl font-black uppercase mb-2">Multiplayer</h4>
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Play with squad.</p>
+                <div className="p-10 border border-neutral-800 rounded-[2.5rem] hover:bg-white hover:text-black transition-all duration-500 group">
+                  <Share2 className="mb-6 text-gray-600 group-hover:text-black transition-colors" size={40} />
+                  <h4 className="text-2xl font-black uppercase mb-3 italic">Social</h4>
+                  <p className="text-xs font-bold text-gray-500 uppercase tracking-widest leading-relaxed">Play with the squad in real time.</p>
                 </div>
               </div>
             </div>
@@ -255,10 +254,10 @@ export default function Home() {
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-white/5 blur-[120px] rounded-full"></div>
               <Image
                 src="/fig4.png"
-                width={500}
-                height={700}
+                width={600}
+                height={800}
                 alt="Game Preview"
-                className="relative z-10 w-full h-auto rounded-[3rem] grayscale hover:grayscale-0 transition-all duration-1000 shadow-[0_0_100px_rgba(255,255,255,0.1)]"
+                className="relative z-10 w-full h-auto rounded-[4rem] grayscale hover:grayscale-0 transition-all duration-1000 shadow-2xl border border-white/10"
               />
             </div>
 
@@ -275,37 +274,39 @@ export default function Home() {
             {/* FAQ Left Image */}
             <div className="lg:col-span-5 hidden lg:block">
               <div className="sticky top-40">
-                <div className="bg-gray-50 rounded-[3rem] p-12 grayscale">
-                  <Image src="/fig6.png" width={527} height={748} alt="FAQ Visual" className="w-full h-auto drop-shadow-2xl" />
+                <div className="bg-gray-50 rounded-[4rem] p-12 grayscale hover:grayscale-0 transition-all duration-700 group border border-gray-100">
+                  <Image src="/fig6.png" width={527} height={748} alt="FAQ Visual" className="w-full h-auto drop-shadow-2xl group-hover:scale-105 transition-transform duration-500" />
                 </div>
               </div>
             </div>
 
             {/* FAQ Accordion */}
             <div className="lg:col-span-7">
-              <div className="mb-16">
-                <Image src="/fig5.png" width={120} height={120} alt="Mascot" className="mb-8 grayscale" />
-                <h2 className="text-5xl lg:text-7xl font-black uppercase tracking-tighter mb-4">Frequently Asked Questions</h2>
-                <div className="h-1 w-32 bg-black"></div>
+              <div className="mb-20">
+                <Image src="/fig5.png" width={100} height={100} alt="Mascot" className="mb-8 grayscale" />
+                <h2 className="text-6xl lg:text-8xl font-black uppercase tracking-tighter mb-6 leading-[0.9]">Everything <br /> You Need <br /> To Know</h2>
+                <div className="h-2 w-40 bg-black"></div>
               </div>
 
-              <div className="divide-y divide-gray-100">
+              <div className="border-t-2 border-black">
                 {faqs.map((faq) => (
-                  <div key={faq.id} className="group">
+                  <div key={faq.id} className="group border-b border-gray-100">
                     <button
                       onClick={() => setOpenId(openId === faq.id ? null : faq.id)}
-                      className="w-full py-8 flex items-center justify-between text-left"
+                      className="w-full py-10 flex items-center justify-between text-left"
                     >
-                      <div className="flex items-center gap-8">
+                      <div className="flex items-center gap-10">
                         <span className="text-xs font-black text-gray-300 group-hover:text-black transition-colors">{faq.id}</span>
-                        <h3 className="text-lg font-black uppercase tracking-widest group-hover:pl-4 transition-all duration-300">{faq.question}</h3>
+                        <h3 className="text-xl lg:text-2xl font-black uppercase tracking-tight group-hover:italic transition-all duration-300">{faq.question}</h3>
                       </div>
-                      <Plus className={`w-6 h-6 transition-transform duration-500 ${openId === faq.id ? "rotate-45" : ""}`} />
+                      <div className={`p-3 rounded-full transition-all duration-500 ${openId === faq.id ? "bg-black text-white rotate-45" : "bg-gray-100 text-black"}`}>
+                        <Plus size={24} />
+                      </div>
                     </button>
 
-                    <div className={`overflow-hidden transition-all duration-700 ease-in-out ${openId === faq.id ? "max-h-96 pb-12" : "max-h-0"}`}>
-                      <div className="pl-16 pr-12">
-                        <p className="text-gray-500 font-medium text-lg leading-relaxed">
+                    <div className={`overflow-hidden transition-all duration-700 ease-in-out ${openId === faq.id ? "max-h-96 pb-16" : "max-h-0"}`}>
+                      <div className="pl-20 pr-12">
+                        <p className="text-gray-500 font-medium text-xl leading-relaxed max-w-2xl">
                           {faq.answer}
                         </p>
                       </div>
