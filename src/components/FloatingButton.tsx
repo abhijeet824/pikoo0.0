@@ -7,10 +7,20 @@ import { Sparkles, Gamepad2 } from "lucide-react";
 import Link from "next/link";
 
 const FloatingGenerateButton = () => {
+  
   const pathname = usePathname();
 
-  const excludedRoutes = ["/ai-game-creator", "/login", "/creators/physixacad" , "/g"];
-  const isExcluded = excludedRoutes.includes(pathname);
+const excludedRoutes = [
+  "/ai-game-creator",
+  "/login",
+  "/creators/physixacad",
+];
+
+const isExcluded =
+  excludedRoutes.includes(pathname) ||
+  pathname === "/g" ||
+  pathname.startsWith("/g/");
+
 
   return (
     <AnimatePresence>
