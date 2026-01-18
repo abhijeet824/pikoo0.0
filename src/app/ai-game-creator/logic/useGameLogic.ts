@@ -310,6 +310,12 @@ export function useGameLogic() {
       const details = data.details;
       const url = data.url;  // Get deployed URL from response if present
 
+      let shareUrl: string | undefined = undefined;
+      if (url) {
+        const parsed = new URL(url);
+        shareUrl = `https://pikoo.ai/g${parsed.pathname}`;
+      }
+
       const isFirstHtml = !currentSession.generatedHtml && html.trim() !== '';
 
       const newMessages = [...updatedMessages];
@@ -321,8 +327,8 @@ export function useGameLogic() {
           newMessages.push({ role: "ai", content: details });
         }
         let aiReplyContent = "Your game has been generated/updated. Scroll down to play it in the preview below. 🎮👇";
-        if (url) {
-          aiReplyContent = `Your game has been generated/updated and deployed! Share it here: ${url}. Scroll down to play it in the preview below. 🎮👇`;
+        if (shareUrl) {
+          aiReplyContent = `Your game has been generated/updated and deployed! Share it here: ${shareUrl}. Scroll down to play it in the preview below. 🎮👇`;
         }
         newMessages.push({ role: "ai", content: aiReplyContent });
       }
@@ -335,7 +341,7 @@ export function useGameLogic() {
                 messages: newMessages,
                 generatedHtml: html.trim() !== '' ? html : s.generatedHtml,
                 generatedConfig: config.trim() !== '' ? config : s.generatedConfig,
-                deployedUrl: url || s.deployedUrl,
+                deployedUrl: shareUrl || s.deployedUrl,
                 editMode: isFirstHtml ? true : s.editMode,
                 updatedAt: Date.now(),
               }
