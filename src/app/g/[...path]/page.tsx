@@ -9,34 +9,29 @@ export const metadata: Metadata = {
 export default async function GamePage({ params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   
-  // Join segments back into a path (can be empty → root game)
   const gamePath = path.length > 0 ? path.join('/') : '';
-  
-  // Optional: add trailing slash if your game subdomain expects it
   const iframeSrc = `https://game.pikoo.ai/${gamePath}${gamePath ? '/' : ''}`;
 
   return (
     <div
       style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
+        width: '100vw',
         height: '100vh',
         margin: 0,
-        backgroundColor: '#f0f0f0',
+        padding: 0,
+        overflow: 'hidden', // Prevents double scrollbars
       }}
     >
       <iframe
         src={iframeSrc}
         style={{
-          width: '80%',
-          height: '80%',
+          width: '100%',
+          height: '100%',
           border: 'none',
-          maxWidth: '1200px',
-          maxHeight: '800px',
+          display: 'block', // Removes tiny bottom gap/whitespace
         }}
         title="Game Frame"
-        allow="fullscreen"
+        allow="fullscreen; autoplay; keyboard-interactive"
       />
     </div>
   );
