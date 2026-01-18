@@ -1,19 +1,15 @@
 "use server";
 
-
-
-
-
 export async function getPikooFile(uuid: string, filePath: string) {
-  const response = await fetch('https://backend.pikoo.ai/download-from-s3/', {
-    method: 'POST',
+  const response = await fetch("https://backend.pikoo.ai/download-from-s3/", {
+    method: "POST",
     headers: {
-      'X-Auth-Password': '#Pikoo@1919',
-      'Content-Type': 'application/json',
+      "X-Auth-Password": "#Pikoo@1919",
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       uuid: uuid,
-      file_path: filePath
+      file_path: filePath,
     }),
   });
 
