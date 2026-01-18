@@ -20,13 +20,13 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center bg-white overflow-hidden">
-      {/* Soft Pastel Background Blobs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-50 rounded-full filter blur-[100px] opacity-70"></div>
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-50 rounded-full filter blur-[100px] opacity-70"></div>
+      {/* Soft Neutral Background Blobs */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-gray-50 rounded-full filter blur-[100px] opacity-70"></div>
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-gray-100 rounded-full filter blur-[100px] opacity-70"></div>
       
       {/* Subtle Dot Grid */}
       <div className="absolute inset-0 z-0 opacity-[0.4]" 
-           style={{ backgroundImage: 'radial-gradient(#e2e8f0 1px, transparent 1px)', backgroundSize: '24px 24px' }}>
+           style={{ backgroundImage: 'radial-gradient(#e5e7eb 1px, transparent 1px)', backgroundSize: '24px 24px' }}>
       </div>
 
       <motion.div 
@@ -35,27 +35,21 @@ export default function LoginPage() {
         transition={{ duration: 0.5 }}
         className="relative z-10 w-full max-w-md px-6"
       >
-        <div className="bg-white/70 backdrop-blur-2xl border border-slate-200 p-10 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] text-center">
+        <div className="bg-white/70 backdrop-blur-2xl border border-gray-200 p-10 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] text-center">
           
           {/* Logo Brand Icon */}
           <div className="mb-8 flex justify-center">
-            <div className="w-16 h-16 bg-white border border-slate-100 rounded-2xl flex items-center justify-center shadow-sm">
+            <div className="w-16 h-16 bg-white border border-gray-100 rounded-2xl flex items-center justify-center shadow-sm">
                <svg viewBox="0 0 24 24" className="w-10 h-10">
-                 <defs>
-                   <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                     <stop offset="0%" stopColor="#2563eb" />
-                     <stop offset="100%" stopColor="#60a5fa" />
-                   </linearGradient>
-                 </defs>
-                 <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="url(#logo-grad)" />
+                 <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="black" />
                </svg>
             </div>
           </div>
 
-          <h1 className="text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">
-            Welcome to <span className="text-blue-600">Pikoo</span>
+          <h1 className="text-4xl font-extrabold text-black mb-3 tracking-tight">
+            Welcome to <span className="text-black">Pikoo</span>
           </h1>
-          <p className="text-slate-500 mb-10 text-lg">
+          <p className="text-gray-500 mb-10 text-lg">
            Turn your idea into game
           </p>
 
@@ -72,11 +66,11 @@ export default function LoginPage() {
               }
             }}
             disabled={loading || isLoggingIn}
-            className="group relative w-full flex items-center justify-center gap-3 px-6 py-4 font-semibold text-slate-700 transition-all duration-300 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.98] disabled:opacity-50"
+            className="group relative w-full flex items-center cursor-pointer justify-center gap-3 px-6 py-4 font-semibold text-gray-700 transition-all duration-300 bg-white border border-gray-200 rounded-2xl hover:bg-gray-50 hover:border-gray-300 hover:shadow-md active:scale-[0.98] disabled:opacity-50"
           >
             {isLoggingIn ? (
               <div className="flex items-center gap-2">
-                <svg className="animate-spin h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg className="animate-spin h-5 w-5 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
@@ -107,9 +101,32 @@ export default function LoginPage() {
             )}
           </button>
 
-          <div className="mt-10 pt-8 border-t border-slate-100">
-            <div className="flex justify-center gap-4 text-slate-400">
-                {/* Visual indicator of "Safe & Secure" */}
+          <p className="text-gray-500 mb-5 mt-5 text-sm">
+            Before using this app, you can review Pikoo AI’s{" "}
+            <a
+              href="privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-500 underline hover:text-blue-600"
+            >
+              Privacy Policy
+            </a>{" "}
+            and{" "}
+            <a
+              href="terms-and-services"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-500 underline hover:text-blue-600"
+            >
+              Terms & Services
+            </a>.
+          </p>
+
+
+          
+
+          <div className="mt-10 pt-8 border-t border-gray-100">
+            <div className="flex justify-center gap-4 text-gray-400">
                 <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-widest">
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -122,8 +139,8 @@ export default function LoginPage() {
       </motion.div>
 
       {/* Footer Info */}
-      <div className="absolute bottom-8 text-slate-400 text-sm font-medium">
-        Built by <span className="text-slate-600">Pikoo AI</span> • 2026
+      <div className="absolute bottom-8 text-gray-400 text-sm font-medium">
+        Built by <span className="text-black">Pikoo AI</span> • 2026
       </div>
     </div>
   );

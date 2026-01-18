@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { Martian_Mono } from "next/font/google";
+import { Inter, Martian_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from '@/contexts/AuthContext';
 
 import FloatingGenerateButton from "@/components/FloatingButton";
 
-const martianMono = Martian_Mono({
+const martianMono = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "700", "800"],
   display: "swap",
 });
+
+
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.pikoo.ai"),
