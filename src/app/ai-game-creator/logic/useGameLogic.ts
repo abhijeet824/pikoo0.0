@@ -180,79 +180,12 @@ export function useGameLogic() {
     setSidebarOpen(false);
   };
 
-  const deployGame = async (sessionId: string, htmlToDeploy: string, configToDeploy: string) => {
-    const session = sessions.find((s) => s.id === sessionId);
-    if (!session?.uuid) return;  // Only check for UUID, since HTML/config are passed directly
-
-    try {
-      const deployUrl =
-        process.env.NEXT_PUBLIC_DEPLOY_API_URL ||
-        "https://backend.pikoo.ai/api/deploy/";
-
-      const res = await fetch(deployUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          uuid: session.uuid,
-          html: htmlToDeploy,
-          config: configToDeploy,
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error(`Deploy failed: ${res.statusText}`);
-      }
-
-      const data = await res.json();
-      const url = data.url;
-
-      setSessions((prev) =>
-        prev.map((s) =>
-          s.id === sessionId
-            ? {
-                ...s,
-                deployedUrl: url,
-                messages: [
-                  ...s.messages,
-                  {
-                    role: "ai",
-                    content: `Game deployed! Share it here: ${url}`,
-                  },
-                ],
-                updatedAt: Date.now(),
-              }
-            : s
-        )
-      );
-    } catch (err: any) {
-      setSessions((prev) =>
-        prev.map((s) =>
-          s.id === sessionId
-            ? {
-                ...s,
-                messages: [
-                  ...s.messages,
-                  {
-                    role: "ai",
-                    content: `Deploy error: ${err.message}.`,
-                  },
-                ],
-                updatedAt: Date.now(),
-              }
-            : s
-        )
-      );
-    }
-  };
-
-  // CHANGED: Define an interface for the expected API response structure
   interface GameApiResponse {
     html: string;
     config: string;
     details: string;
-    raw?: string;  // Optional, for backward compatibility with some error cases
+    raw?: string;  // Optional
+    url?: string;  // Optional deployed URL from backend
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -337,16 +270,15 @@ export function useGameLogic() {
         body: JSON.stringify({
           messages: apiMessages,
           edit_mode: currentSession.editMode,
+          uuid: currentSession.uuid  // Send UUID to backend for deployment
         }),
       });
 
-      // CHANGED: Use the new interface for typing the response/error body
       if (!res.ok) {
         const errBody: Partial<GameApiResponse> = await res.json().catch(() => ({}));
 
         let errorContent: string;
 
-        // CHANGED: Prioritize 'raw' over 'details' so user sees raw text instead
         if (errBody.raw && errBody.raw.trim() !== '') {
           errorContent = errBody.raw;
         } else if (errBody.details && errBody.details.trim() !== '') {
@@ -373,71 +305,49 @@ export function useGameLogic() {
       }
 
       const data: GameApiResponse = await res.json();
-      const html = data.html;  // CHANGED: Assume always string (no | undefined)
-      const config = data.config;  // CHANGED: Assume always string (no | undefined)
-      const details = data.details;  // CHANGED: Assume always string (no | undefined)
+      const html = data.html;
+      const config = data.config;
+      const details = data.details;
+      const url = data.url;  // Get deployed URL from response if present
 
-      // CHANGED: Simplified check—no need for !html/!config since always present; just check trimmed emptiness
-      if (html.trim() === '' && config.trim() === '') {
-        setSessions((prev) =>
-          prev.map((s) =>
-            s.id === sessionId
-              ? {
-                  ...s,
-                  messages: [
-                    ...s.messages,
-                    {
-                      role: "ai",
-                      content:
-                        details ||
-                        "The backend did not return any HTML or config.",
-                    },
-                  ],
-                  updatedAt: Date.now(),
-                }
-              : s
-          )
-        );
-        return;
+      let shareUrl: string | undefined = undefined;
+      if (url) {
+        const parsed = new URL(url);
+        shareUrl = `https://pikoo.ai/g${parsed.pathname}`;
       }
 
-      // Compute the values to deploy upfront (use existing if not new)
-      const htmlToDeploy = html.trim() !== '' ? html : currentSession.generatedHtml ?? '';
-      const configToDeploy = config.trim() !== '' ? config : currentSession.generatedConfig ?? '';
+      const isFirstHtml = !currentSession.generatedHtml && html.trim() !== '';
 
-      // Bail if nothing to deploy (though your earlier check should catch this)
-      if (htmlToDeploy === '' && configToDeploy === '') return;
-
-      const isFirstHtml = !currentSession.generatedHtml && html;
-
-      const aiReply: Message = {
-        role: "ai",
-        content:
-          "Your game has been generated/updated. Deploying now... Scroll down to play it in the preview below. 🎮👇",
-      };
+      const newMessages = [...updatedMessages];
+      if (html.trim() === '' && config.trim() === '') {
+        const aiContent = details.trim() !== '' ? details : "The backend did not return any response.";
+        newMessages.push({ role: "ai", content: aiContent });
+      } else {
+        if (details.trim() !== '') {
+          newMessages.push({ role: "ai", content: details });
+        }
+        let aiReplyContent = "Your game has been generated/updated. Scroll down to play it in the preview below. 🎮👇";
+        if (shareUrl) {
+          aiReplyContent = `Your game has been generated/updated and deployed! Share it here: ${shareUrl}. Scroll down to play it in the preview below. 🎮👇`;
+        }
+        newMessages.push({ role: "ai", content: aiReplyContent });
+      }
 
       setSessions((prev) =>
-        prev.map((s) => {
-          if (s.id !== sessionId) return s;
-          const newMessages = [...s.messages];
-          if (details && details.trim().length > 0) {
-            newMessages.push({ role: "ai", content: details });
-          }
-          newMessages.push(aiReply);
-
-          return {
-            ...s,
-            messages: newMessages,
-            generatedHtml: html.trim() !== '' ? html : s.generatedHtml,
-            generatedConfig: config.trim() !== '' ? config : s.generatedConfig,
-            editMode: isFirstHtml ? true : s.editMode,
-            updatedAt: Date.now(),
-          };
-        })
+        prev.map((s) =>
+          s.id === sessionId
+            ? {
+                ...s,
+                messages: newMessages,
+                generatedHtml: html.trim() !== '' ? html : s.generatedHtml,
+                generatedConfig: config.trim() !== '' ? config : s.generatedConfig,
+                deployedUrl: shareUrl || s.deployedUrl,
+                editMode: isFirstHtml ? true : s.editMode,
+                updatedAt: Date.now(),
+              }
+            : s
+        )
       );
-
-      // Now deploy with the computed values
-      await deployGame(sessionId, htmlToDeploy, configToDeploy);
 
     } catch (err: any) {
       setSessions((prev) =>
