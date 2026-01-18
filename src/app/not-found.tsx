@@ -14,7 +14,7 @@ import {
 
 export default function NotFound() {
 
- redirect('/ai-game-creator') 
+//  redirect('/ai-game-creator') 
 
   return (
     <>
