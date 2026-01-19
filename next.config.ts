@@ -96,6 +96,12 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "wp.technologyreview.com",
       },
+      {
+        protocol: 'https',
+        hostname: 'game.pikoo.ai',
+        port: '',
+        pathname: '/**',
+      }
     ],
   },
 

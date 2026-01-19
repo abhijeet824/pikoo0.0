@@ -16,7 +16,7 @@ export const useFileActions = ({ deployedUrl }: FileActionsProps) => {
     try {
       const parsedUrl = new URL(url);
       const pathParts = parsedUrl.pathname.split('/').filter(p => p.length > 0);
-      return pathParts[0] || null;
+      return pathParts[1] || null;
     } catch {
       return null;
     }
@@ -52,20 +52,25 @@ export const useFileActions = ({ deployedUrl }: FileActionsProps) => {
     }
   };
 
-  // 2. Download ONLY config.json
-  const handleConfigClick = () => {
+   // 2. Download ONLY config.json
+
+   const handleConfigClick = async () => {
     if (!deployedUrl) return;
     const uuid = extractUuid(deployedUrl);
-    
-    const content = JSON.stringify({ 
-      url: deployedUrl, 
-      exportedAt: new Date().toISOString(),
-      generator: "Pikoo Studio",
-      uuid: uuid
-    }, null, 2);
-    
-    triggerDownload(content, "config.json", "application/json");
+    if (!uuid) return;
+
+    try {
+      setIsDownloading(true);
+      const configContent = await getPikooFile(uuid, "config.json");
+      triggerDownload(configContent, "config.json", "text/html");
+    } catch (error) {
+      console.error("Config download failed:", error);
+    } finally {
+      setIsDownloading(false);
+    }
   };
+ 
+ 
 
   // 3. Download Everything as a ZIP
   const handleDownloadAll = async () => {
@@ -82,11 +87,9 @@ export const useFileActions = ({ deployedUrl }: FileActionsProps) => {
       zip.file("index.html", htmlContent);
 
       // Create Config JSON
-      const configContent = JSON.stringify({ 
-        url: deployedUrl, 
-        exportedAt: new Date().toISOString(),
-        uuid: uuid 
-      }, null, 2);
+
+      const configContent = await getPikooFile(uuid, "config.json");
+  
       zip.file("config.json", configContent);
 
       // Generate and Download ZIP
