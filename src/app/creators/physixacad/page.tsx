@@ -1,12 +1,27 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Image from "next/image"; // 1. Added Image import
+import Image from "next/image";
 import type { Metadata } from "next";
 import { LEARNING_SESSIONS, PLAYLIST_DETAILS, CREATOR_DETAILS } from "./const";
+// Import icons from lucide
+import { Instagram, Youtube, Twitter, Linkedin, Globe, ExternalLink } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Interactive Learning - pikoo.ai",
   description: "Watch and play interactive AI-powered quizzes.",
+};
+
+// Helper function to render the correct icon based on the label
+const SocialIcon = ({ label }: { label: string }) => {
+  const iconProps = { size: 20, strokeWidth: 1.5 };
+  switch (label.toLowerCase()) {
+    case "instagram": return <Instagram {...iconProps} />;
+    case "youtube": return <Youtube {...iconProps} />;
+    case "twitter": case "x": return <Twitter {...iconProps} />;
+    case "linkedin": return <Linkedin {...iconProps} />;
+    case "website": case "portfolio": return <Globe {...iconProps} />;
+    default: return <ExternalLink {...iconProps} />;
+  }
 };
 
 const QuizPage = () => {
@@ -47,7 +62,6 @@ const QuizPage = () => {
           <div className="relative group">
             <div className="absolute -inset-4 bg-gray-100 rounded-full scale-95 group-hover:scale-105 transition-transform duration-700 opacity-50"></div>
             
-            {/* 2. Using next/image with 'fill' and 'priority' */}
             <div className="relative w-32 h-32 md:w-44 md:h-44 rounded-full overflow-hidden border border-black/5 bg-[#fcfcfc]">
               <Image 
                 src={CREATOR_DETAILS.logoUrl} 
@@ -72,14 +86,18 @@ const QuizPage = () => {
               "{CREATOR_DETAILS.bio}"
             </p>
             
-            <div className="mt-8 flex flex-wrap justify-center md:justify-start gap-4">
+            {/* Updated Social Links with Icons */}
+            <div className="mt-8 flex flex-wrap justify-center md:justify-start gap-6">
                {CREATOR_DETAILS.socialLinks?.map((link) => (
                  <a 
                   key={link.label}
                   href={link.url} 
-                  className="text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-black transition-colors border-b border-transparent hover:border-black"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-3 rounded-full border border-black/5 text-gray-400 hover:text-black hover:border-black hover:bg-black/5 transition-all duration-300 group/icon"
+                  aria-label={link.label}
                  >
-                   {link.label}
+                   <SocialIcon label={link.label} />
                  </a>
                ))}
             </div>
