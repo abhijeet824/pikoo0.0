@@ -1,91 +1,12 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import type { Metadata } from "next";
+import { LEARNING_SESSIONS, PLAYLIST_DETAILS, CREATOR_DETAILS } from "./const";
 
 export const metadata: Metadata = {
   title: "Interactive Learning - pikoo.ai",
   description: "Watch and play interactive AI-powered quizzes.",
 };
-
-const PLAYLIST_DETAILS = {
-  title: "Mathematical Tools",
-  totalLessons: 10,
-  difficulty: "Beginner to Intermediate",
-  description: "Designed for NEET/JEE Aspirants starting their physics journey. Master the core mathematical tools required to solve complex physics problems with ease."
-};
-
-const LEARNING_SESSIONS = [
-  {
-    id: 1,
-    title: "Trigonometry",
-    description: "An essential tool for understanding vectors and mechanics. Covering angle definitions, radian conversions, and trigonometric functions.",
-    youtubeId: "suUj7ggGdTQ",
-    quizUrl: "https://game.pikoo.ai/physixacad/l1"
-  },
-  {
-    id: 2,
-    title: "Trigonometry",
-    description: "Master trigonometric functions for higher angles and essential formulae for JEE and NEET Physics. Learn the ASTC rule for quadrants, how to calculate values beyond 90°, and key identities like double-angle and half-angle formulas.",
-    youtubeId: "0nYHoB7h-1w",
-    quizUrl: "https://game.pikoo.ai/physixacad/l2"
-  },
-  {
-    id: 3,
-    title: "Differentiation",
-    description: "Master the five fundamental rules of differentiation for JEE and NEET with Puneet Sir.",
-    youtubeId: "0tR54O3Q4q0",
-    quizUrl: "https://game.pikoo.ai/physixacad/l3"
-  },
-  {
-    id: 4,
-    title: "Differentiation",
-    description: "Master the essential differentiation rules for JEE and NEET physics, covering the Sum Rule, Product Rule, and Chain Rule.", 
-    youtubeId: "HBqujAA7EnE",
-    quizUrl: "https://game.pikoo.ai/physixacad/l4"
-  },
-  {
-    id: 5,
-    title: "Integration",
-    description: "Master the fundamentals of integration for physics, including the power rule, handling constants, and calculating the area under a curve.",
-    youtubeId: "pbhji9qwCEU",
-    quizUrl: "https://game.pikoo.ai/physixacad/l5"
-  },
-  {
-    id: 6,
-    title: "Integration",
-    description: "Learn to solve indefinite and definite integrals and understand their critical role in calculating the area under a curve.",
-    youtubeId: "-1QNR2xt0J8",
-    quizUrl: "https://game.pikoo.ai/physixacad/l6"
-  },
-  {
-    id: 7,
-    title: "Vector Algebra",
-    description: "Basics of vector algebra and the differences between scalar and vector quantities.", 
-    youtubeId: "kP-ArqwxfLc",
-    quizUrl: "https://game.pikoo.ai/physixacad/l7"
-  },
-  {
-    id: 8,
-    title: "Vector Algebra",
-    description: "Fundamentals of vector algebra, specifically focusing on the triangle and parallelogram laws of vector addition,. It provides a detailed explanation of the resultant formula and includes various practice problems to assist with JEE and NEET preparation.", 
-    youtubeId: "OnohGANnyhk",
-    quizUrl: "https://game.pikoo.ai/physixacad/l8"
-  },
-  {
-    id: 9,
-    title: "Vector Algebra",
-    description: "Derivation and application of the vector subtraction formula alongside solved numerical examples designed for competitive exams like JEE and NEET. The video further explores the essential concept of unit vectors.", 
-    youtubeId: "mCvHCbEVFqY",
-    quizUrl: "https://game.pikoo.ai/physixacad/l9"
-  },
-   {
-    id: 10,
-    title: "Vector Algebra",
-    description: "Dive into the essentials of Vector Algebra with this comprehensive lesson on the multiplication of vectors. Master the differences between Dot (Scalar) and Cross (Vector) products, learn to calculate unit vector operations, and solve practical physics problems for JEE and NEET.", 
-    youtubeId: "ycjjdVdtras",
-    quizUrl: "https://game.pikoo.ai/physixacad/l10"
-  }
-];
 
 const QuizPage = () => {
   return (
@@ -115,6 +36,48 @@ const QuizPage = () => {
           </div>
         </div>
         <div className="h-[1px] w-full bg-black/5 mt-16" />
+      </section>
+
+      {/* Creator Attribution Section */}
+      <section className="px-6 pb-32 max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row items-center gap-12 p-8 md:p-12 bg-white border border-black/5 rounded-[3rem] shadow-sm">
+          {/* Creator Logo */}
+          <div className="relative group">
+            <div className="absolute -inset-4 bg-gray-100 rounded-full scale-95 group-hover:scale-105 transition-transform duration-700 opacity-50"></div>
+            <div className="relative w-32 h-32 md:w-44 md:h-44 rounded-full overflow-hidden border border-black/5 bg-[#fcfcfc] flex items-center justify-center">
+              <img 
+                src={CREATOR_DETAILS.logoUrl} 
+                alt={CREATOR_DETAILS.name}
+                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
+              />
+            </div>
+          </div>
+
+          {/* Creator Info */}
+          <div className="flex-1 text-center md:text-left">
+            <div className="inline-block px-3 py-1 rounded-full bg-black text-white text-[8px] font-black uppercase tracking-[0.3em] mb-6">
+              Content Architect
+            </div>
+            <h2 className="text-3xl md:text-5xl font-medium tracking-tight mb-6">
+              {CREATOR_DETAILS.name}
+            </h2>
+            <p className="text-gray-500 text-lg md:text-xl leading-relaxed max-w-2xl font-light italic">
+              "{CREATOR_DETAILS.bio}"
+            </p>
+            
+            <div className="mt-8 flex flex-wrap justify-center md:justify-start gap-4">
+               {CREATOR_DETAILS.socialLinks?.map((link) => (
+                 <a 
+                  key={link.label}
+                  href={link.url} 
+                  className="text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-black transition-colors border-b border-transparent hover:border-black"
+                 >
+                   {link.label}
+                 </a>
+               ))}
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Main Content Flow */}
