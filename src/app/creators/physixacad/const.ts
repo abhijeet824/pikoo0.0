@@ -80,7 +80,7 @@ export const PLAYLIST_DETAILS = {
 
 export const CREATOR_DETAILS = {
   name: "Puneet Sir",
-  logoUrl: "/physixacad.png", // Replace with your logo path
+  logoUrl: "/physixacad.png", 
   bio: "A pioneer in physics teaching, dedicated to creating frictionless learning loops for the next generation.",
   socialLinks: [
     { label: "instagram", url: "https://www.instagram.com/puneetnishad_" },
