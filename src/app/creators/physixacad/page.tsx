@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Image from "next/image"; // 1. Added Image import
 import type { Metadata } from "next";
 import { LEARNING_SESSIONS, PLAYLIST_DETAILS, CREATOR_DETAILS } from "./const";
 
@@ -41,14 +42,20 @@ const QuizPage = () => {
       {/* Creator Attribution Section */}
       <section className="px-6 pb-32 max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row items-center gap-12 p-8 md:p-12 bg-white border border-black/5 rounded-[3rem] shadow-sm">
-          {/* Creator Logo */}
+          
+          {/* Creator Logo Container */}
           <div className="relative group">
             <div className="absolute -inset-4 bg-gray-100 rounded-full scale-95 group-hover:scale-105 transition-transform duration-700 opacity-50"></div>
-            <div className="relative w-32 h-32 md:w-44 md:h-44 rounded-full overflow-hidden border border-black/5 bg-[#fcfcfc] flex items-center justify-center">
-              <img 
+            
+            {/* 2. Using next/image with 'fill' and 'priority' */}
+            <div className="relative w-32 h-32 md:w-44 md:h-44 rounded-full overflow-hidden border border-black/5 bg-[#fcfcfc]">
+              <Image 
                 src={CREATOR_DETAILS.logoUrl} 
                 alt={CREATOR_DETAILS.name}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
+                fill
+                priority
+                sizes="(max-width: 768px) 128px, 176px"
+                className="object-cover group-hover:scale-110 transition-transform duration-1000"
               />
             </div>
           </div>
@@ -88,7 +95,6 @@ const QuizPage = () => {
             {/* Session Intro */}
             <div className="max-w-4xl mx-auto mb-20 px-4">
               <div className="flex flex-col md:flex-row md:items-end gap-8">
-                {/* Fixed Visibility Numbers */}
                 <div className="flex flex-col leading-none">
                     <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 mb-2">Lesson</span>
                     <span className="text-7xl md:text-9xl font-bold text-black/90 tracking-tighter">
@@ -107,7 +113,7 @@ const QuizPage = () => {
               </div>
             </div>
 
-            {/* Step 1: Video (The Stage) */}
+            {/* Step 1: Video */}
             <div className="max-w-5xl mx-auto mb-24">
               <div className="group relative">
                 <div className="absolute -inset-6 bg-white/40 rounded-[3rem] blur-2xl opacity-0 group-hover:opacity-100 transition duration-1000"></div>
@@ -119,7 +125,6 @@ const QuizPage = () => {
                     allowFullScreen
                   ></iframe>
                 </div>
-                {/* Minimal Label */}
                 <div className="mt-10 flex items-center justify-center gap-6">
                   <div className="h-[1px] flex-grow max-w-[100px] bg-black/5" />
                   <span className="text-[10px] uppercase tracking-[0.5em] font-black text-gray-300">Phase 01: The Lecture</span>
@@ -128,19 +133,17 @@ const QuizPage = () => {
               </div>
             </div>
 
-            {/* Aesthetic Divider Line */}
             <div className="flex justify-center mb-24">
               <div className="w-[1px] h-32 bg-gradient-to-b from-black/10 via-black/20 to-transparent" />
             </div>
 
-            {/* Step 2: Quiz (The Portrait Lab) */}
+            {/* Step 2: Quiz */}
             <div className="flex flex-col items-center">
               <div className="mb-16 text-center px-4">
                 <span className="text-[10px] uppercase tracking-[0.5em] font-black text-gray-300">Phase 02: Interactive Practice</span>
                 <h3 className="text-3xl md:text-4xl font-medium mt-4 tracking-tight italic">Solve the Challenge</h3>
               </div>
 
-              {/* Portrait Quiz Container */}
               <div className="relative w-full max-w-[420px] aspect-[9/16] bg-white rounded-[4rem] overflow-hidden shadow-[0_60px_120px_-30px_rgba(0,0,0,0.18)] border-[14px] border-white ring-1 ring-black/5">
                 <iframe
                   className="w-full h-full"
@@ -149,7 +152,6 @@ const QuizPage = () => {
                 ></iframe>
               </div>
               
-              {/* Scroll Prompt */}
               <div className="mt-24 group cursor-pointer flex flex-col items-center">
                  <div className="w-16 h-16 rounded-full border border-black/10 flex items-center justify-center group-hover:bg-black group-hover:text-white transition-all duration-700">
                     <span className="text-xl group-hover:translate-y-2 transition-transform duration-500">↓</span>
