@@ -83,7 +83,7 @@ export const CREATOR_DETAILS = {
   logoUrl: "/physixacad.png", 
   bio: "A pioneer in physics teaching, dedicated to creating frictionless learning loops for the next generation.",
   socialLinks: [
-    { label: "instagram", url: "https://www.instagram.com/puneetnishad_" },
+    { label: "instagram", url: "https://www.instagram.com/physixacad" },
     { label: "YouTube", url: "https://www.youtube.com/@physixacad" }
   ]
 };
