@@ -54,7 +54,7 @@ export default function RootLayout({
           }}
         />
 
-        {/* <script type="text/javascript">
+        <script type="text/javascript">
           {`
               (function(c,l,a,r,i,t,y){
                   c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -62,7 +62,7 @@ export default function RootLayout({
                   y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
               })(window, document, "clarity", "script", "umbsxcsybv");
           `}
-        </script> */}
+        </script>
 
         <Script
           async
