@@ -68,15 +68,15 @@ export default function Page() {
     <main className="min-h-screen bg-neutral-50 flex items-center justify-center p-6">
       <div className="w-[420px]">
         <div className="flex items-center justify-between mb-3">
-          <div className="text-sm text-neutral-600">
+          {/* <div className="text-sm text-neutral-600">
             Status: <span className="font-medium">{status}</span>
-          </div>
-          <button
+          </div> */}
+          {/* <button
             onClick={() => setOpen((v) => !v)}
             className="px-3 py-2 rounded-xl border bg-white shadow-sm text-sm hover:bg-neutral-100"
           >
             {open ? "Close" : "Open"}
-          </button>
+          </button> */}
         </div>
 
         {open && (
