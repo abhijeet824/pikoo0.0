@@ -8,63 +8,116 @@ import {
   Gamepad2, 
   Sparkles, 
   PenTool, 
-  Play, 
   Loader2,
   Lock,
   Copy,
   Hash,
-  RefreshCcw
+  RefreshCcw,
+  Check
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
-const MOCK_DATA = {
-    "videoTopic": "Basics of motion: 1D, 2D, 3D and distance",
-    "primaryKeywords": ["motion in one dimension", "1d 2d 3d motion", "rest and motion", "frame of reference", "distance and displacement", "scalar and vector"],
-    "suggestions": [
-        {
-            "style": "search_optimized",
-            "title": "1D vs 2D vs 3D Motion (Kinematics) | Rest, Motion, Distance & Displacement",
-            "description": "In this class, we start Kinematics (Motion in 1D) from the basics and clear the difference between 1D, 2D and 3D motion using Cartesian axes (x, y, z).\n\nYou will learn how straight-line motion is always 1D, motion in a plane is 2D (including projectile motion examples), and how real-life cases like a swinging cricket ball or a curving football can be 3D.\n\nWe also cover the idea of rest and motion as relative terms (frame of reference/observer), and finish with distance vs displacement: definitions, units, scalar vs vector nature, and when displacement can be positive, negative, or zero.",
-            "tags": ["kinematics", "motion in 1d", "physics", "science", "education"],
-            "hashtags": ["#Kinematics", "#Motion", "#Physics", "#ScienceFacts"]
-        }
-    ]
-};
+// --- TYPES & INTERFACES ---
+
+interface TranscriptResponse {
+  transcript: string;
+  language: string;
+  language_code: string;
+  source: string;
+  video_id: string;
+}
+
+interface MetaSuggestion {
+  style: string;
+  title: string;
+  description: string;
+  tags: string[];
+  hashtags: string[];
+}
+
+interface MetadataResponse {
+  videoTopic: string;
+  primaryKeywords: string[];
+  suggestion: MetaSuggestion; // Updated to single object based on your latest JSON
+}
+
+// --- MAIN COMPONENT ---
 
 export default function VideoAgentPage() {
-  const [url, setUrl] = useState("");
-  const [isAnalyzing, setIsAnalyzing] = useState(false); // Top input loading
-  const [isGenerating, setIsGenerating] = useState(false); // Button inside card loading
-  const [hasVideo, setHasVideo] = useState(false);
-  const [showResults, setShowResults] = useState(false);
+  const [url, setUrl] = useState<string>("");
+  const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
+  const [isGenerating, setIsGenerating] = useState<boolean>(false);
+  const [hasVideo, setHasVideo] = useState<boolean>(false);
+  const [showResults, setShowResults] = useState<boolean>(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // API State
+  const [transcriptData, setTranscriptData] = useState<TranscriptResponse | null>(null);
+  const [metadata, setMetadata] = useState<MetadataResponse | null>(null);
 
   // Step 1: Analyze the URL
-  const handleAnalyze = () => {
+  const handleAnalyze = async () => {
     if (!url) return;
     setIsAnalyzing(true);
     setHasVideo(false);
     setShowResults(false);
-    
-    setTimeout(() => {
-      setIsAnalyzing(false);
+    setTranscriptData(null);
+
+    try {
+      const response = await fetch('https://backend.pikoo.ai/youtube/transcript/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ video: url }),
+      });
+
+      if (!response.ok) throw new Error("Transcript API failed");
+
+      const data: TranscriptResponse = await response.json();
+      setTranscriptData(data);
       setHasVideo(true);
-    }, 1500);
+    } catch (error) {
+      console.error(error);
+      alert("Error: API won't give status 200. Please check your connection or video link.");
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
-  // Step 2: Generate specifically from the Meta Optimizer card
-  const handleGenerateMeta = () => {
+  // Step 2: Meta Optimizer Call
+  const handleGenerateMeta = async () => {
+    if (!transcriptData) return;
     setIsGenerating(true);
     
-    setTimeout(() => {
-      setIsGenerating(false);
+    try {
+      const response = await fetch('https://backend.pikoo.ai/seo/metadata/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(transcriptData),
+      });
+
+      if (!response.ok) throw new Error("Metadata API error");
+
+      const data: MetadataResponse = await response.json();
+      setMetadata(data);
       setShowResults(true);
-      // Smooth scroll to results after a short delay
+
       setTimeout(() => {
-        const element = document.getElementById('results-section');
-        element?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
       }, 100);
-    }, 1800);
+    } catch (error) {
+      console.error(error);
+      alert("Error: API won't give status 200. Meta generation failed.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  // Copy Mechanic
+  const copyToClipboard = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
   return (
@@ -111,24 +164,22 @@ export default function VideoAgentPage() {
 
         {/* --- FEATURES GRID --- */}
         <div className={`grid grid-cols-1 md:grid-cols-3 gap-8 transition-all duration-1000 ${hasVideo ? 'opacity-100' : 'opacity-40 grayscale pointer-events-none'}`}>
-          
-          {/* Feature 1: Quiz (COMING SOON) */}
           <div className="relative group bg-gray-50 rounded-[3rem] p-10 border border-transparent overflow-hidden">
             <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center">
                 <Lock size={20} className="mb-2 text-gray-400" />
                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Coming Soon</span>
             </div>
-            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-10 text-gray-300">
-              <Sparkles size={24} />
-            </div>
+            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-10 text-gray-300"><Sparkles size={24} /></div>
             <h3 className="text-2xl font-black uppercase tracking-tighter mb-4 text-gray-300">Video to Quiz</h3>
             <p className="text-sm text-gray-300 font-medium">Generate a real-time competitive quiz.</p>
           </div>
 
-          {/* Feature 2: Meta Optimizer (ACTIVE) */}
-          <div className={`group relative bg-white rounded-[3rem] p-10 border-2 transition-all duration-500 shadow-2xl scale-105 ${showResults ? 'border-green-500' : 'border-black'}`}>
+          {/* Meta Optimizer Card */}
+          <div className={`group relative bg-white rounded-[3rem] p-10 border-2 transition-all duration-500 shadow-2xl scale-105 ${showResults ? 'border-green-500' : 'border-black'} ${isGenerating ? 'animate-pulse' : ''}`}>
             <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-              <span className="text-[9px] font-black uppercase tracking-widest px-4 py-1.5 bg-black text-white rounded-full">Active Agent</span>
+              <span className={`text-[9px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full transition-colors ${showResults ? 'bg-green-500 text-white' : 'bg-black text-white'}`}>
+                {showResults ? "Agent Success" : "Active Agent"}
+              </span>
             </div>
             <div className="w-14 h-14 bg-black text-white rounded-2xl flex items-center justify-center shadow-sm mb-10">
               <PenTool size={24} />
@@ -139,29 +190,26 @@ export default function VideoAgentPage() {
             </p>
             <button 
                 onClick={handleGenerateMeta}
-                disabled={isGenerating}
+                disabled={isGenerating || !hasVideo}
                 className="w-full py-4 bg-black text-white rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] flex items-center justify-center gap-2 hover:bg-gray-800 transition-all disabled:bg-gray-400"
             >
               {isGenerating ? <RefreshCcw className="animate-spin" size={14} /> : <>Generate Meta <ArrowRight size={14} /></>}
             </button>
           </div>
 
-          {/* Feature 3: Game (COMING SOON) */}
           <div className="relative group bg-gray-50 rounded-[3rem] p-10 border border-transparent overflow-hidden">
              <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center">
                 <Lock size={20} className="mb-2 text-gray-400" />
                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Coming Soon</span>
             </div>
-            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-10 text-gray-300">
-              <Gamepad2 size={24} />
-            </div>
+            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-10 text-gray-300"><Gamepad2 size={24} /></div>
             <h3 className="text-2xl font-black uppercase tracking-tighter mb-4 text-gray-300">Interactive Game</h3>
             <p className="text-sm text-gray-300 font-medium">Turn video narrative into a playable engine.</p>
           </div>
         </div>
 
         {/* --- RESULTS SECTION --- */}
-        {showResults && (
+        {showResults && metadata && (
             <div id="results-section" className="mt-32 max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-10 duration-700">
                 <div className="flex items-center gap-4 mb-12">
                     <div className="h-px flex-1 bg-gray-100"></div>
@@ -171,30 +219,43 @@ export default function VideoAgentPage() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-2 space-y-6">
-                        <div className="bg-gray-50 rounded-[2rem] p-8 border border-gray-100 group">
+                        {/* Viral Title Card */}
+                        <div className="bg-gray-50 rounded-[2rem] p-8 border border-gray-100 group transition-all hover:shadow-md">
                             <div className="flex justify-between items-start mb-4">
                                 <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Viral Title</span>
-                                <button className="p-2 hover:bg-black hover:text-white rounded-lg transition-all"><Copy size={14}/></button>
+                                <button 
+                                  onClick={() => copyToClipboard(metadata.suggestion.title, 'title')}
+                                  className={`p-2 rounded-lg transition-all ${copiedId === 'title' ? 'bg-green-500 text-white' : 'hover:bg-black hover:text-white'}`}
+                                >
+                                  {copiedId === 'title' ? <Check size={14} /> : <Copy size={14}/>}
+                                </button>
                             </div>
-                            <h4 className="text-xl font-bold leading-tight">{MOCK_DATA.suggestions[0].title}</h4>
+                            <h4 className="text-xl font-bold leading-tight">{metadata.suggestion.title}</h4>
                         </div>
 
-                        <div className="bg-gray-50 rounded-[2rem] p-8 border border-gray-100">
+                        {/* SEO Description Card */}
+                        <div className="bg-gray-50 rounded-[2rem] p-8 border border-gray-100 transition-all hover:shadow-md">
                             <div className="flex justify-between items-start mb-4">
                                 <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">SEO Description</span>
-                                <button className="p-2 hover:bg-black hover:text-white rounded-lg transition-all"><Copy size={14}/></button>
+                                <button 
+                                  onClick={() => copyToClipboard(metadata.suggestion.description, 'desc')}
+                                  className={`p-2 rounded-lg transition-all ${copiedId === 'desc' ? 'bg-green-500 text-white' : 'hover:bg-black hover:text-white'}`}
+                                >
+                                  {copiedId === 'desc' ? <Check size={14} /> : <Copy size={14}/>}
+                                </button>
                             </div>
                             <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
-                                {MOCK_DATA.suggestions[0].description}
+                                {metadata.suggestion.description}
                             </p>
                         </div>
                     </div>
 
                     <div className="space-y-6">
-                        <div className="bg-black text-white rounded-[2rem] p-8 shadow-xl">
+                        {/* Hashtags Card */}
+                        <div className="bg-black text-white rounded-[2rem] p-8 shadow-xl hover:scale-[1.02] transition-transform duration-500">
                             <span className="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-6 block">Hashtags</span>
                             <div className="flex flex-wrap gap-2">
-                                {MOCK_DATA.suggestions[0].hashtags.map(tag => (
+                                {metadata.suggestion.hashtags.map((tag: string) => (
                                     <span key={tag} className="text-[10px] font-bold px-3 py-1.5 bg-white/10 rounded-full flex items-center gap-1 hover:bg-white/20 cursor-pointer transition-all">
                                         <Hash size={10} /> {tag.replace('#','')}
                                     </span>
@@ -202,10 +263,11 @@ export default function VideoAgentPage() {
                             </div>
                         </div>
 
+                        {/* Primary Keywords Card */}
                         <div className="bg-gray-50 rounded-[2rem] p-8 border border-gray-100">
                             <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-6 block">Primary Keywords</span>
                             <div className="space-y-3">
-                                {MOCK_DATA.primaryKeywords.map(kw => (
+                                {metadata.primaryKeywords.map((kw: string) => (
                                     <div key={kw} className="flex items-center gap-3 group cursor-default">
                                         <div className="w-1.5 h-1.5 rounded-full bg-green-500 group-hover:scale-150 transition-transform"></div>
                                         <span className="text-[11px] font-bold uppercase tracking-wider text-gray-700">{kw}</span>
