@@ -61,10 +61,10 @@ const Header: React.FC = () => {
 
   return (
     <>
-      <AuthModal
+      {/* <AuthModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-      />
+      /> */}
 
       {/* HEADER CONTAINER */}
       <header
