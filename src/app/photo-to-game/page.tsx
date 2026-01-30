@@ -170,12 +170,12 @@ export default function DotRevealPage() {
 
             {/* ACTION BUTTONS */}
             <div className="flex gap-4 mt-12">
-              <button 
+              {/* <button 
                 onClick={handleShare}
                 className="flex items-center gap-2 px-8 py-4 bg-black text-white rounded-full font-black uppercase text-[10px] tracking-widest hover:scale-105 transition-all shadow-lg"
               >
-                {copied ? <><Check size={14} /> Link Copied</> : <><Share2 size={14} /> Share Link</>}
-              </button>
+                {copied ? <><Check size={14} /> Link Copied</> : <><Share2 size={14} /> Deploy</>}
+              </button> */}
               
               <button 
                 onClick={() => setIsGameReady(false)}
