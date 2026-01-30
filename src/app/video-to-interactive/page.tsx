@@ -13,7 +13,10 @@ import {
   Copy,
   Hash,
   RefreshCcw,
-  Check
+  Check,
+  Info,
+  Type,
+  AlertCircle
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -39,30 +42,48 @@ interface MetaSuggestion {
 interface MetadataResponse {
   videoTopic: string;
   primaryKeywords: string[];
-  suggestion: MetaSuggestion; // Updated to single object based on your latest JSON
+  suggestion: MetaSuggestion;
 }
 
 // --- MAIN COMPONENT ---
 
 export default function VideoAgentPage() {
   const [url, setUrl] = useState<string>("");
+  const [manualText, setManualText] = useState<string>("");
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [hasVideo, setHasVideo] = useState<boolean>(false);
   const [showResults, setShowResults] = useState<boolean>(false);
+  const [showManualHint, setShowManualHint] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // API State
   const [transcriptData, setTranscriptData] = useState<TranscriptResponse | null>(null);
   const [metadata, setMetadata] = useState<MetadataResponse | null>(null);
 
-  // Step 1: Analyze the URL
+  // Step 1: Process Input (URL or Manual Text)
   const handleAnalyze = async () => {
+    setShowManualHint(false);
+    setShowResults(false);
+
+    // Prioritize Manual Text if provided
+    if (manualText.trim().length > 20) {
+      setTranscriptData({
+        transcript: manualText,
+        language: "auto",
+        language_code: "auto",
+        source: "manual_input",
+        video_id: "custom"
+      });
+      setHasVideo(true);
+      return;
+    }
+
+    // Fallback to URL Analysis
     if (!url) return;
+    
     setIsAnalyzing(true);
     setHasVideo(false);
-    setShowResults(false);
-    setTranscriptData(null);
 
     try {
       const response = await fetch('https://backend.pikoo.ai/youtube/transcript/', {
@@ -71,14 +92,15 @@ export default function VideoAgentPage() {
         body: JSON.stringify({ video: url }),
       });
 
-      if (!response.ok) throw new Error("Transcript API failed");
+      if (!response.ok) throw new Error("Network response was not ok");
 
       const data: TranscriptResponse = await response.json();
       setTranscriptData(data);
       setHasVideo(true);
     } catch (error) {
-      console.error(error);
-      alert("Error: API won't give status 200. Please check your connection or video link.");
+      console.error("Analysis failed:", error);
+      // Silent error: show hint instead of alert
+      setShowManualHint(true);
     } finally {
       setIsAnalyzing(false);
     }
@@ -107,13 +129,12 @@ export default function VideoAgentPage() {
       }, 100);
     } catch (error) {
       console.error(error);
-      alert("Error: API won't give status 200. Meta generation failed.");
+      setShowManualHint(true);
     } finally {
       setIsGenerating(false);
     }
   };
 
-  // Copy Mechanic
   const copyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
@@ -126,23 +147,28 @@ export default function VideoAgentPage() {
 
       <main className="max-w-[1440px] mx-auto px-4 sm:px-12 pt-32 pb-32">
         {/* --- HERO --- */}
-        <div className="text-center max-w-4xl mx-auto mb-20">
+        <div className="text-center max-w-4xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gray-100 bg-gray-50/50 mb-8 animate-fade-in">
             <BrainCircuit size={14} className="text-black" />
-            <span className="text-[10px] font-black uppercase tracking-[0.2em]">Neural Video Agent</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.2em]">Neural Content Agent</span>
           </div>
           <h1 className="text-6xl md:text-8xl font-black tracking-tighter uppercase leading-[0.8] mb-8">
             Video to <span className="text-gray-300">Action.</span>
           </h1>
+          <p className="text-gray-400 font-medium text-sm max-w-md mx-auto">
+            Input a link or paste a transcript to generate high-performance video metadata.
+          </p>
         </div>
 
         {/* --- INPUT AREA --- */}
-        <div className="max-w-3xl mx-auto mb-24">
+        <div className="max-w-3xl mx-auto mb-24 space-y-6">
+          
+          {/* YouTube Link Input */}
           <div className="relative group">
-            <div className={`absolute -inset-1 bg-gradient-to-r from-gray-200 to-gray-100 rounded-[2rem] blur opacity-25 group-hover:opacity-50 transition duration-1000 ${hasVideo ? 'from-green-400 to-blue-500 opacity-40' : ''}`}></div>
+            <div className={`absolute -inset-1 bg-gradient-to-r from-gray-100 to-gray-50 rounded-[2rem] blur opacity-25 group-hover:opacity-50 transition duration-1000 ${hasVideo && url ? 'from-green-400 to-blue-500 opacity-40' : ''}`}></div>
             <div className="relative flex flex-col md:flex-row items-center gap-4 bg-white border border-gray-100 p-3 rounded-[2rem] shadow-xl">
               <div className="flex-1 flex items-center gap-4 px-6 w-full">
-                <Youtube className={hasVideo ? "text-red-600" : "text-gray-300"} size={24} />
+                <Youtube className={url ? "text-red-600" : "text-gray-300"} size={24} />
                 <input 
                   type="text" 
                   placeholder="Paste YouTube Video Link..."
@@ -151,15 +177,64 @@ export default function VideoAgentPage() {
                   className="w-full py-4 text-sm font-bold bg-transparent outline-none placeholder:text-gray-300"
                 />
               </div>
-              <button 
-                onClick={handleAnalyze}
-                disabled={isAnalyzing}
-                className="w-full md:w-auto bg-black text-white px-10 py-4 rounded-2xl font-black uppercase text-[11px] tracking-widest flex items-center justify-center gap-3 hover:bg-gray-800 transition-all disabled:opacity-50"
-              >
-                {isAnalyzing ? <Loader2 className="animate-spin" size={18} /> : <>Analyze <ArrowRight size={16} /></>}
-              </button>
             </div>
           </div>
+
+          <div className="flex items-center gap-4 px-10">
+            <div className="h-px flex-1 bg-gray-100"></div>
+            <span className="text-[9px] font-black text-gray-300 uppercase tracking-widest">OR PROVIDE TEXT</span>
+            <div className="h-px flex-1 bg-gray-100"></div>
+          </div>
+
+          {/* Manual Transcript Input */}
+          <div className="relative group bg-white border border-gray-100 p-6 rounded-[2.5rem] shadow-sm focus-within:shadow-md transition-all">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2 text-gray-400">
+                <Type size={16} />
+                <span className="text-[10px] font-black uppercase tracking-widest">Manual Narrative Context</span>
+              </div>
+              
+              {/* Tooltip implementation */}
+              <div className="relative group/tooltip">
+                <Info size={16} className="text-gray-300 cursor-help hover:text-black transition-colors" />
+                <div className="absolute bottom-full right-0 mb-3 w-64 p-4 bg-black text-white text-[11px] rounded-2xl opacity-0 translate-y-2 pointer-events-none group-hover/tooltip:opacity-100 group-hover/tooltip:translate-y-0 transition-all z-50 shadow-2xl font-medium leading-relaxed">
+                  <span className="block font-black mb-1 uppercase text-gray-400">Pro Tip:</span>
+                  If the link fails, open the video on YouTube, ask Gemini to "Give the detailed transcript of the video in paragraph form," and paste it here.
+                </div>
+              </div>
+            </div>
+
+            <textarea 
+              value={manualText}
+              onChange={(e) => setManualText(e.target.value)}
+              placeholder="Describe your video content in detail or paste a transcript..."
+              className="w-full h-32 bg-transparent outline-none text-sm font-medium placeholder:text-gray-200 resize-none"
+            />
+          </div>
+
+          {/* Action Button */}
+          <button 
+            onClick={handleAnalyze}
+            disabled={isAnalyzing || (!url && !manualText)}
+            className="w-full bg-black text-white py-6 rounded-3xl font-black uppercase text-[12px] tracking-[0.2em] flex items-center justify-center gap-3 hover:bg-gray-900 transition-all disabled:opacity-20 shadow-lg"
+          >
+            {isAnalyzing ? <Loader2 className="animate-spin" size={20} /> : <>Initialize Analysis <ArrowRight size={18} /></>}
+          </button>
+
+          {/* Silent Hint UI (Replaces Alerts) */}
+          {showManualHint && (
+            <div className="bg-gray-50 border border-gray-100 p-5 rounded-[2rem] flex items-start gap-4 animate-in slide-in-from-top-2 duration-500">
+              <div className="mt-1 text-amber-500">
+                <AlertCircle size={20} />
+              </div>
+              <div>
+                <h4 className="text-[11px] font-black uppercase tracking-wider mb-1">Analysis Optimization Needed</h4>
+                <p className="text-[11px] text-gray-500 leading-relaxed font-medium">
+                  Direct link fetching is currently restricted for this video. To proceed, please paste the video description or transcript into the <span className="text-black font-bold uppercase">Manual Context</span> box above.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* --- FEATURES GRID --- */}
@@ -186,7 +261,7 @@ export default function VideoAgentPage() {
             </div>
             <h3 className="text-2xl font-black uppercase tracking-tighter mb-4">Meta Optimizer</h3>
             <p className="text-sm text-gray-500 font-medium leading-relaxed mb-10">
-              Generate viral titles and SEO-optimized descriptions based on video transcript.
+              Generate viral titles and SEO-optimized descriptions based on your provided content.
             </p>
             <button 
                 onClick={handleGenerateMeta}
