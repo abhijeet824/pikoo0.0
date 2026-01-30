@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dot Reveal | Play</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #000000;
+      --accent: #eeeeee;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body { 
+      height: 100%; margin: 0; 
+      background: var(--bg); 
+      color: var(--text); 
+      font-family: var(--font);
+      overflow: hidden;
+    }
+
+    #wrap { 
+      position: relative; width: 100%; height: 100%; 
+      display: flex; flex-direction: column; align-items: center; justify-content: center; 
+    }
+
+    canvas { 
+      display: block; 
+      width: min(85vmin, 600px); 
+      height: min(85vmin, 600px); 
+      border-radius: 3rem; 
+      box-shadow: 0 40px 100px rgba(0,0,0,0.1); 
+      background: #fff; 
+      cursor: crosshair;
+      border: 1px solid var(--accent);
+      touch-action: none;
+    }
+
+    .header { position: absolute; top: 40px; text-align: center; pointer-events: none; }
+    
+    .brand {
+      font-size: 10px; font-weight: 900; letter-spacing: 0.3em; text-transform: uppercase;
+      background: var(--accent); padding: 4px 12px; border-radius: 999px; display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    .controls {
+      position: absolute; bottom: 40px; display: flex; flex-direction: column; align-items: center; gap: 16px;
+    }
+
+    .btn-create {
+      background: var(--text); color: var(--bg);
+      padding: 18px 32px; border-radius: 999px;
+      font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2em;
+      text-decoration: none; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+    }
+
+    .btn-create:hover { transform: scale(1.05) translateY(-2px); }
+
+    .hint-pill {
+      background: var(--bg); border: 1px solid var(--accent);
+      padding: 8px 16px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; color: #aaa; text-transform: uppercase; letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+
+<div id="wrap">
+  
+
+  <canvas id="c"></canvas>
+
+  <div class="controls">
+    <div class="hint-pill">Move mouse to reveal</div>
+    <a href="https://www.pikoo.ai" class="btn-create">
+      Create Your Own 
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </a>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Reliable stock image
+  const DEFAULT_IMAGE_URL = new URL("image.jpg", window.location.href).toString();
+
+
+  const INTERNAL_SIZE = 512;
+  const MIN_CELL = 4;
+  const MAX_DEPTH = Math.log2(INTERNAL_SIZE / MIN_CELL) | 0;
+  const SEG_STEP = 4;
+
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d", { alpha: false });
+
+  const imgCanvas = document.createElement("canvas");
+  imgCanvas.width = INTERNAL_SIZE;
+  imgCanvas.height = INTERNAL_SIZE;
+  const imgCtx = imgCanvas.getContext("2d", { willReadFrequently: true });
+  let imgData = null;
+
+  class Node {
+    constructor(x, y, size, depth, color) {
+      this.x = x; this.y = y; this.size = size; this.depth = depth;
+      this.color = color;
+      this.children = null;
+      this.spawnAt = performance.now();
+    }
+    isSplitable() { return this.depth < MAX_DEPTH && !this.children; }
+    split() {
+      if (!this.isSplitable()) return false;
+      const half = this.size / 2;
+      const d = this.depth + 1;
+      this.children = [
+        makeNode(this.x,        this.y,        half, d),
+        makeNode(this.x + half, this.y,        half, d),
+        makeNode(this.x,        this.y + half, half, d),
+        makeNode(this.x + half, this.y + half, half, d)
+      ];
+      return true;
+    }
+  }
+
+  let root = null, dirty = true, prevPos = null, pointerDown = false;
+
+  async function loadImage(url) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    return new Promise((res) => {
+      img.onload = () => res(img);
+      img.src = url;
+    });
+  }
+
+  function drawImageToBuffer(image) {
+    const s = Math.min(image.naturalWidth, image.naturalHeight);
+    const sx = (image.naturalWidth - s) / 2;
+    const sy = (image.naturalHeight - s) / 2;
+    imgCtx.drawImage(image, sx, sy, s, s, 0, 0, INTERNAL_SIZE, INTERNAL_SIZE);
+    imgData = imgCtx.getImageData(0, 0, INTERNAL_SIZE, INTERNAL_SIZE);
+  }
+
+  function sampleRGB(px, py) {
+    if (!imgData) return [200, 200, 200];
+    px = Math.max(0, Math.min(INTERNAL_SIZE - 1, px | 0));
+    py = Math.max(0, Math.min(INTERNAL_SIZE - 1, py | 0));
+    const i = (py * INTERNAL_SIZE + px) * 4;
+    return [imgData.data[i], imgData.data[i + 1], imgData.data[i + 2]];
+  }
+
+  function makeNode(x, y, size, depth) {
+    const color = sampleRGB(x + size/2, y + size/2);
+    return new Node(x, y, size, depth, color);
+  }
+
+  function splitAlongSegment(a, b) {
+    if (!root) return;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy);
+    const n = Math.ceil(dist / SEG_STEP);
+    for (let i = 0; i <= n; i++) {
+      const p = { x: a.x + (dx * i) / n, y: a.y + (dy * i) / n };
+      let cur = root;
+      while (cur && cur.children) {
+        const half = cur.size / 2;
+        cur = cur.children[(p.y < cur.y + half ? 0 : 2) + (p.x < cur.x + half ? 0 : 1)];
+      }
+      if (cur && cur.isSplitable()) { cur.split(); dirty = true; }
+    }
+  }
+
+  function toInternalCoords(evt) {
+    const rect = canvas.getBoundingClientRect();
+    return { 
+      x: ((evt.clientX - rect.left) / rect.width) * INTERNAL_SIZE, 
+      y: ((evt.clientY - rect.top) / rect.height) * INTERNAL_SIZE 
+    };
+  }
+
+  canvas.addEventListener("pointermove", (e) => {
+    const p = toInternalCoords(e);
+    if (e.pointerType === "mouse" || pointerDown) splitAlongSegment(prevPos || p, p);
+    prevPos = p;
+  });
+  canvas.addEventListener("pointerdown", (e) => { pointerDown = true; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointerup", () => { pointerDown = false; prevPos = null; });
+
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = INTERNAL_SIZE * dpr;
+    canvas.height = INTERNAL_SIZE * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dirty = true;
+  }
+
+  function traverseDraw(node) {
+    if (!node) return; // FIX: Prevent null access
+    if (node.children) {
+      for (const c of node.children) traverseDraw(c);
+    } else {
+      const t = (performance.now() - node.spawnAt) / 150;
+      const ease = t >= 1 ? 1 : (1 - Math.pow(1 - t, 3));
+      ctx.beginPath();
+      ctx.arc(node.x + node.size/2, node.y + node.size/2, (node.size/2) * 0.96 * ease, 0, Math.PI * 2);
+      ctx.fillStyle = `rgb(${node.color[0]},${node.color[1]},${node.color[2]})`;
+      ctx.fill();
+    }
+  }
+
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!dirty || !root) return; // FIX: Wait for root to exist
+    dirty = false;
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, INTERNAL_SIZE, INTERNAL_SIZE);
+    traverseDraw(root);
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas(); 
+  frame();
+
+  loadImage(DEFAULT_IMAGE_URL).then(img => { 
+    drawImageToBuffer(img); 
+    root = makeNode(0, 0, INTERNAL_SIZE, 0); 
+    dirty = true;
+  });
+
+})();
+</script>
+</body>
+</html>

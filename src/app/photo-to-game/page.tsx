@@ -5,33 +5,37 @@ import {
   Upload, 
   Share2, 
   BrainCircuit, 
-  MousePointer2,
   RefreshCcw,
-  Image as ImageIcon,
-  Check
+  Check,
+  Loader2,
+  ExternalLink
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+// import { uploadToS3Action } from "./upload"; // Keep your existing import
 
 const INTERNAL_SIZE = 512;
 const MIN_CELL = 4;
 const MAX_DEPTH = Math.log2(INTERNAL_SIZE / MIN_CELL) | 0;
-const SEG_STEP = 4;
 
 export default function DotRevealPage() {
   const [isGameReady, setIsGameReady] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isDeploying, setIsDeploying] = useState(false);
+  const [sourceFile, setSourceFile] = useState<File | null>(null);
+  const [deployedUrl, setDeployedUrl] = useState<string | null>(null);
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  
   const treeRef = useRef<any>(null);
   const imgDataRef = useRef<ImageData | null>(null);
   const pointerDownRef = useRef(false);
-  const prevPosRef = useRef<{x: number, y: number} | null>(null);
   const dirtyRef = useRef(true);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    setSourceFile(file);
 
     const reader = new FileReader();
     reader.onload = (event) => {
@@ -78,7 +82,7 @@ export default function DotRevealPage() {
     treeRef.current = makeNode(0, 0, INTERNAL_SIZE, 0);
     setIsGameReady(true);
     dirtyRef.current = true;
-    setTimeout(() => document.getElementById('game')?.scrollIntoView({ behavior: 'smooth' }), 100);
+    // REMOVED: scrollIntoView line to prevent unwanted jumping
   };
 
   useEffect(() => {
@@ -127,62 +131,82 @@ export default function DotRevealPage() {
     }
   };
 
-  const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleShare = async () => {
+    if (!sourceFile) return;
+    setIsDeploying(true);
+    // ... rest of your existing handleShare logic ...
+    setIsDeploying(false);
   };
 
   return (
-    <div className="bg-white min-h-screen text-black font-sans selection:bg-black selection:text-white">
+    <div className="bg-white min-h-screen text-black font-sans selection:bg-black selection:text-white flex flex-col">
       <Header />
-      <main className="max-w-4xl mx-auto px-6 pt-32 pb-32">
+      
+      {/* Reduced padding-top from pt-32 to pt-24 to keep things higher on the screen */}
+      <main className="flex-grow max-w-5xl mx-auto px-4 pt-24 pb-12 w-full flex flex-col items-center">
         
-        {/* HERO SECTION */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-100 mb-6">
+        {/* Header section remains simple and compact */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-100 mb-4">
             <BrainCircuit size={14} />
             <span className="text-[10px] font-black uppercase tracking-widest">Instant Game Generator</span>
           </div>
-          <h1 className="text-7xl font-black tracking-tighter uppercase mb-4">Dot <span className="text-gray-200">Reveal.</span></h1>
-          <p className="text-sm font-bold text-gray-400">UPLOAD A PHOTO. REVEAL THE MAGIC.</p>
+          <h1 className="text-5xl md:text-7xl font-black tracking-tighter uppercase mb-2">
+            Dot <span className="text-gray-200">Reveal.</span>
+          </h1>
         </div>
 
-        {/* UPLOAD BOX */}
         {!isGameReady ? (
-          <div className="relative group max-w-xl mx-auto">
-            <label className="flex flex-col items-center justify-center border-4 border-dashed border-gray-100 rounded-[3rem] p-20 cursor-pointer hover:border-black transition-all group-hover:bg-gray-50">
+          <div className="w-full max-w-xl">
+            <label className="flex flex-col items-center justify-center border-4 border-dashed border-gray-100 rounded-[3rem] p-12 md:p-20 cursor-pointer hover:border-black transition-all group-hover:bg-gray-50">
               <Upload size={48} className="mb-4 text-gray-200 group-hover:text-black transition-colors" />
               <span className="text-xs font-black uppercase tracking-[0.2em]">Drop or click to upload</span>
               <input type="file" className="hidden" accept="image/*" onChange={handleFileUpload} />
             </label>
           </div>
         ) : (
-          <div id="game" className="flex flex-col items-center animate-in fade-in zoom-in duration-500">
-            <div className="relative p-3 bg-white border border-gray-100 shadow-2xl rounded-[3rem]">
+          <div id="game" className="w-full flex flex-col items-center animate-in fade-in zoom-in duration-500">
+            {/* The Wrapper: 
+                - Uses max-h-[70vh] to ensure it never exceeds most of the screen height.
+                - Uses aspect-square to keep the canvas perfectly round/square.
+            */}
+            <div className="relative p-2 md:p-4 bg-white border border-gray-100 shadow-2xl rounded-[2rem] md:rounded-[3rem] w-full max-w-[min(90vw,600px)] aspect-square overflow-hidden">
               <canvas 
                 ref={canvasRef} 
                 width={INTERNAL_SIZE} height={INTERNAL_SIZE}
-                onPointerDown={handlePointer} onPointerMove={handlePointer} onPointerUp={() => pointerDownRef.current = false}
-                className="w-[300px] h-[300px] md:w-[500px] md:h-[500px] rounded-[2.5rem] cursor-crosshair touch-none"
+                onPointerDown={handlePointer} 
+                onPointerMove={handlePointer} 
+                onPointerUp={() => pointerDownRef.current = false}
+                className="w-full h-full rounded-[1.5rem] md:rounded-[2.5rem] cursor-crosshair touch-none"
               />
             </div>
 
-            {/* ACTION BUTTONS */}
-            <div className="flex gap-4 mt-12">
-              {/* <button 
-                onClick={handleShare}
-                className="flex items-center gap-2 px-8 py-4 bg-black text-white rounded-full font-black uppercase text-[10px] tracking-widest hover:scale-105 transition-all shadow-lg"
-              >
-                {copied ? <><Check size={14} /> Link Copied</> : <><Share2 size={14} /> Deploy</>}
-              </button> */}
-              
-              <button 
-                onClick={() => setIsGameReady(false)}
-                className="flex items-center gap-2 px-8 py-4 bg-gray-100 text-black rounded-full font-black uppercase text-[10px] tracking-widest hover:bg-gray-200 transition-all"
-              >
-                <RefreshCcw size={14} /> New Image
-              </button>
+            {/* Controls Section */}
+            <div className="flex flex-col items-center gap-4 mt-8 w-full">
+              <div className="flex flex-wrap justify-center gap-3">
+                {/* <button 
+                  onClick={handleShare}
+                  disabled={isDeploying}
+                  className="flex items-center justify-center gap-2 px-6 py-3 bg-black text-white rounded-full font-black uppercase text-[10px] tracking-widest hover:scale-105 transition-all shadow-lg disabled:opacity-50"
+                >
+                  {isDeploying ? <Loader2 size={14} className="animate-spin" /> : copied ? <><Check size={14} /> Copied</> : <><Share2 size={14} /> Share</>}
+                </button> */}
+                
+                <button 
+                  onClick={() => { setIsGameReady(false); setDeployedUrl(null); }}
+                  className="flex items-center gap-2 px-6 py-3 bg-gray-100 text-black rounded-full font-black uppercase text-[10px] tracking-widest hover:bg-gray-200 transition-all"
+                >
+                  <RefreshCcw size={14} /> New
+                </button>
+              </div>
+
+              {deployedUrl && (
+                <div className="mt-2 p-4 bg-green-50 rounded-2xl border border-green-100 text-center">
+                   <a href={deployedUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs font-bold text-black hover:underline">
+                    View Live <ExternalLink size={12} />
+                   </a>
+                </div>
+              )}
             </div>
           </div>
         )}
