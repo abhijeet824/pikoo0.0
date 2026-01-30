@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Martian_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import { AuthProvider } from '@/contexts/AuthContext';
+import { AuthProvider } from "@/contexts/AuthContext";
 
 import FloatingGenerateButton from "@/components/FloatingButton";
 
@@ -11,8 +11,6 @@ const martianMono = Inter({
   weight: ["400", "500", "700", "800"],
   display: "swap",
 });
-
-
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.pikoo.ai"),
@@ -85,11 +83,15 @@ export default function RootLayout({
 
       <body className={martianMono.className}>
         <AuthProvider>
-        {children}
-        
-        {/* 2. Place it here so it's on every page */}
-        <FloatingGenerateButton /> 
+          {children}
+
+          {/* 2. Place it here so it's on every page */}
+          <FloatingGenerateButton />
         </AuthProvider>
+        <Script
+          src="https://cdn.platform.openai.com/deployments/chatkit/chatkit.js"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
