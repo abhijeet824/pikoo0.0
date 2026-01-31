@@ -10,7 +10,7 @@ export async function uploadToS3Action(arrayBuffer: ArrayBuffer, imageType: stri
   // Use the exact form keys and filenames from your curl
   formData.append("files", imageBlob, "image.jpg");
   formData.append("files", htmlBlob, "index.html");
-  formData.append("path", "yuvi");
+  formData.append("path", "photo-to-game");
 
   try {
     const response = await fetch('https://backend.pikoo.ai/upload-to-s3/', {
