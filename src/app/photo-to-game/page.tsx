@@ -8,13 +8,14 @@ import {
   RefreshCcw,
   Check,
   Loader2,
-  ExternalLink
+  ExternalLink,
+  Copy
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { uploadToS3Action } from "./upload";
 
-// Decreased MIN_CELL for much higher resolution/visibility
+// Decreasing MIN_CELL to 2 allows for much higher detail (more splits)
 const INTERNAL_SIZE = 512;
 const MIN_CELL = 2; 
 const MAX_DEPTH = Math.log2(INTERNAL_SIZE / MIN_CELL) | 0;
@@ -97,8 +98,8 @@ export default function DotRevealPage() {
           if (node.children) node.children.forEach(draw);
           else {
             const t = Math.min(1, (performance.now() - node.spawnAt) / 150);
-            // Increased multiplier to 1.1 so dots overlap slightly, creating a solid image at max depth
-            const r = (node.size / 2) * 1.1 * (1 - Math.pow(1 - t, 3));
+            // Increased multiplier to 1.05 ensures dots overlap slightly to form a solid image
+            const r = (node.size / 2) * 1.05 * (1 - Math.pow(1 - t, 3));
             ctx.beginPath();
             ctx.arc(node.x + node.size / 2, node.y + node.size / 2, r, 0, Math.PI * 2);
             ctx.fillStyle = `rgb(${node.color[0]},${node.color[1]},${node.color[2]})`;
@@ -156,7 +157,7 @@ export default function DotRevealPage() {
       }
     } catch (err: any) {
       console.error("Upload failed:", err);
-      alert(err.message || "An unexpected error occurred.");
+      alert(err.message || "An unexpected error occurred during deployment.");
     } finally {
       setIsDeploying(false);
     }
@@ -187,7 +188,6 @@ export default function DotRevealPage() {
           </div>
         ) : (
           <div id="game" className="w-full flex flex-col items-center animate-in fade-in zoom-in duration-500">
-           
             <div className="relative p-2 md:p-3 bg-white border border-gray-100 shadow-2xl rounded-[2.5rem] md:rounded-[3rem] w-full max-w-[500px] aspect-square">
               <canvas 
                 ref={canvasRef} 
@@ -201,7 +201,7 @@ export default function DotRevealPage() {
 
             <div className="flex flex-col items-center gap-6 mt-8 w-full">
               <div className="flex gap-4">
-                {/* <button 
+                <button 
                   onClick={handleShare}
                   disabled={isDeploying}
                   className="min-w-[160px] flex items-center justify-center gap-2 px-6 py-4 bg-black text-white rounded-full font-black uppercase text-[10px] tracking-widest hover:scale-105 transition-all shadow-lg disabled:opacity-50"
@@ -213,7 +213,7 @@ export default function DotRevealPage() {
                   ) : (
                     <><Share2 size={14} /> Deploy & Share</>
                   )}
-                </button> */}
+                </button>
                 
                 <button 
                   onClick={() => { setIsGameReady(false); setDeployedUrl(null); }}
@@ -223,21 +223,33 @@ export default function DotRevealPage() {
                 </button>
               </div>
 
-              {/* Enhanced Neo-Brutalist Link UI */}
               {deployedUrl && (
-                <div className="w-full max-w-sm bg-white border-2 border-black p-4 rounded-[2rem] shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] animate-in fade-in slide-in-from-bottom-4 duration-500">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex flex-col overflow-hidden">
-                      <span className="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">Live Game Link</span>
-                      <p className="text-sm font-bold truncate text-black">{deployedUrl.replace(/(^\w+:|^)\/\//, '')}</p>
+                <div className="w-full max-w-sm bg-white border-2 border-black p-5 rounded-[2rem] shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-black text-black uppercase tracking-widest bg-yellow-300 px-2 py-0.5 rounded">Live Now</span>
+                      <button 
+                        onClick={() => {
+                          navigator.clipboard.writeText(deployedUrl);
+                          setCopied(true);
+                          setTimeout(() => setCopied(false), 2000);
+                        }}
+                        className="text-gray-400 hover:text-black transition-colors"
+                      >
+                        {copied ? <Check size={16} className="text-green-500" /> : <Copy size={16} />}
+                      </button>
                     </div>
+                    
                     <a 
                       href={deployedUrl} 
                       target="_blank" 
                       rel="noopener noreferrer"
-                      className="p-3 bg-black text-white rounded-2xl hover:scale-110 transition-transform active:scale-95"
+                      className="group flex items-center justify-between gap-4 p-3 bg-gray-50 rounded-xl border border-gray-100 hover:border-black transition-all"
                     >
-                      <ExternalLink size={18} />
+                      <span className="text-sm font-bold truncate text-black lowercase">
+                        {deployedUrl.replace(/(^\w+:|^)\/\//, '')}
+                      </span>
+                      <ExternalLink size={14} className="flex-shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </a>
                   </div>
                 </div>
