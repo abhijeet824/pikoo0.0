@@ -14,6 +14,10 @@ const excludedRoutes = [
   "/ai-game-creator",
   "/login",
   "/creators/physixacad",
+  "/video-to-interactive",
+  "/gamedesigner",
+  "/photo-to-game",
+  "/hooks-finder"
 ];
 
 const isExcluded =
