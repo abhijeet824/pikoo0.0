@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
   // 1. Silence Turbopack warning in Next.js 16+
   turbopack: {},
 
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "10mb", 
+    },
+  },
+
   async redirects() {
     return [
       // Basic redirect
