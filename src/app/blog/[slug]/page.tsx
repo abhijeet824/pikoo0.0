@@ -29,7 +29,7 @@ export async function generateStaticParams() {
 async function getPostBySlug(slug: string) {
   const res = await fetch(
     `https://blogs.pikoo.ai/wp-json/wp/v2/posts?slug=${slug}&_embed`,
-    { next: { revalidate: 360 } }
+    { next: { revalidate: 3600 } }
   );
   if (!res.ok) return null;
   const posts = await res.json();
