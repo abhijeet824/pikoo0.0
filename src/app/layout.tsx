@@ -5,6 +5,7 @@ import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 
 import FloatingGenerateButton from "@/components/FloatingButton";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 const martianMono = Inter({
   subsets: ["latin"],
@@ -83,6 +84,7 @@ export default function RootLayout({
 
       <body className={martianMono.className}>
         <AuthProvider>
+          <Breadcrumbs />
           {children}
 
           {/* 2. Place it here so it's on every page */}

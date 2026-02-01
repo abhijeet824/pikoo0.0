@@ -86,6 +86,9 @@ const Footer = () => {
               { label: "Capabilities", href: "/#what-pikoo-can-do" },
               { label: "FAQs", href: "/#faqs" },
               { label: "Blog", href: "/blog" },
+              { label: "AI game generator", href: "/ai-game-generator" },
+              { label: "AI video game generator", href: "/ai-video-game-generator" },
+              { label: "Blog: Game Creator Apps", href: "/blog/game-creator-apps" },
             ].map((item) => (
               <Link
                 key={item.label}
