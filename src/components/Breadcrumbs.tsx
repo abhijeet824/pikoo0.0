@@ -50,14 +50,14 @@ export default function Breadcrumbs() {
   };
 
   return (
-    <div className="w-full bg-white flex items- justify-center">
+    <div className="w-full bg-white ">
       <nav
         aria-label="Breadcrumb"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-2 text-sm text-gray-600"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex  gap-2 text-sm text-gray-600"
       >
         <Link
           href="/"
-          className="hover:text-blue-600 flex items-center gap-1 transition-colors"
+          className="hover:text-blue-600 flex  gap-1 transition-colors"
         >
           <Home size={14} /> Home
         </Link>

@@ -216,7 +216,7 @@ export function useHooksLogic() {
     try {
       const backendUrl =
         process.env.NEXT_PUBLIC_HOOKS_API_URL ||
-        "http://127.0.0.1:8000/hooks/recommend/"; // ← ← ← your real endpoint
+        "https://backend.pikoo.ai/hooks/recommend/"; // ← ← ← your real endpoint
 
       const res = await fetch(backendUrl, {
         method: "POST",
