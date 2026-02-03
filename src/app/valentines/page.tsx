@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Heart, Upload, Share2, User, Sparkles, Smartphone, Music, Loader2, X, Send, ExternalLink, Check, Copy, AlertCircle } from "lucide-react";
 import { uploadToS3Action } from "./upload";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 export default function ValentineGenerator() {
   const [girlName, setGirlName] = useState("");
@@ -117,6 +119,7 @@ export default function ValentineGenerator() {
 
   return (
     <div className="bg-white min-h-screen text-black font-sans p-4 md:p-8">
+       <Header />
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12 pt-10">
         
         {/* SETTINGS */}
@@ -227,7 +230,10 @@ export default function ValentineGenerator() {
           </div>
         </div>
       )}
-      
+
+    
+ 
     </div>
+    
   );
 }

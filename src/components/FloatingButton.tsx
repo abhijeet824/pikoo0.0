@@ -17,7 +17,8 @@ const excludedRoutes = [
   "/video-to-interactive",
   "/gamedesigner",
   "/photo-to-game",
-  "/hooks-finder"
+  "/hooks-finder",
+  "/valentines"
 ];
 
 const isExcluded =
