@@ -84,11 +84,11 @@ export default function RootLayout({
 
       <body className={martianMono.className}>
         <AuthProvider>
-          <Breadcrumbs />
+          
           {children}
 
           {/* 2. Place it here so it's on every page */}
-          <FloatingGenerateButton />
+      
         </AuthProvider>
         <Script
           src="https://cdn.platform.openai.com/deployments/chatkit/chatkit.js"

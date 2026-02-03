@@ -241,7 +241,7 @@ export function useHooksLogic() {
       } else if (data.type === "hooks" && data.hooks?.length) {
         aiContent = "Here are 5 strong hooks that fit your idea:\n\n" +
           data.hooks
-            .map((h, i) => `${i + 1}. **${h.hook}**\n   [source](${h.link})`)
+            .map((h, i) => `${i + 1}. **${h.hook}**\n ${h.link}`)
             .join("\n\n") +
           "\n\nPick one and adapt it to your style & voice!";
       } else {

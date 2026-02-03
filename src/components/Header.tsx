@@ -59,7 +59,7 @@ const Header: React.FC = () => {
     { label : "Game Designer" , href : "/gamedesigner"},
     {label : "Hooks Finder" , href : "/hooks-finder"},
     {label : "Dot Reveal" , href : "/photo-to-game"},
-      {label : "Idea to Description" , href : "/video-to-interactive"}
+      {label : "Idea to Meta-Data" , href : "/video-to-interactive"}
     // { label: "About us", href: "/about-us" },
 
   ];
