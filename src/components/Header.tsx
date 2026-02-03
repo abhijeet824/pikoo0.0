@@ -55,8 +55,13 @@ const Header: React.FC = () => {
   }, [mobileMenuOpen]);
 
   const NAV_ITEMS = [
-    { label: "Try Pikoo", href: "/ai-game-creator" },
-    { label: "About us", href: "/about-us" },
+    // { label: "Game Builder", href: "/ai-game-creator" },
+    { label : "Game Designer" , href : "/gamedesigner"},
+    {label : "Hooks Finder" , href : "/hooks-finder"},
+    {label : "Dot Reveal" , href : "/photo-to-game"},
+      {label : "Idea to Description" , href : "/video-to-interactive"}
+    // { label: "About us", href: "/about-us" },
+
   ];
 
   return (
