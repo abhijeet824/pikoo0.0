@@ -151,10 +151,10 @@ export default async function PostPage({
 
   return (
     <>
-      <script
+      {/* <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
+      /> */}
 
       <Header />
 

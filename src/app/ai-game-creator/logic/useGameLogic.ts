@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { v4 as uuidv4 } from "uuid";
+import { nanoid } from 'nanoid';
 
 export interface Message {
   role: "user" | "ai";
@@ -27,7 +27,7 @@ const ACTIVE_SESSION_KEY = "pikooActiveSessionId";
 
 export function createDefaultSession(): ChatSession {
   const id = Date.now().toString();
-  const uuid = uuidv4();
+  const uuid = nanoid();
   return {
     id,
     title: "New Game Project",
@@ -109,7 +109,7 @@ export function useGameLogic() {
         const parsed: ChatSession[] = JSON.parse(saved);
         const updatedParsed = parsed.map((s) => ({
           ...s,
-          uuid: s.uuid || uuidv4(),
+          uuid: s.uuid || nanoid(),
         }));
         setSessions(updatedParsed);
         setActiveSessionId(active || updatedParsed[0]?.id || null);

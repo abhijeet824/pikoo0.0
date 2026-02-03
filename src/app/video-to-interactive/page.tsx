@@ -164,7 +164,7 @@ export default function VideoAgentPage() {
         <div className="max-w-3xl mx-auto mb-24 space-y-6">
           
           {/* YouTube Link Input */}
-          <div className="relative group">
+          {/* <div className="relative group">
             <div className={`absolute -inset-1 bg-gradient-to-r from-gray-100 to-gray-50 rounded-[2rem] blur opacity-25 group-hover:opacity-50 transition duration-1000 ${hasVideo && url ? 'from-green-400 to-blue-500 opacity-40' : ''}`}></div>
             <div className="relative flex flex-col md:flex-row items-center gap-4 bg-white border border-gray-100 p-3 rounded-[2rem] shadow-xl">
               <div className="flex-1 flex items-center gap-4 px-6 w-full">
@@ -178,13 +178,13 @@ export default function VideoAgentPage() {
                 />
               </div>
             </div>
-          </div>
+          </div> */}
 
-          <div className="flex items-center gap-4 px-10">
+          {/* <div className="flex items-center gap-4 px-10">
             <div className="h-px flex-1 bg-gray-100"></div>
             <span className="text-[9px] font-black text-gray-300 uppercase tracking-widest">OR PROVIDE TEXT</span>
             <div className="h-px flex-1 bg-gray-100"></div>
-          </div>
+          </div> */}
 
           {/* Manual Transcript Input */}
           <div className="relative group bg-white border border-gray-100 p-6 rounded-[2.5rem] shadow-sm focus-within:shadow-md transition-all">
