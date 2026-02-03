@@ -1,0 +1,10 @@
+{
+    "girlName": "Princess",
+    "mainQuestion": "Will you be my Valentine?",
+    "yesMessage": "I knew you'd say Yes! ❤️",
+    "subMessage": "You've made me the happiest person alive.",
+    "couplePhoto": "https://images.unsplash.com/photo-1511367461989-f85a21fda167?w=800",
+    "bgMusic": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+    "heartColor": "#ff0044",
+    "celebrationColor": "#FFD700"
+}
