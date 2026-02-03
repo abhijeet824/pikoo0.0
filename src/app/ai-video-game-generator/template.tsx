@@ -1,12 +1,66 @@
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Link from "next/link";
+import Head from "next/head"; // ← Add this import
 import React from "react";
 
 export default function PikooPage() {
   return (
     <>
-    <Header/>
+      <Head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: [
+                {
+                  "@type": "Question",
+                  name: "Can you create your own video game in 5 minutes?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "While the initial core game loop is delivered in minutes, the time required depends on the complexity of your vision. Our text-to-game AI engine interprets your prompt and builds a complete, playable video game in minutes.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "How do I create my own video game with Pikoo?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "The process is simple and can be done in three easy steps:\\u003col\\u003e\\u003cli\\u003eDescribe your vision by typing your idea.\\u003c/li\\u003e\\u003cli\\u003eAdd your personal touch by customizing assets.\\u003c/li\\u003e\\u003cli\\u003eEdit, play, and share your final product.\\u003c/li\\u003e\\u003c/ol\\u003e",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "Can I make a video game with AI without any coding or game creation experience?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "\\u003cstrong\\u003eAbsolutely!\\u003c/strong\\u003e Pikoo is designed to be a no-code, game generating AI tool. You only need to type your idea. This core principle ensures our platform is accessible to everyone.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "Can AI create a game and edit it for me?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Yes. While the initial creation is done via our text to game tool, you have complete control to modify it in the app with the same procedure. You can change assets, level layouts, and game variables in the editor.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "Can I create my own game for free?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Yes! You can absolutely make your own game for free with the help of in-app credits. This free tier is perfect for students, hobbyists, and anyone eager to test the power of the AI video game creator.",
+                  },
+                },
+              ],
+            }).replace(/</g, "\\u003c"), // Extra safety layer (recommended by Next.js docs)
+          }}
+        />
+      </Head>
+      <Header />
       <main className=" bg-white text-black py-10">
         <section className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-4xl font-bold mb-4">
@@ -206,7 +260,7 @@ export default function PikooPage() {
           </div>
         </section>
       </main>
-      <Footer/>
+      <Footer />
     </>
   );
 }

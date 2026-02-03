@@ -7,9 +7,9 @@ import remarkGfm from "remark-gfm";
 
 import Header from "@/components/Header";
 import SidebarContent from "./templates/Sidebar";
-import { useGddLogic } from "./logic/useHooksLogic";
+import { useHooksLogic } from "./logic/useHooksLogic";   // ← updated import
 
-export default function App() {
+export default function HooksApp() {
   const {
     sessions,
     activeSessionId,
@@ -27,7 +27,7 @@ export default function App() {
     createNewSession,
     selectSession,
     handleSubmit,
-  } = useGddLogic();
+  } = useHooksLogic();
 
   if (!isMounted) return <div className="flex h-screen bg-white" />;
 
@@ -35,9 +35,7 @@ export default function App() {
     createNewSession,
     activeSessionId,
     selectSession,
-    // If your Sidebar expects search props, either:
-    // (A) update Sidebar to not require them, or
-    // (B) add them back into useGddLogic and pass here.
+    sessions, // pass sessions if SidebarContent needs to list them
   };
 
   return (
@@ -58,6 +56,7 @@ export default function App() {
         }
       `}</style>
 
+      {/* Mobile menu toggle */}
       {!sidebarOpen && (
         <button
           onClick={() => setSidebarOpen(true)}
@@ -69,24 +68,24 @@ export default function App() {
 
       {/* Desktop Sidebar */}
       <aside className="hidden md:block w-64 bg-white border-r border-gray-100 shrink-0">
-        <SidebarContent {...sidebarProps} sessions={sessions} />
+        <SidebarContent {...sidebarProps} />
       </aside>
 
-      {/* Mobile Sidebar */}
+      {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div className="w-64 bg-white h-full border-r border-gray-100 shadow-2xl relative">
             <div className="flex items-center justify-between p-4 border-b border-gray-50">
               <div className="flex items-center gap-2 text-xl font-black uppercase tracking-tighter">
                 <div className="w-6 h-6 bg-black rounded-sm" />
-                <span>Pikoo</span>
+                <span>Pikoo Hooks</span>
               </div>
               <button onClick={() => setSidebarOpen(false)} className="p-1">
                 <X className="w-6 h-6 text-black" />
               </button>
             </div>
 
-            <SidebarContent {...sidebarProps} sessions={sessions} />
+            <SidebarContent {...sidebarProps} />
           </div>
 
           <div
@@ -97,13 +96,14 @@ export default function App() {
       )}
 
       <main className="flex-1 relative flex flex-col overflow-hidden">
-        {/* Background */}
+        {/* Subtle background pattern */}
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
 
         <header className="absolute top-0 left-0 right-0 h-16 flex items-center justify-between px-4 border-b border-gray-100 bg-white/80 backdrop-blur-md z-40">
           <Header />
         </header>
 
+        {/* Welcome / start screen */}
         {!hasStarted ? (
           <div className="flex-1 flex flex-col justify-center items-center px-8 relative">
             <motion.div
@@ -113,25 +113,29 @@ export default function App() {
               className="w-full max-w-4xl text-center space-y-8 pb-24"
             >
               <div className="inline-flex items-center gap-2 bg-gray-100 text-black px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-[0.2em]">
-                GDD Designer
+                Hooks Finder
               </div>
 
-              <h1 className="text-7xl md:text-8xl font-black tracking-tighter leading-[0.9] text-black">
+              <h1 className="text-6xl md:text-7xl font-black tracking-tighter leading-[0.9] text-black">
                 PIKOO<span className="text-gray-200">.</span>
               </h1>
 
-              <p className="text-lg text-gray-400 font-medium">
-                Describe your game idea — I’ll help you build a usable MVP GDD.
+              <p className="text-xl md:text-2xl text-gray-600 font-medium max-w-2xl mx-auto">
+                Turn your video idea into scroll-stopping hooks — fast.
               </p>
 
-              <form onSubmit={handleSubmit} className="w-full max-w-2xl mx-auto">
+              <p className="text-lg text-gray-400 mt-4">
+                Describe your TikTok idea, niche, vibe or paste a draft script.
+              </p>
+
+              <form onSubmit={handleSubmit} className="w-full max-w-2xl mx-auto mt-10">
                 <div className="bg-white rounded-2xl p-6 shadow-[0_10px_40px_rgba(0,0,0,0.04)] border border-gray-100 hover:border-black/10 transition-all text-left">
                   <div className="flex items-start gap-3 flex-1">
                     <textarea
                       ref={chatTextareaRef}
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
-                      placeholder="What are we building today?"
+                      placeholder="e.g. motivational gym video, GRWM student morning routine, funny skit about adulting..."
                       className="flex-1 bg-transparent text-xl resize-none outline-none min-h-12 max-h-32 overflow-y-auto placeholder:text-gray-300 font-medium"
                       rows={1}
                       onKeyDown={(e) => {
@@ -166,7 +170,7 @@ export default function App() {
           </div>
         ) : (
           <>
-            {/* Messages */}
+            {/* Chat messages */}
             <div className="flex-1 overflow-y-auto pt-24 pb-24 px-4 md:px-8 scroll-smooth">
               <div className="max-w-3xl mx-auto space-y-10">
                 {messages.map((msg, i) => (
@@ -175,9 +179,9 @@ export default function App() {
                     className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[85%] md:max-w-2xl px-6 py-4 rounded-2xl ${
+                      className={`max-w-[85%] md:max-w-2xl px-6 py-4 rounded-2xl prose prose-neutral max-w-none ${
                         msg.role === "user"
-                          ? "bg-black text-white shadow-lg"
+                          ? "bg-black text-white prose-invert"
                           : "bg-white text-black border border-gray-100 shadow-sm"
                       }`}
                     >
@@ -197,7 +201,7 @@ export default function App() {
                         <span className="w-1.5 h-1.5 bg-black rounded-full animate-bounce" />
                       </div>
                       <span className="text-xs font-bold uppercase tracking-widest text-gray-400">
-                        Processing
+                        Finding best hooks...
                       </span>
                     </div>
                   </div>
@@ -207,17 +211,21 @@ export default function App() {
               </div>
             </div>
 
-            {/* Input */}
+            {/* Bottom input bar */}
             <div className="w-full px-4 md:px-8 pb-8 mt-auto">
               <div className="max-w-3xl mx-auto">
-                <div className="bg-white border border-black rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-all">
+                <div className="bg-white border border-black/10 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.06)] transition-all">
                   <form onSubmit={handleSubmit} className="p-4">
                     <div className="flex items-center gap-4">
                       <textarea
                         ref={textareaRef}
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
-                        placeholder="Reply here..."
+                        placeholder={
+                          messages.some(m => m.role === "ai" && m.content.includes("Here are"))
+                            ? "Want different style? Ask for more..."
+                            : "Tell me more about your video..."
+                        }
                         className="w-full bg-transparent text-base resize-none outline-none min-h-[24px] max-h-32 py-2 placeholder:text-gray-400 font-medium"
                         rows={1}
                         onKeyDown={(e) => {
