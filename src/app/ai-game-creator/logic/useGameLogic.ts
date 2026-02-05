@@ -27,7 +27,7 @@ const ACTIVE_SESSION_KEY = "pikooActiveSessionId";
 
 export function createDefaultSession(): ChatSession {
   const id = Date.now().toString();
-  const uuid = nanoid();
+  const uuid = nanoid(8);
   return {
     id,
     title: "New Game Project",
@@ -109,7 +109,7 @@ export function useGameLogic() {
         const parsed: ChatSession[] = JSON.parse(saved);
         const updatedParsed = parsed.map((s) => ({
           ...s,
-          uuid: s.uuid || nanoid(),
+          uuid: s.uuid || nanoid(8),
         }));
         setSessions(updatedParsed);
         setActiveSessionId(active || updatedParsed[0]?.id || null);
