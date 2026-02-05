@@ -97,7 +97,6 @@ export default function VideoAgentPage() {
 
   const handleDeployQuiz = async () => {
     if (deployedUrl) {
-      copyToClipboard(deployedUrl, 'deployed-btn');
       setIsModalOpen(true);
       return;
     }
@@ -136,7 +135,7 @@ export default function VideoAgentPage() {
   };
 
   return (
-    <div className="bg-white min-h-screen text-black font-sans flex flex-col scroll-smooth">
+    <div className="bg-white min-h-screen text-black font-sans flex flex-col scroll-smooth selection:bg-black selection:text-white">
       <Header />
 
       <main className="flex-grow max-w-[1200px] mx-auto px-4 sm:px-6 pt-24 pb-12 w-full">
@@ -220,7 +219,7 @@ export default function VideoAgentPage() {
                     {isDeploying ? (
                       <Loader2 size={14} className="animate-spin" />
                     ) : deployedUrl ? (
-                      <>{copiedId === 'deployed-btn' ? <Check size={14}/> : <Copy size={14}/>} {copiedId === 'deployed-btn' ? "Copied!" : "Copy Link"}</>
+                      <><Share2 size={14}/> Share Quiz</>
                     ) : (
                       <><Share2 size={14} /> Deploy & Share</>
                     )}
@@ -286,32 +285,87 @@ export default function VideoAgentPage() {
         </div>
       </main>
 
-      {/* SHARE MODAL */}
+      {/* --- DESIGNED SHARE MODAL --- */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="relative bg-white border-4 border-black p-10 rounded-[4rem] shadow-[20px_20px_0_0_#000] w-full max-w-md animate-in zoom-in-95">
-            <button onClick={() => setIsModalOpen(false)} className="absolute top-8 right-8 p-2 hover:bg-gray-100 rounded-full transition-colors"><X size={24} /></button>
-            <h3 className="text-3xl font-black uppercase tracking-tighter mb-8">Quiz Live!</h3>
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center gap-2 p-4 bg-gray-50 border-2 border-black rounded-2xl">
-                <input readOnly value={deployedUrl || ""} className="bg-transparent flex-1 text-[10px] font-bold outline-none truncate" />
-                <button onClick={() => copyToClipboard(deployedUrl || "", "modal")} className="bg-black text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-gray-800 transition-all">
-                  {copiedId === "modal" ? "Copied!" : "Copy"}
-                </button>
-              </div>
+          <div className="relative bg-white border-4 border-black p-8 rounded-[3rem] shadow-[12px_12px_0_0_#000] w-full max-w-md animate-in zoom-in-95 duration-200">
+            <button 
+              onClick={() => setIsModalOpen(false)}
+              className="absolute top-6 right-6 p-2 hover:bg-gray-100 rounded-full transition-colors"
+            >
+              <X size={20} />
+            </button>
+
+            <h3 className="text-2xl font-black uppercase tracking-tighter mb-6">Share Quiz</h3>
+            
+            <div className="grid grid-cols-4 gap-4 mb-8">
+              {/* WhatsApp */}
               <a 
-                href={`https://wa.me/?text=${encodeURIComponent("Test your knowledge! " + (deployedUrl || ""))}`}
+                href={`https://wa.me/?text=${encodeURIComponent("Check out this quiz I made! " + (deployedUrl || ""))}`}
                 target="_blank" rel="noreferrer"
-                className="flex items-center justify-center gap-3 p-4 bg-[#25D366] text-white border-2 border-black rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-[4px_4px_0_0_#000] hover:translate-y-[-2px] transition-all"
+                className="flex flex-col items-center gap-2 group"
               >
-                <Send size={18} /> Share on WhatsApp
+                <div className="w-14 h-14 bg-[#25D366] border-2 border-black rounded-2xl flex items-center justify-center text-white shadow-[4px_4px_0_0_#000] group-hover:translate-x-[2px] group-hover:translate-y-[2px] transition-all">
+                  <Send size={24} />
+                </div>
+                <span className="text-[9px] font-black uppercase tracking-tighter">WhatsApp</span>
               </a>
+
+              {/* X (Twitter) */}
+              <a 
+                href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(deployedUrl || "")}&text=${encodeURIComponent("Take this quiz!")}`}
+                target="_blank" rel="noreferrer"
+                className="flex flex-col items-center gap-2 group"
+              >
+                <div className="w-14 h-14 bg-black border-2 border-black rounded-2xl flex items-center justify-center text-white shadow-[4px_4px_0_0_#000] group-hover:translate-x-[2px] group-hover:translate-y-[2px] transition-all">
+                  <span className="font-black text-xl">X</span>
+                </div>
+                <span className="text-[9px] font-black uppercase tracking-tighter">Twitter</span>
+              </a>
+
+              {/* Email */}
+              <a 
+                href={`mailto:?subject=Interactive Quiz&body=${encodeURIComponent("Check out this quiz: " + (deployedUrl || ""))}`}
+                className="flex flex-col items-center gap-2 group"
+              >
+                <div className="w-14 h-14 bg-yellow-400 border-2 border-black rounded-2xl flex items-center justify-center text-black shadow-[4px_4px_0_0_#000] group-hover:translate-x-[2px] group-hover:translate-y-[2px] transition-all">
+                  <ExternalLink size={24} />
+                </div>
+                <span className="text-[9px] font-black uppercase tracking-tighter">Email</span>
+              </a>
+
+              {/* Copy Link */}
+              <button 
+                onClick={() => copyToClipboard(deployedUrl || "", "modal")}
+                className="flex flex-col items-center gap-2 group"
+              >
+                <div className="w-14 h-14 bg-gray-100 border-2 border-black rounded-2xl flex items-center justify-center text-black shadow-[4px_4px_0_0_#000] group-hover:translate-x-[2px] group-hover:translate-y-[2px] transition-all">
+                  {copiedId === "modal" ? <Check size={24} className="text-green-600" /> : <Copy size={24} />}
+                </div>
+                <span className="text-[9px] font-black uppercase tracking-tighter">{copiedId === "modal" ? "Done" : "Copy"}</span>
+              </button>
+            </div>
+
+            {/* Deployed URL Bar */}
+            <div className="flex items-center gap-2 p-4 bg-gray-50 border-2 border-black rounded-2xl">
+              <input 
+                readOnly 
+                value={deployedUrl || ""} 
+                className="bg-transparent flex-1 text-xs font-bold px-2 outline-none truncate"
+              />
+              <button 
+                onClick={() => copyToClipboard(deployedUrl || "", "modal")}
+                className="bg-black text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-gray-800 transition-colors"
+              >
+                {copiedId === "modal" ? "Copied!" : "Copy"}
+              </button>
             </div>
           </div>
         </div>
       )}
-      <Footer />
+     
+      
     </div>
   );
 }
