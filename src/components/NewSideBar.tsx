@@ -1,12 +1,8 @@
-// app/components/Sidebar.tsx or components/Sidebar.tsx
 "use client";
 
 import Link from "next/link";
 import {
-  Plus,
   Gamepad2,
-  Video,
-  Clock,
   Compass,
   Calendar,
   User,
@@ -21,9 +17,12 @@ type NavItem = {
   icon: React.ReactNode;
 };
 
+const SIDEBAR_WIDTH = 205;
+const HEADER_HEIGHT_PX = 64; // set to your header height (px)
+
 function IconBox({ children }: { children: React.ReactNode }) {
   return (
-    <span className="w-6 h-6 flex items-center justify-center text-[#404040]">
+    <span className="w-6 h-6 flex items-center justify-center shrink-0">
       {children}
     </span>
   );
@@ -102,10 +101,13 @@ function SidebarItem({ item }: { item: NavItem }) {
   return (
     <Link
       href={item.href}
-      className="w-[189px] px-[10px] py-2 rounded-[6px] inline-flex items-center gap-[10px] hover:bg-gray-100 transition"
+      className="group w-full px-[10px] py-2 rounded-[6px] inline-flex items-center gap-[10px] transition bg-white hover:bg-[#404040]"
     >
-      {item.icon}
-      <span className="text-[#404040] text-[16px] font-normal leading-6">
+      <span className="w-6 h-6 flex items-center justify-center text-[#404040] group-hover:text-white shrink-0">
+        {item.icon}
+      </span>
+
+      <span className="text-[#404040] text-[16px] font-normal leading-6 truncate group-hover:text-white">
         {item.label}
       </span>
     </Link>
@@ -114,19 +116,31 @@ function SidebarItem({ item }: { item: NavItem }) {
 
 export default function Sidebar() {
   return (
-    <aside className="w-[205px] h-[782px] px-2 py-[10px] border-r border-black/10 inline-flex flex-col justify-between items-start bg-white">
-      {/* Top section */}
-      <div className="self-stretch py-[10px] flex flex-col items-start gap-[10px]">
-        {TOP_ITEMS.map((item) => (
-          <SidebarItem key={item.label} item={item} />
-        ))}
-      </div>
+    <aside
+      className="hidden lg:flex bg-white border-r border-black/10 sticky top-16"
+      style={{
+        width: SIDEBAR_WIDTH,
+        height: `calc(100vh - ${HEADER_HEIGHT_PX}px)`,
+      }}
+    >
+      {/* This wrapper creates the GAP like before */}
+      <div className="w-full px-2 py-[10px] flex flex-col h-full">
+        {/* Top section */}
+        <div className="py-[10px] flex flex-col gap-[10px]">
+          {TOP_ITEMS.map((item) => (
+            <SidebarItem key={item.label} item={item} />
+          ))}
+        </div>
 
-      {/* Bottom section */}
-      <div className="self-stretch flex flex-col items-start gap-[10px]">
-        {BOTTOM_ITEMS.map((item) => (
-          <SidebarItem key={item.label} item={item} />
-        ))}
+        {/* Spacer (pushes bottom section down) */}
+        <div className="flex-1" />
+
+        {/* Bottom section */}
+        <div className="pb-[10px] flex flex-col gap-[10px]">
+          {BOTTOM_ITEMS.map((item) => (
+            <SidebarItem key={item.label} item={item} />
+          ))}
+        </div>
       </div>
     </aside>
   );
