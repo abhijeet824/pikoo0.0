@@ -97,7 +97,9 @@ export default function PikooNavbar() {
   const closeMobile = () => setMobileOpen(false);
 
   return (
-    <header className="bg-white relative z-50">
+    <header className="sticky top-0 z-[50] bg-white">
+
+   
       {/* Desktop (lg+) layout aligns with Sidebar column */}
       <div
         className="hidden lg:grid items-center"
