@@ -7,18 +7,35 @@ import { useGameLogic } from "./logic/useGameLogic";
 
 export default function Home() {
   const {
+    // sidebar
+    sessions,
+    filteredSessions,
+    searchQuery,
+    setSearchQuery,
+    createNewSession,
+    selectSession,
+    activeSessionId,
+
+    // generator ui
     input,
     setInput,
     handleSubmit,
     isLoading,
     isMounted,
-    activeSessionId,
+
+    // chat UI
+    hasStarted,
+    messages,
+    deployedUrl,
+    copiedCode,
+    setCopiedCode,
+    textareaRef,
+    chatTextareaRef,
+    messagesEndRef,
   } = useGameLogic();
 
-  // ✅ important: don’t render submit UI until session is loaded
   if (!isMounted) return <div className="min-h-screen bg-white" />;
 
-  // ✅ wrapper: prints why submit might be blocked
   const onSubmit = (e: React.FormEvent) => {
     console.log("SUBMIT", { input, isLoading, activeSessionId });
     handleSubmit(e);
@@ -29,16 +46,30 @@ export default function Home() {
       <NewHeader />
 
       <div className="flex">
-        <Sidebar />
+        <Sidebar
+          createNewSession={createNewSession}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          sessions={sessions}
+          filteredSessions={filteredSessions}
+          activeSessionId={activeSessionId}
+          selectSession={selectSession}
+        />
 
-        <main className="flex-1">
-          <GameGeneratorCenter
-            input={input}
-            setInput={setInput}
-            handleSubmit={onSubmit}
-            isLoading={isLoading}
-          />
-        </main>
+        <GameGeneratorCenter
+          input={input}
+          setInput={setInput}
+          handleSubmit={onSubmit}
+          isLoading={isLoading}
+          hasStarted={hasStarted}
+          messages={messages}
+          deployedUrl={deployedUrl}
+          copiedCode={copiedCode}
+          setCopiedCode={setCopiedCode}
+          textareaRef={textareaRef}
+          chatTextareaRef={chatTextareaRef}
+          messagesEndRef={messagesEndRef}
+        />
       </div>
     </div>
   );
