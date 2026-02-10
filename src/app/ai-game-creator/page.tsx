@@ -1,17 +1,76 @@
-// app/page.tsx (remove "use client"; if present)
-import { Metadata } from "next";
-import Template from "./template"; // or wherever you put it
-import ProtectedRoute from "@/components/ProtectedRoute";
-export const metadata: Metadata = {
-  title:
-    "AI Games Maker – Create Free Easy Games with our AI chatbot - Pikoo.ai",
-  description:
-    "Create AI games instantly with Pikoo’s free AI game creator. Use AI game generator tools to build, customize, and launch games easily - no coding required. just with prompts",
-};
+"use client";
+
+import NewHeader from "@/components/NewHeader";
+import Sidebar from "./templates/Sidebar";
+import GameGeneratorCenter from "./templates/GameGenerator";
+import { useGameLogic } from "./logic/useGameLogic";
 
 export default function Home() {
-  return;
+  const {
+    // sidebar
+    sessions,
+    filteredSessions,
+    searchQuery,
+    setSearchQuery,
+    createNewSession,
+    selectSession,
+    activeSessionId,
 
-    <Template />;
+    // generator ui
+    input,
+    setInput,
+    handleSubmit,
+    isLoading,
+    isMounted,
 
+    // chat UI
+    hasStarted,
+    messages,
+    deployedUrl,
+    copiedCode,
+    setCopiedCode,
+    textareaRef,
+    chatTextareaRef,
+    messagesEndRef,
+  } = useGameLogic();
+
+  if (!isMounted) return <div className="min-h-screen bg-white" />;
+
+  const onSubmit = (e: React.FormEvent) => {
+    console.log("SUBMIT", { input, isLoading, activeSessionId });
+    handleSubmit(e);
+  };
+
+  return (
+    <div className="min-h-screen bg-white">
+      <NewHeader />
+
+      <div className="flex">
+        <Sidebar
+          createNewSession={createNewSession}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          sessions={sessions}
+          filteredSessions={filteredSessions}
+          activeSessionId={activeSessionId}
+          selectSession={selectSession}
+        />
+
+        <GameGeneratorCenter
+          input={input}
+          setInput={setInput}
+          handleSubmit={onSubmit}
+          isLoading={isLoading}
+          hasStarted={hasStarted}
+          messages={messages}
+          deployedUrl={deployedUrl}
+          copiedCode={copiedCode}
+          setCopiedCode={setCopiedCode}
+          textareaRef={textareaRef}
+          chatTextareaRef={chatTextareaRef}
+          messagesEndRef={messagesEndRef}
+        />
+      </div>
+    </div>
+  );
 }

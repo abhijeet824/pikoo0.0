@@ -189,17 +189,12 @@ export function useGameLogic() {
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
-     alert("I am here inside handleSubmit")
     e.preventDefault();
     if (!input.trim() || isLoading || !activeSessionId) return;
 
     const sessionId = activeSessionId;
-
     const currentSession =
       sessions.find((s) => s.id === sessionId) || activeSession;
-
-      alert(currentSession)
-
     if (!currentSession) return;
 
     const userMessage: Message = { role: "user", content: input };
@@ -208,8 +203,6 @@ export function useGameLogic() {
 
     setSessions((prev) =>
       prev.map((s) => {
-        alert(s.id)
-        alert(sessionId)
         if (s.id !== sessionId) return s;
         const hadUserBefore =
           s.messages.filter((m) => m.role === "user").length > 0;
@@ -228,7 +221,6 @@ export function useGameLogic() {
     setIsLoading(true);
 
     try {
-      alert("I am here inside try")
       const backendUrl =
         process.env.NEXT_PUBLIC_GAME_API_URL ||
         "https://backend.pikoo.ai/game-html/";
@@ -381,9 +373,6 @@ export function useGameLogic() {
     }
   };
 
-
-
-  
   return {
     sessions,
     activeSessionId,

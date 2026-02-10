@@ -1,4 +1,4 @@
-// app/components/GameGeneratorCenter.tsx (or components/GameGeneratorCenter.tsx)
+
 "use client";
 
 import { Send, Sparkles } from "lucide-react";
