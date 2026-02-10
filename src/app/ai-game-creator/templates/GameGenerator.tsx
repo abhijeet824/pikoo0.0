@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Loader2 } from "lucide-react";
+import { Plus, Loader2, Send } from "lucide-react";
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -155,7 +155,7 @@ export default function GameGeneratorCenter({
                         </div>
                       </div>
                     ) : (
-                      // ✅ AI (left) — plain, forced black via wrapper
+                      
                       <div className="max-w-[85%] md:max-w-2xl text-black">
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm]}
@@ -237,43 +237,76 @@ export default function GameGeneratorCenter({
             </div>
           </div>
 
-
-
           {/* Bottom input */}
           <div className="w-full px-4 md:px-8 pb-8 mt-auto">
             <div className="max-w-3xl mx-auto">
-              <div className="bg-white border border-black rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-all">
-                <form onSubmit={handleSubmit} className="p-4">
-                  <div className="flex items-center gap-4">
-                    <textarea
-                      ref={textareaRef}
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      placeholder="Ask for an adjustment..."
-                      className="w-full bg-transparent text-base resize-none outline-none min-h-[24px] max-h-32 py-2 placeholder:text-gray-400 font-medium"
-                      rows={1}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.shiftKey) {
-                          e.preventDefault();
-                          handleSubmit(e);
-                        }
-                      }}
-                    />
-                    <button
-                      type="submit"
-                      disabled={!input.trim() || isLoading}
-                      className="w-10 h-10 shrink-0 bg-black text-white rounded-full flex items-center justify-center hover:scale-105 transition-all disabled:bg-gray-100 disabled:text-gray-300 shadow-sm"
-                      aria-label="Send"
-                    >
-                      {isLoading ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Plus className="w-5 h-5" />
-                      )}
-                    </button>
-                  </div>
-                </form>
-              </div>
+              <form
+                onSubmit={handleSubmit}
+                className="w-full rounded-2xl border border-[#E5E5E5] bg-white"
+              >
+                <div className="relative px-3 py-2">
+                  <textarea
+                    ref={textareaRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Ask for an adjustment..."
+                    rows={1}
+                    onInput={(e) => {
+                      const el = e.currentTarget;
+
+                      // auto-grow up to 5 lines, then scroll
+                      el.style.height = "0px";
+                      const linePx = 24;
+                      const max = 5 * linePx;
+                      el.style.height = Math.min(el.scrollHeight, max) + "px";
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSubmit(e);
+                      }
+                    }}
+
+                    className={[
+                      "w-full bg-transparent outline-none resize-none",
+                      "text-base text-black placeholder:text-[#737373]",
+                      "leading-6",
+                      "min-h-[48px] py-[12px]",
+                      "max-h-[120px] overflow-y-auto",
+                      "pr-14",
+                      "[scrollbar-width:thin]",
+                    ].join(" ")}
+
+                  />
+
+                  {/* Send button pinned bottom-right */}
+                  <button
+                    type="submit"
+                    disabled={!input.trim() || isLoading}
+                    className={[
+                      "absolute right-3 bottom-3",
+                      "w-9 h-9 rounded-xl flex items-center justify-center transition",
+                      input.trim() && !isLoading
+                        ? "bg-[#404040] hover:bg-[#404040]/90"
+                        : "bg-[#E5E5E5] hover:bg-[#dcdcdc] cursor-not-allowed",
+                    ].join(" ")}
+                    aria-label="Send"
+                  >
+                    {isLoading ? (
+                      <Loader2 className="w-5 h-5 text-white animate-spin" />
+                    ) : (
+                      <Send
+                        className={[
+                          "w-5 h-5 transition",
+                          input.trim() && !isLoading
+                            ? "text-white"
+                            : "text-[#A1A1A1]",
+                        ].join(" ")}
+                      />
+                    )}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </>
