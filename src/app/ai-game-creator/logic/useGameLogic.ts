@@ -32,11 +32,7 @@ export function createDefaultSession(): ChatSession {
     id,
     title: "New Game Project",
     messages: [
-      {
-        role: "ai",
-        content:
-          "Hello! I'm Pikoo — the Vibe Coding Gaming Platform! Tell me what kind of game you'd like to create, and I'll build it step by step.",
-      },
+     
     ],
     generatedHtml: null,
     generatedConfig: null,
@@ -178,7 +174,7 @@ export function useGameLogic() {
   const selectSession = (id: string) => {
     setActiveSessionId(id);
     setSidebarOpen(false);
-  };
+  }
 
   interface GameApiResponse {
     html: string;
@@ -189,12 +185,17 @@ export function useGameLogic() {
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
+    
     e.preventDefault();
     if (!input.trim() || isLoading || !activeSessionId) return;
 
     const sessionId = activeSessionId;
+
     const currentSession =
       sessions.find((s) => s.id === sessionId) || activeSession;
+
+    
+
     if (!currentSession) return;
 
     const userMessage: Message = { role: "user", content: input };
@@ -203,6 +204,7 @@ export function useGameLogic() {
 
     setSessions((prev) =>
       prev.map((s) => {
+      
         if (s.id !== sessionId) return s;
         const hadUserBefore =
           s.messages.filter((m) => m.role === "user").length > 0;
@@ -221,6 +223,7 @@ export function useGameLogic() {
     setIsLoading(true);
 
     try {
+      
       const backendUrl =
         process.env.NEXT_PUBLIC_GAME_API_URL ||
         "https://backend.pikoo.ai/game-html/";
@@ -373,6 +376,9 @@ export function useGameLogic() {
     }
   };
 
+
+
+  
   return {
     sessions,
     activeSessionId,
