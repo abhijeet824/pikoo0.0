@@ -56,7 +56,7 @@ const Header: React.FC = () => {
 
   const NAV_ITEMS = [
     // { label: "Game Builder", href: "/ai-game-creator" },
-    { label : "Game Designer" , href : "/gamedesigner"},
+    { label : "Game Designer" , href : "/game-designer"},
     {label : "Hooks Finder" , href : "/hooks-finder"},
     {label : "Dot Reveal" , href : "/photo-to-game"},
       {label : "Idea to Meta-Data" , href : "/video-to-interactive"}
