@@ -14,8 +14,7 @@ import {
   Send,
   AlertCircle
 } from "lucide-react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+
 import { uploadToS3Action } from "./upload";
 import NewHeader from "@/components/AgentComponents/NewHeader";
 
