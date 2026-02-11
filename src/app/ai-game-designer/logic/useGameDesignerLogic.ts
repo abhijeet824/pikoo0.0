@@ -8,73 +8,72 @@ export interface Message {
   content: string;
 }
 
-export interface HooksSession {
+export interface GddSession {
   id: string;
   title: string;
   messages: Message[];
+  gddPatch: Record<string, any>;
   isDone: boolean;
   createdAt: number;
   updatedAt: number;
   uuid?: string;
 }
 
-const SESSIONS_KEY = "pikooHooksSessions";
-const ACTIVE_SESSION_KEY = "pikooHooksActiveSessionId";
+const SESSIONS_KEY = "pikooGddSessions";
+const ACTIVE_SESSION_KEY = "pikooGddActiveSessionId";
 
 function makeTitleFromPrompt(prompt: string): string {
   const trimmed = prompt.trim();
-  if (!trimmed) return "New Hooks Session";
+  if (!trimmed) return "New GDD";
   const slice = trimmed.slice(0, 40);
   return trimmed.length > 40 ? slice + "..." : slice;
 }
 
-export function createDefaultHooksSession(): HooksSession {
+export function createDefaultGddSession(): GddSession {
   return {
     id: Date.now().toString(),
     uuid: uuidv4(),
-    title: "New Hooks Session",
+    title: "New GDD",
     messages: [
-    
+      
     ],
+    gddPatch: {},
     isDone: false,
     createdAt: Date.now(),
     updatedAt: Date.now(),
   };
 }
 
-// Convert UI messages → backend history format
 function toBackendHistory(messages: Message[]) {
-  const recent = messages.slice(-12);
+  const recent = messages.slice(-20);
   return recent.map((m) => ({
     role: m.role === "user" ? "user" : "assistant",
     content: m.content,
   }));
 }
 
-// Real shape coming from your current backend
-type HooksBackendResponse =
+type GddApiResponse =
   | {
       type: "question";
-      question: string | null;
-      hooks: null;
+      question: string;
+      gdd: null;
+      patch: Record<string, any>;
     }
   | {
-      type: "hooks";
+      type: "gdd";
       question: null;
-      hooks: Array<{
-        hook: string;
-        link: string;
-      }>;
+      gdd: string;
+      patch: Record<string, any>;
     };
 
-export function useHooksLogic() {
-  const [sessions, setSessions] = useState<HooksSession[]>([]);
+export function useGddLogic() {
+  const [sessions, setSessions] = useState<GddSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Sidebar compatibility
+  // ✅ Added for Hooks compatibility
   const [searchQuery, setSearchQuery] = useState("");
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -89,17 +88,19 @@ export function useHooksLogic() {
     [sessions, activeSessionId]
   );
 
-  // Sidebar compatibility: filtered sessions
+  // ✅ Added for Hooks compatibility
   const filteredSessions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return sessions;
-    return sessions.filter((s) => (s.title || "").toLowerCase().includes(q));
+    return sessions.filter((s) =>
+      (s.title || "").toLowerCase().includes(q)
+    );
   }, [sessions, searchQuery]);
 
   const messages: Message[] = activeSession?.messages ?? [];
   const hasStarted = messages.some((m) => m.role === "user");
 
-  // Load from localStorage
+  // Load
   useEffect(() => {
     setIsMounted(true);
     try {
@@ -107,30 +108,34 @@ export function useHooksLogic() {
       const active = localStorage.getItem(ACTIVE_SESSION_KEY);
 
       if (saved) {
-        const parsed: HooksSession[] = JSON.parse(saved);
-        const normalized = parsed.map((s) => ({ ...s, uuid: s.uuid || uuidv4() }));
+        const parsed: GddSession[] = JSON.parse(saved);
+        const normalized = parsed.map((s) => ({
+          ...s,
+          uuid: s.uuid || uuidv4(),
+        }));
         setSessions(normalized);
         setActiveSessionId(active || normalized[0]?.id || null);
       } else {
-        const s = createDefaultHooksSession();
+        const s = createDefaultGddSession();
         setSessions([s]);
         setActiveSessionId(s.id);
       }
     } catch {
-      const s = createDefaultHooksSession();
+      const s = createDefaultGddSession();
       setSessions([s]);
       setActiveSessionId(s.id);
     }
   }, []);
 
-  // Save to localStorage
+  // Persist
   useEffect(() => {
     if (!isMounted) return;
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
-    if (activeSessionId) localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+    if (activeSessionId)
+      localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
   }, [sessions, activeSessionId, isMounted]);
 
-  // Auto-resize textareas
+  // Auto resize
   useEffect(() => {
     const resize = (el: HTMLTextAreaElement | null) => {
       if (!el) return;
@@ -141,20 +146,24 @@ export function useHooksLogic() {
     resize(chatTextareaRef.current);
   }, [input]);
 
-  // Auto-scroll
+  // Auto scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, activeSessionId]);
 
   const createNewSession = () => {
     const current = activeSession;
-    const currentIsEmpty = !current?.messages.some((m) => m.role === "user");
+    const currentIsEmpty = !current?.messages.some(
+      (m) => m.role === "user"
+    );
+
     if (currentIsEmpty) {
       setInput("");
       setSidebarOpen(false);
       return;
     }
-    const s = createDefaultHooksSession();
+
+    const s = createDefaultGddSession();
     setSessions((prev) => [s, ...prev]);
     setActiveSessionId(s.id);
     setInput("");
@@ -174,7 +183,6 @@ export function useHooksLogic() {
     const current = sessions.find((s) => s.id === sessionId);
     if (!current) return;
 
-    // Prevent sending more messages after final hooks
     if (current.isDone) {
       setSessions((prev) =>
         prev.map((s) =>
@@ -186,7 +194,7 @@ export function useHooksLogic() {
                   {
                     role: "ai",
                     content:
-                      "Hooks already generated for this idea.\nStart a new session for another video.",
+                      "This GDD is complete. Start a new session to create another one.",
                   },
                 ],
                 updatedAt: Date.now(),
@@ -201,11 +209,12 @@ export function useHooksLogic() {
     const userMsg: Message = { role: "user", content: input.trim() };
     const updatedMessages = [...current.messages, userMsg];
 
-    // Optimistic UI update
     setSessions((prev) =>
       prev.map((s) => {
         if (s.id !== sessionId) return s;
-        const hadUserBefore = s.messages.some((m) => m.role === "user");
+        const hadUserBefore = s.messages.some(
+          (m) => m.role === "user"
+        );
         return {
           ...s,
           title: hadUserBefore ? s.title : makeTitleFromPrompt(input),
@@ -221,67 +230,63 @@ export function useHooksLogic() {
 
     try {
       const backendUrl =
-        process.env.NEXT_PUBLIC_HOOKS_API_URL ||
-        "https://backend.pikoo.ai/hooks/recommend/";
+        process.env.NEXT_PUBLIC_GDD_API_URL ||
+        "https://backend.pikoo.ai/gdd/turn/";
 
       const res = await fetch(backendUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          user_input: userText,
+          user_message: userText,
+          patch: current.gddPatch || {},
           history: toBackendHistory(updatedMessages),
         }),
       });
 
       if (!res.ok) {
         const text = await res.text().catch(() => "");
-        throw new Error(`API ${res.status}: ${text || "no message"}`);
+        throw new Error(`Backend ${res.status}: ${text}`);
       }
 
-      const data: HooksBackendResponse = await res.json();
+      const data: GddApiResponse = await res.json();
 
-      let aiContent = "";
-
-      if (data.type === "question" && data.question) {
-        aiContent = data.question;
-      } else if (data.type === "hooks" && data.hooks?.length) {
-        aiContent =
-          "Here are 5 strong hooks that fit your idea:\n\n" +
-          data.hooks
-             .map((h, i) => `${i + 1}. **${h.hook}**\n ${h.link}`)
-            
-
-            .join("\n\n") +
-          "\n\nPick one and adapt it to your style & voice!";
-      } else {
-        aiContent =
-          "Sorry, something went wrong with the recommendations. Try again?";
-      }
+      const aiContent =
+        data.type === "question"
+          ? data.question
+          : data.gdd || "GDD generated.";
 
       setSessions((prev) =>
         prev.map((s) =>
           s.id === sessionId
             ? {
                 ...s,
-                isDone: data.type === "hooks",
-                messages: [...updatedMessages, { role: "ai", content: aiContent }],
+                gddPatch: data.patch || s.gddPatch,
+                isDone: data.type === "gdd",
+                messages: [
+                  ...updatedMessages,
+                  { role: "ai", content: aiContent },
+                ],
                 updatedAt: Date.now(),
               }
             : s
         )
       );
     } catch (err: any) {
-      console.error(err);
-      const errorMsg = err?.message?.includes("Failed to fetch")
-        ? "Cannot reach the backend. Is the server running?"
-        : `Error: ${err?.message || "Unknown error"}`;
-
       setSessions((prev) =>
         prev.map((s) =>
           s.id === sessionId
             ? {
                 ...s,
-                messages: [...s.messages, { role: "ai", content: errorMsg }],
+                messages: [
+                  ...s.messages,
+                  {
+                    role: "ai",
+                    content:
+                      err?.message?.includes("Failed to fetch")
+                        ? "Cannot reach backend. Is it running?"
+                        : `Error: ${err?.message || "Unknown error"}`,
+                  },
+                ],
                 updatedAt: Date.now(),
               }
             : s
@@ -293,7 +298,7 @@ export function useHooksLogic() {
   };
 
   return {
-    // sidebar
+    // sidebar (same as hooks)
     sessions,
     filteredSessions,
     searchQuery,

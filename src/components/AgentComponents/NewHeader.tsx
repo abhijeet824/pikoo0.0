@@ -133,7 +133,7 @@ export default function PikooNavbar() {
               items={[
                 { label: "Game Generator", href: "/ai-game-creator" },
                 { label: "Dots to Image Make", href: "/photo-to-game" },
-                { label: "Game Design Document Maker", href: "/game-designer" },
+                { label: "Game Design Document Maker", href: "/ai-game-designer" },
               ]}
             />
 
