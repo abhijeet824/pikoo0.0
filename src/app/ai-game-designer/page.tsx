@@ -3,7 +3,7 @@
 import NewHeader from "@/components/AgentComponents/NewHeader";
 
 import GeneratorCenter from "./templates/GameDesigner";
-import { useHooksLogic } from "./logic/useGameDesignerLogic";
+import { useGddLogic } from "./logic/useGameDesignerLogic";
 import Sidebar from "@/components/AgentComponents/Sidebar";
 
 export default function Home() {
@@ -30,7 +30,7 @@ export default function Home() {
     textareaRef,
     chatTextareaRef,
     messagesEndRef,
-  } = useHooksLogic();
+  } = useGddLogic();
 
   if (!isMounted) return <div className="min-h-screen bg-white" />;
 
