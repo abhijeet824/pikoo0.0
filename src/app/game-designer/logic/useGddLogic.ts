@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
+import axiosInstance from "@/lib/axiosInstance"; // ✅ use your interceptor
 
 export interface Message {
   role: "user" | "ai";
@@ -50,9 +51,8 @@ export function createDefaultGddSession(): GddSession {
   };
 }
 
-// Convert your UI messages -> backend history format
+// Convert UI messages -> backend history format
 function toBackendHistory(messages: Message[]) {
-  // Keep it small (avoid huge payloads). Last 20 messages is enough.
   const recent = messages.slice(-20);
   return recent.map((m) => ({
     role: m.role === "user" ? "user" : "ai",
@@ -170,7 +170,6 @@ export function useGddLogic() {
     const current = sessions.find((s) => s.id === sessionId);
     if (!current) return;
 
-    // If done, optionally prevent more turns
     if (current.isDone) {
       setSessions((prev) =>
         prev.map((s) =>
@@ -179,7 +178,11 @@ export function useGddLogic() {
                 ...s,
                 messages: [
                   ...s.messages,
-                  { role: "ai", content: "This GDD is complete. Start a new session to create another one." },
+                  {
+                    role: "ai",
+                    content:
+                      "This GDD is complete. Start a new session to create another one.",
+                  },
                 ],
                 updatedAt: Date.now(),
               }
@@ -193,7 +196,7 @@ export function useGddLogic() {
     const userMsg: Message = { role: "user", content: input };
     const updatedMessages = [...current.messages, userMsg];
 
-    // update UI immediately
+    // optimistic UI update
     setSessions((prev) =>
       prev.map((s) => {
         if (s.id !== sessionId) return s;
@@ -212,26 +215,16 @@ export function useGddLogic() {
     setIsLoading(true);
 
     try {
-      const backendUrl =
-        process.env.NEXT_PUBLIC_GDD_API_URL ||
-        "https://backend.pikoo.ai/gdd/turn/";
+      // ✅ use axiosInstance (baseURL already set to https://backend.pikoo.ai)
+      const path =
+        process.env.NEXT_PUBLIC_GDD_API_URL?.replace("https://backend.pikoo.ai", "") ||
+        "/gdd/turn/";
 
-      const res = await fetch(backendUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          user_message: userText,
-          patch: current.gddPatch || {},
-          history: toBackendHistory(updatedMessages),
-        }),
+      const { data } = await axiosInstance.post<GddApiResponse>(path, {
+        user_message: userText,
+        patch: current.gddPatch || {},
+        history: toBackendHistory(updatedMessages),
       });
-
-      if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        throw new Error(`Backend error ${res.status}: ${text}`);
-      }
-
-      const data: GddApiResponse = await res.json();
 
       const aiContent =
         data.type === "question"
@@ -252,15 +245,24 @@ export function useGddLogic() {
         )
       );
     } catch (err: any) {
+      const status = err?.response?.status;
+      const body =
+        err?.response?.data != null
+          ? typeof err.response.data === "string"
+            ? err.response.data
+            : JSON.stringify(err.response.data)
+          : "";
+
+      const msg = status
+        ? `Backend error ${status}: ${body || err?.message || "Request failed."}`
+        : `Error: ${err?.message || "Failed to connect."}`;
+
       setSessions((prev) =>
         prev.map((s) =>
           s.id === sessionId
             ? {
                 ...s,
-                messages: [
-                  ...s.messages,
-                  { role: "ai", content: `Error: ${err?.message || "Failed to connect."}` },
-                ],
+                messages: [...s.messages, { role: "ai", content: msg }],
                 updatedAt: Date.now(),
               }
             : s

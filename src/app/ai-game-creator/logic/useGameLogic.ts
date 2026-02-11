@@ -2,7 +2,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { nanoid } from 'nanoid';
+import { nanoid } from "nanoid";
+import axiosInstance from "@/lib/axiosInstance"; // ✅ interceptor instance
 
 export interface Message {
   role: "user" | "ai";
@@ -31,9 +32,7 @@ export function createDefaultSession(): ChatSession {
   return {
     id,
     title: "New Game Project",
-    messages: [
-     
-    ],
+    messages: [],
     generatedHtml: null,
     generatedConfig: null,
     editMode: false,
@@ -73,9 +72,7 @@ export function useGameLogic() {
   const deployedUrl = activeSession?.deployedUrl ?? null;
 
   const [searchQuery, setSearchQuery] = useState<string>("");
-
   const [filteredSessions, setFilteredSessions] = useState<ChatSession[]>([]);
-
   const [isSearching, setIsSearching] = useState<boolean>(false);
 
   useEffect(() => {
@@ -85,7 +82,6 @@ export function useGameLogic() {
     }
 
     const query = searchQuery.toLowerCase();
-
     const filtered = sessions.filter((session) => {
       const title = session.title.toLowerCase();
       const keywords = query.split(" ").filter((k) => k.length > 0);
@@ -154,9 +150,7 @@ export function useGameLogic() {
   }, [messages.length, activeSessionId]);
 
   const createNewSession = () => {
-    const currentIsEmpty = activeSession?.messages.every(
-      (m) => m.role !== "user"
-    );
+    const currentIsEmpty = activeSession?.messages.every((m) => m.role !== "user");
 
     if (currentIsEmpty) {
       setInput("");
@@ -174,28 +168,22 @@ export function useGameLogic() {
   const selectSession = (id: string) => {
     setActiveSessionId(id);
     setSidebarOpen(false);
-  }
+  };
 
   interface GameApiResponse {
     html: string;
     config: string;
     details: string;
-    raw?: string;  // Optional
-    url?: string;  // Optional deployed URL from backend
+    raw?: string;
+    url?: string;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    
     e.preventDefault();
     if (!input.trim() || isLoading || !activeSessionId) return;
 
     const sessionId = activeSessionId;
-
-    const currentSession =
-      sessions.find((s) => s.id === sessionId) || activeSession;
-
-    
-
+    const currentSession = sessions.find((s) => s.id === sessionId) || activeSession;
     if (!currentSession) return;
 
     const userMessage: Message = { role: "user", content: input };
@@ -204,10 +192,8 @@ export function useGameLogic() {
 
     setSessions((prev) =>
       prev.map((s) => {
-      
         if (s.id !== sessionId) return s;
-        const hadUserBefore =
-          s.messages.filter((m) => m.role === "user").length > 0;
+        const hadUserBefore = s.messages.filter((m) => m.role === "user").length > 0;
         const newTitle = hadUserBefore ? s.title : makeTitleFromPrompt(input);
 
         return {
@@ -223,10 +209,11 @@ export function useGameLogic() {
     setIsLoading(true);
 
     try {
-      
-      const backendUrl =
-        process.env.NEXT_PUBLIC_GAME_API_URL ||
-        "https://backend.pikoo.ai/game-html/";
+      // ✅ Use interceptor baseURL; just pass the path.
+      const endpoint =
+        (process.env.NEXT_PUBLIC_GAME_API_URL &&
+          new URL(process.env.NEXT_PUBLIC_GAME_API_URL).pathname) ||
+        "/game-html/";
 
       let apiMessages: { role: string; content: string }[];
 
@@ -234,15 +221,11 @@ export function useGameLogic() {
         const generationMsgIndex = updatedMessages.findIndex(
           (msg) =>
             msg.role === "ai" &&
-            msg.content.startsWith(
-              "Your game has been generated/updated. Scroll down"
-            )
+            msg.content.startsWith("Your game has been generated/updated. Scroll down")
         );
 
         const startIndex =
-          generationMsgIndex !== -1
-            ? generationMsgIndex
-            : updatedMessages.length - 10;
+          generationMsgIndex !== -1 ? generationMsgIndex : updatedMessages.length - 10;
 
         const recentMessages = updatedMessages.slice(Math.max(0, startIndex));
 
@@ -265,53 +248,17 @@ export function useGameLogic() {
         }));
       }
 
-      const res = await fetch(backendUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          messages: apiMessages,
-          edit_mode: currentSession.editMode,
-          uuid: currentSession.uuid  // Send UUID to backend for deployment
-        }),
+      // ✅ Axios call (interceptor adds x-firebase-uid automatically)
+      const { data } = await axiosInstance.post<GameApiResponse>(endpoint, {
+        messages: apiMessages,
+        edit_mode: currentSession.editMode,
+        uuid: currentSession.uuid,
       });
 
-      if (!res.ok) {
-        const errBody: Partial<GameApiResponse> = await res.json().catch(() => ({}));
-
-        let errorContent: string;
-
-        if (errBody.raw && errBody.raw.trim() !== '') {
-          errorContent = errBody.raw;
-        } else if (errBody.details && errBody.details.trim() !== '') {
-          errorContent = errBody.details;
-        } else {
-          errorContent = `Backend error: ${res.status} ${res.statusText}`;
-        }
-
-        setSessions((prev) =>
-          prev.map((s) =>
-            s.id === sessionId
-              ? {
-                  ...s,
-                  messages: [
-                    ...s.messages,
-                    { role: "ai", content: errorContent },
-                  ],
-                  updatedAt: Date.now(),
-                }
-              : s
-          )
-        );
-        return;
-      }
-
-      const data: GameApiResponse = await res.json();
       const html = data.html;
       const config = data.config;
       const details = data.details;
-      const url = data.url;  // Get deployed URL from response if present
+      const url = data.url;
 
       let shareUrl: string | undefined = undefined;
       if (url) {
@@ -319,17 +266,18 @@ export function useGameLogic() {
         shareUrl = `https://pikoo.ai/g${parsed.pathname}`;
       }
 
-      const isFirstHtml = !currentSession.generatedHtml && html.trim() !== '';
+      const isFirstHtml = !currentSession.generatedHtml && html.trim() !== "";
 
       const newMessages = [...updatedMessages];
-      if (html.trim() === '' && config.trim() === '') {
-        const aiContent = details.trim() !== '' ? details : "The backend did not return any response.";
+      if (html.trim() === "" && config.trim() === "") {
+        const aiContent =
+          details.trim() !== "" ? details : "The backend did not return any response.";
         newMessages.push({ role: "ai", content: aiContent });
       } else {
-        if (details.trim() !== '') {
-          newMessages.push({ role: "ai", content: details });
-        }
-        let aiReplyContent = "Your game has been generated/updated. Scroll down to play it in the preview below. 🎮👇";
+        if (details.trim() !== "") newMessages.push({ role: "ai", content: details });
+
+        let aiReplyContent =
+          "Your game has been generated/updated. Scroll down to play it in the preview below. 🎮👇";
         if (shareUrl) {
           aiReplyContent = `Your game has been generated/updated and deployed! Share it here: ${shareUrl}. Scroll down to play it in the preview below. 🎮👇`;
         }
@@ -342,8 +290,8 @@ export function useGameLogic() {
             ? {
                 ...s,
                 messages: newMessages,
-                generatedHtml: html.trim() !== '' ? html : s.generatedHtml,
-                generatedConfig: config.trim() !== '' ? config : s.generatedConfig,
+                generatedHtml: html.trim() !== "" ? html : s.generatedHtml,
+                generatedConfig: config.trim() !== "" ? config : s.generatedConfig,
                 deployedUrl: shareUrl || s.deployedUrl,
                 editMode: isFirstHtml ? true : s.editMode,
                 updatedAt: Date.now(),
@@ -351,21 +299,23 @@ export function useGameLogic() {
             : s
         )
       );
-
     } catch (err: any) {
+      // Axios error shape
+      const status = err?.response?.status;
+      const errBody = err?.response?.data;
+
+      let errorContent = "Error: Failed to connect to the game generator backend.";
+      if (errBody?.raw) errorContent = errBody.raw;
+      else if (errBody?.details) errorContent = errBody.details;
+      else if (typeof errBody === "string") errorContent = errBody;
+      else if (status) errorContent = `Backend error: ${status}`;
+
       setSessions((prev) =>
         prev.map((s) =>
           s.id === sessionId
             ? {
                 ...s,
-                messages: [
-                  ...s.messages,
-                  {
-                    role: "ai",
-                    content:
-                      "Error: Failed to connect to the game generator backend.",
-                  },
-                ],
+                messages: [...s.messages, { role: "ai", content: errorContent }],
                 updatedAt: Date.now(),
               }
             : s
@@ -376,9 +326,6 @@ export function useGameLogic() {
     }
   };
 
-
-
-  
   return {
     sessions,
     activeSessionId,
