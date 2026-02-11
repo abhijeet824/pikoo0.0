@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import JSZip from "jszip";
-import { getPikooFile } from "../action/download";
-
+import axiosInstance from "@/lib/axiosInstance"; // ✅ use YOUR interceptor
 
 interface FileActionsProps {
   deployedUrl: string | null;
@@ -15,14 +14,13 @@ export const useFileActions = ({ deployedUrl }: FileActionsProps) => {
   const extractUuid = (url: string): string | null => {
     try {
       const parsedUrl = new URL(url);
-      const pathParts = parsedUrl.pathname.split('/').filter(p => p.length > 0);
+      const pathParts = parsedUrl.pathname.split("/").filter((p) => p.length > 0);
       return pathParts[1] || null;
     } catch {
       return null;
     }
   };
 
-  // Shared helper to trigger browser downloads for single files or blobs
   const triggerDownload = (content: string | Blob, fileName: string, type: string) => {
     const blob = content instanceof Blob ? content : new Blob([content], { type });
     const url = URL.createObjectURL(blob);
@@ -35,7 +33,21 @@ export const useFileActions = ({ deployedUrl }: FileActionsProps) => {
     URL.revokeObjectURL(url);
   };
 
-  // 1. Download ONLY index.html
+  /**
+   * ✅ Replace this URL with your REAL backend endpoint.
+   * Example formats:
+   * 1) /api/pikoo/file/{uuid}/{filename}
+   * 2) /api/pikoo/file/{uuid}?name=index.html
+   *
+   * Below I'm using format #1.
+   */
+  const fetchPikooFile = async (uuid: string, fileName: "index.html" | "config.json") => {
+    const res = await axiosInstance.get<string>(`/api/pikoo/file/${uuid}/${fileName}`, {
+      responseType: "text" as any, // ensures raw text
+    });
+    return res.data;
+  };
+
   const handleHtmlClick = async () => {
     if (!deployedUrl) return;
     const uuid = extractUuid(deployedUrl);
@@ -43,7 +55,7 @@ export const useFileActions = ({ deployedUrl }: FileActionsProps) => {
 
     try {
       setIsDownloading(true);
-      const htmlContent = await getPikooFile(uuid, "index.html");
+      const htmlContent = await fetchPikooFile(uuid, "index.html");
       triggerDownload(htmlContent, "index.html", "text/html");
     } catch (error) {
       console.error("HTML download failed:", error);
@@ -52,27 +64,22 @@ export const useFileActions = ({ deployedUrl }: FileActionsProps) => {
     }
   };
 
-   // 2. Download ONLY config.json
-
-   const handleConfigClick = async () => {
+  const handleConfigClick = async () => {
     if (!deployedUrl) return;
     const uuid = extractUuid(deployedUrl);
     if (!uuid) return;
 
     try {
       setIsDownloading(true);
-      const configContent = await getPikooFile(uuid, "config.json");
-      triggerDownload(configContent, "config.json", "text/html");
+      const configContent = await fetchPikooFile(uuid, "config.json");
+      triggerDownload(configContent, "config.json", "application/json");
     } catch (error) {
       console.error("Config download failed:", error);
     } finally {
       setIsDownloading(false);
     }
   };
- 
- 
 
-  // 3. Download Everything as a ZIP
   const handleDownloadAll = async () => {
     if (!deployedUrl) return;
     const uuid = extractUuid(deployedUrl);
@@ -82,20 +89,16 @@ export const useFileActions = ({ deployedUrl }: FileActionsProps) => {
     const zip = new JSZip();
 
     try {
-      // Fetch HTML via Server Action
-      const htmlContent = await getPikooFile(uuid, "index.html");
+      const [htmlContent, configContent] = await Promise.all([
+        fetchPikooFile(uuid, "index.html"),
+        fetchPikooFile(uuid, "config.json"),
+      ]);
+
       zip.file("index.html", htmlContent);
-
-      // Create Config JSON
-
-      const configContent = await getPikooFile(uuid, "config.json");
-  
       zip.file("config.json", configContent);
 
-      // Generate and Download ZIP
       const zipBlob = await zip.generateAsync({ type: "blob" });
       triggerDownload(zipBlob, `pikoo-project-${uuid}.zip`, "application/zip");
-
     } catch (error) {
       console.error("Bundle download failed:", error);
     } finally {
@@ -103,12 +106,10 @@ export const useFileActions = ({ deployedUrl }: FileActionsProps) => {
     }
   };
 
-
-
   return {
-    handleHtmlClick,   // Individual HTML download
-    handleConfigClick, // Individual JSON download
-    handleDownloadAll, // Combined ZIP download
+    handleHtmlClick,
+    handleConfigClick,
+    handleDownloadAll,
     isDownloading,
   };
 };
