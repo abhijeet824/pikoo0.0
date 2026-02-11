@@ -1,0 +1,71 @@
+"use client";
+
+import NewHeader from "@/components/AgentComponents/NewHeader";
+
+import GeneratorCenter from "./templates/HooksFinder";
+import { useHooksLogic } from "./logic/useHooksLogic";
+import Sidebar from "@/components/AgentComponents/Sidebar";
+
+export default function Home() {
+  const {
+    // sidebar
+    sessions,
+    filteredSessions,
+    searchQuery,
+    setSearchQuery,
+    createNewSession,
+    selectSession,
+    activeSessionId,
+
+    // generator ui
+    input,
+    setInput,
+    handleSubmit,
+    isLoading,
+    isMounted,
+
+    // chat UI
+    hasStarted,
+    messages,
+    textareaRef,
+    chatTextareaRef,
+    messagesEndRef,
+  } = useHooksLogic();
+
+  if (!isMounted) return <div className="min-h-screen bg-white" />;
+
+  const onSubmit = (e: React.FormEvent) => {
+    console.log("SUBMIT", { input, isLoading, activeSessionId });
+    handleSubmit(e);
+  };
+
+  return (
+    <div className="min-h-screen bg-white">
+      <NewHeader />
+
+      <div className="flex">
+        <Sidebar
+          createNewSession={createNewSession}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          sessions={sessions}
+          filteredSessions={filteredSessions}
+          activeSessionId={activeSessionId}
+          selectSession={selectSession}
+        />
+
+        <GeneratorCenter
+          input={input}
+          setInput={setInput}
+          handleSubmit={onSubmit}
+          isLoading={isLoading}
+          hasStarted={hasStarted}
+          messages={messages}
+          textareaRef={textareaRef}
+          chatTextareaRef={chatTextareaRef}
+          messagesEndRef={messagesEndRef}
+        />
+      </div>
+    </div>
+  );
+}

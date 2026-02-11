@@ -8,10 +8,12 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { prism } from "react-syntax-highlighter/dist/esm/styles/prism";
-import type { Components } from "react-markdown";
+
 
 import DeployedPreviewCard from "./PreviewCard";
-import StartScreen from "./StartScreen";
+import StartScreen from "@/components/AgentComponents/StartScreen";
+import TypingIndicator from "@/components/AgentComponents/TypingIndicator";
+
 
 type Message = {
   role: "user" | "ai";
@@ -39,7 +41,7 @@ type Props = {
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
 };
 
-export default function GameGeneratorCenter({
+export default function GeneratorCenter({
   input,
   setInput,
   handleSubmit,
@@ -214,17 +216,7 @@ export default function GameGeneratorCenter({
                 );
               })}
 
-              {isLoading && (
-                <div className="flex justify-start">
-                  <div className="text-black text-[16px] leading-6">
-                    <span className="inline-flex gap-1">
-                      <span className="w-1.5 h-1.5 bg-black rounded-full animate-bounce [animation-delay:-0.3s]" />
-                      <span className="w-1.5 h-1.5 bg-black rounded-full animate-bounce [animation-delay:-0.15s]" />
-                      <span className="w-1.5 h-1.5 bg-black rounded-full animate-bounce" />
-                    </span>
-                  </div>
-                </div>
-              )}
+              {isLoading && <TypingIndicator />}
 
               <DeployedPreviewCard
                 deployedUrl={deployedUrl}

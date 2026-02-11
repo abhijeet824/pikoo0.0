@@ -1,5 +1,5 @@
 import GameGenerator from "@/components/GameGenerator";
-import NewHeader from "@/components/NewHeader";
+import NewHeader from "@/components/AgentComponents/NewHeader";
 import NewSideBar from "@/components/NewSideBar";
 
 export default function Home() {
