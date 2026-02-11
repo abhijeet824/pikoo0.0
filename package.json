@@ -12,6 +12,7 @@
     "@ducanh2912/next-pwa": "^10.2.9",
     "@openai/chatkit-react": "^1.4.3",
     "@tailwindcss/typography": "^0.5.19",
+    "axios": "^1.13.5",
     "firebase": "^12.7.0",
     "firebase-admin": "^13.6.0",
     "framer-motion": "^12.23.24",
