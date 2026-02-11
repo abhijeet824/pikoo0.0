@@ -248,7 +248,7 @@ export function useGameLogic() {
         }));
       }
 
-      // ✅ Axios call (interceptor adds x-firebase-uid automatically)
+      //  Axios call (interceptor adds x-firebase-uid automatically)
       const { data } = await axiosInstance.post<GameApiResponse>(endpoint, {
         messages: apiMessages,
         edit_mode: currentSession.editMode,
