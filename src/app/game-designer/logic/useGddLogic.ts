@@ -30,11 +30,9 @@ function makeTitleFromPrompt(prompt: string): string {
 }
 
 export function createDefaultGddSession(): GddSession {
-  const id = Date.now().toString();
-  const uuid = uuidv4();
   return {
-    id,
-    uuid,
+    id: Date.now().toString(),
+    uuid: uuidv4(),
     title: "New GDD",
     messages: [
       {
@@ -50,12 +48,10 @@ export function createDefaultGddSession(): GddSession {
   };
 }
 
-// Convert your UI messages -> backend history format
 function toBackendHistory(messages: Message[]) {
-  // Keep it small (avoid huge payloads). Last 20 messages is enough.
   const recent = messages.slice(-20);
   return recent.map((m) => ({
-    role: m.role === "user" ? "user" : "ai",
+    role: m.role === "user" ? "user" : "assistant",
     content: m.content,
   }));
 }
@@ -81,6 +77,9 @@ export function useGddLogic() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  // ✅ Added for Hooks compatibility
+  const [searchQuery, setSearchQuery] = useState("");
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
 
@@ -93,10 +92,19 @@ export function useGddLogic() {
     [sessions, activeSessionId]
   );
 
+  // ✅ Added for Hooks compatibility
+  const filteredSessions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return sessions;
+    return sessions.filter((s) =>
+      (s.title || "").toLowerCase().includes(q)
+    );
+  }, [sessions, searchQuery]);
+
   const messages: Message[] = activeSession?.messages ?? [];
   const hasStarted = messages.some((m) => m.role === "user");
 
-  // --- mount: load sessions ---
+  // Load
   useEffect(() => {
     setIsMounted(true);
     try {
@@ -105,7 +113,10 @@ export function useGddLogic() {
 
       if (saved) {
         const parsed: GddSession[] = JSON.parse(saved);
-        const normalized = parsed.map((s) => ({ ...s, uuid: s.uuid || uuidv4() }));
+        const normalized = parsed.map((s) => ({
+          ...s,
+          uuid: s.uuid || uuidv4(),
+        }));
         setSessions(normalized);
         setActiveSessionId(active || normalized[0]?.id || null);
       } else {
@@ -120,14 +131,15 @@ export function useGddLogic() {
     }
   }, []);
 
-  // --- persist to localStorage ---
+  // Persist
   useEffect(() => {
     if (!isMounted) return;
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
-    if (activeSessionId) localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+    if (activeSessionId)
+      localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
   }, [sessions, activeSessionId, isMounted]);
 
-  // --- auto-resize textareas ---
+  // Auto resize
   useEffect(() => {
     const resize = (el: HTMLTextAreaElement | null) => {
       if (!el) return;
@@ -138,18 +150,23 @@ export function useGddLogic() {
     resize(chatTextareaRef.current);
   }, [input]);
 
+  // Auto scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, activeSessionId]);
 
   const createNewSession = () => {
     const current = activeSession;
-    const currentIsEmpty = current?.messages.every((m) => m.role !== "user");
+    const currentIsEmpty = !current?.messages.some(
+      (m) => m.role === "user"
+    );
+
     if (currentIsEmpty) {
       setInput("");
       setSidebarOpen(false);
       return;
     }
+
     const s = createDefaultGddSession();
     setSessions((prev) => [s, ...prev]);
     setActiveSessionId(s.id);
@@ -170,7 +187,6 @@ export function useGddLogic() {
     const current = sessions.find((s) => s.id === sessionId);
     if (!current) return;
 
-    // If done, optionally prevent more turns
     if (current.isDone) {
       setSessions((prev) =>
         prev.map((s) =>
@@ -179,7 +195,11 @@ export function useGddLogic() {
                 ...s,
                 messages: [
                   ...s.messages,
-                  { role: "ai", content: "This GDD is complete. Start a new session to create another one." },
+                  {
+                    role: "ai",
+                    content:
+                      "This GDD is complete. Start a new session to create another one.",
+                  },
                 ],
                 updatedAt: Date.now(),
               }
@@ -190,14 +210,15 @@ export function useGddLogic() {
       return;
     }
 
-    const userMsg: Message = { role: "user", content: input };
+    const userMsg: Message = { role: "user", content: input.trim() };
     const updatedMessages = [...current.messages, userMsg];
 
-    // update UI immediately
     setSessions((prev) =>
       prev.map((s) => {
         if (s.id !== sessionId) return s;
-        const hadUserBefore = s.messages.some((m) => m.role === "user");
+        const hadUserBefore = s.messages.some(
+          (m) => m.role === "user"
+        );
         return {
           ...s,
           title: hadUserBefore ? s.title : makeTitleFromPrompt(input),
@@ -207,7 +228,7 @@ export function useGddLogic() {
       })
     );
 
-    const userText = input;
+    const userText = input.trim();
     setInput("");
     setIsLoading(true);
 
@@ -228,7 +249,7 @@ export function useGddLogic() {
 
       if (!res.ok) {
         const text = await res.text().catch(() => "");
-        throw new Error(`Backend error ${res.status}: ${text}`);
+        throw new Error(`Backend ${res.status}: ${text}`);
       }
 
       const data: GddApiResponse = await res.json();
@@ -236,7 +257,7 @@ export function useGddLogic() {
       const aiContent =
         data.type === "question"
           ? data.question
-          : data.gdd || "GDD generated, but empty response.";
+          : data.gdd || "GDD generated.";
 
       setSessions((prev) =>
         prev.map((s) =>
@@ -245,7 +266,10 @@ export function useGddLogic() {
                 ...s,
                 gddPatch: data.patch || s.gddPatch,
                 isDone: data.type === "gdd",
-                messages: [...updatedMessages, { role: "ai", content: aiContent }],
+                messages: [
+                  ...updatedMessages,
+                  { role: "ai", content: aiContent },
+                ],
                 updatedAt: Date.now(),
               }
             : s
@@ -259,7 +283,13 @@ export function useGddLogic() {
                 ...s,
                 messages: [
                   ...s.messages,
-                  { role: "ai", content: `Error: ${err?.message || "Failed to connect."}` },
+                  {
+                    role: "ai",
+                    content:
+                      err?.message?.includes("Failed to fetch")
+                        ? "Cannot reach backend. Is it running?"
+                        : `Error: ${err?.message || "Unknown error"}`,
+                  },
                 ],
                 updatedAt: Date.now(),
               }
@@ -272,8 +302,16 @@ export function useGddLogic() {
   };
 
   return {
+    // sidebar (same as hooks)
     sessions,
+    filteredSessions,
+    searchQuery,
+    setSearchQuery,
+    createNewSession,
+    selectSession,
     activeSessionId,
+
+    // generator ui
     activeSession,
     input,
     setInput,
@@ -281,13 +319,13 @@ export function useGddLogic() {
     sidebarOpen,
     setSidebarOpen,
     isMounted,
+
+    // chat ui
     textareaRef,
     chatTextareaRef,
     messagesEndRef,
     hasStarted,
     messages,
-    createNewSession,
-    selectSession,
     handleSubmit,
   };
 }

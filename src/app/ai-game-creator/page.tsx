@@ -1,8 +1,8 @@
 "use client";
 
-import NewHeader from "@/components/NewHeader";
-import Sidebar from "./templates/Sidebar";
-import GameGeneratorCenter from "./templates/GameGenerator";
+import NewHeader from "@/components/AgentComponents/NewHeader";
+import Sidebar from "@/components/AgentComponents/Sidebar";
+import GeneratorCenter from "./templates/GameGenerator";
 import { useGameLogic } from "./logic/useGameLogic";
 
 export default function Home() {
@@ -56,7 +56,7 @@ export default function Home() {
           selectSession={selectSession}
         />
 
-        <GameGeneratorCenter
+        <GeneratorCenter
           input={input}
           setInput={setInput}
           handleSubmit={onSubmit}

@@ -5,9 +5,9 @@ import {
   BrainCircuit, Sparkles, PenTool, Loader2, Lock, Copy, RefreshCcw, Check, 
   Type, Info, ExternalLink, Eye, X, Share2, Send, AlertCircle 
 } from "lucide-react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+
 import { uploadToS3Action } from "./upload";
+import NewHeader from "@/components/AgentComponents/NewHeader";
 
 interface MetadataResponse {
   videoTopic: string;
@@ -185,7 +185,7 @@ export default function VideoAgentPage() {
 
   return (
     <div className="bg-white min-h-screen text-black font-sans flex flex-col scroll-smooth selection:bg-black selection:text-white">
-      <Header />
+      <NewHeader />
 
       <main className="flex-grow max-w-[1200px] mx-auto px-4 sm:px-6 pt-24 pb-12 w-full">
         

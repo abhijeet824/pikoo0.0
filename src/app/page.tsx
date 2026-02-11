@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import NewHeader from "@/components/AgentComponents/NewHeader";
 
 interface GameTemplate {
   id: string;
@@ -44,7 +45,7 @@ export default function Home() {
 
   return (
     <div className="bg-white text-black selection:bg-black selection:text-white font-sans antialiased">
-      <Header />
+      <NewHeader />
 
       {/* --- HERO SECTION --- */}
       <section className="relative pt-40 pb-24 overflow-hidden bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:40px_40px]">
