@@ -124,7 +124,7 @@ export default function PikooNavbar() {
               label="For Creators"
               items={[
                 { label: "Description Generator", href: "/video-to-interactive" },
-                { label: "Hooks Generator", href: "/ai-hooks-finder" },
+                { label: "Hooks Finder", href: "/ai-hooks-finder" },
               ]}
             />
 
