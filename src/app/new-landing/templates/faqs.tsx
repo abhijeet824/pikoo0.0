@@ -75,7 +75,7 @@ export default function FAQs() {
             >
               <button
                 onClick={() => toggleFAQ(faq.id)}
-                className="w-full flex justify-between items-center px-6 py-4 bg-neutral-100 text-left"
+                className="w-full flex justify-between items-center px-6 py-4 bg-neutral-100 text-left cursor-pointer"
               >
                 <span className="text-lg font-medium text-black">
                   {faq.question}
