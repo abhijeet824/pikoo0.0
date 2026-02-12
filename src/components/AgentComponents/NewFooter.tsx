@@ -17,7 +17,7 @@ const ALIGN_RIGHT = ALIGN_LEFT;
 
 const SOCIAL_LINKS = [
   { Icon: FaInstagram, url: "https://www.instagram.com/pikoo.ai" },
-  { Icon: FaTwitter, url: "https://x.com/PikooAi" },
+  // { Icon: FaTwitter, url: "https://x.com/PikooAi" },
   { Icon: FaYoutube, url: "https://www.youtube.com/@PikooAI" },
   { Icon: FaTiktok, url: "https://www.tiktok.com/@pikooai?lang=en" },
   { Icon: FaFacebookF, url: "https://www.facebook.com/pikooai" },
