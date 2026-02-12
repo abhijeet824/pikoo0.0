@@ -101,14 +101,13 @@ export default function ToolsSection() {
     <section className="py-28 bg-neutral-50">
       <div className="max-w-7xl mx-auto px-6">
 
-        <div className="mb-16 max-w-3xl">
+        <div className="mb-16 ">
           <h2 className="text-4xl md:text-5xl text-black font-bold leading-tight mb-4">
             Tools for Storytellers by Engineers
           </h2>
 
           <p className="text-lg text-neutral-600">
-            We’re doing some of the smartest experiments in gaming AI and
-            content creation technology. Check out the latest tools we built.
+            We’re doing some of the smartest experiments in gaming AI and content creation technology. Check out the latest tools we built.
           </p>
         </div>
 
