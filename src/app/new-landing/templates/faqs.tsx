@@ -53,7 +53,7 @@ export default function FAQs() {
 
   return (
     <section className="bg-[#5E9BFF] border-y border-black/10">
-      <div className="max-w-6xl mx-auto px-6 py-24">
+      <div className="max-w-7xl mx-auto px-6 py-24">
 
         {/* Header */}
         <div className="mb-12">
@@ -83,7 +83,7 @@ export default function FAQs() {
                 </span>
 
                 <span className="text-xl font-bold text-black">
-                  {openId === faq.id ? <ChevronDown/> : <ChevronUp/>}
+                  {openId === faq.id ? <ChevronDown /> : <ChevronUp />}
                 </span>
               </button>
 

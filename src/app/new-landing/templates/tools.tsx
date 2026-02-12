@@ -70,7 +70,7 @@ function ToolCard({ tool }: { tool: Tool }) {
       <div>
         {/* Main Icon */}
         <div
-          className={`w-14 h-14 rounded-xl flex items-center justify-center ${tool.accent} mb-6`}
+          className={`w-14 h-14 rounded-full flex items-center justify-center ${tool.accent} mb-6`}
         >
           {tool.icon}
         </div>
