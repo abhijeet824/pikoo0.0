@@ -3,10 +3,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Sparkles,
+ 
   FileText,
-  Gamepad2,
+  Gamepad,
   ArrowRight,
+  FileVideo2,
 } from "lucide-react";
 
 type Tool = {
@@ -23,7 +24,7 @@ const TOOLS: Tool[] = [
     title: "Hooks Finder",
     description:
       "Discover best hooks for your videos. Find patterns and optimize performance based on real world example videos.",
-    icon: <Sparkles className="w-6 h-6 text-white" />,
+    icon: <FileVideo2 className="w-6 h-6 text-white" />,
     accent: "bg-violet-500",
     href: "/ai-hooks-finder",
     decorativeIcon: "/tools-icons/Icon2.svg",
@@ -41,7 +42,7 @@ const TOOLS: Tool[] = [
     title: "Game Generator",
     description:
       "Create 2D playable games instantly from your ideas using our Text-To-Game AI.",
-    icon: <Gamepad2 className="w-6 h-6 text-white" />,
+    icon: <Gamepad className="w-6 h-6 text-white" />,
     accent: "bg-orange-500",
     href: "/ai-game-creator",
     decorativeIcon: "/tools-icons/Icon.svg",
