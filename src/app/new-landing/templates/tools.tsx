@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   Sparkles,
   FileText,
@@ -13,7 +14,8 @@ type Tool = {
   description: string;
   icon: React.ReactNode;
   accent: string;
-  href: string; // ✅ Added link
+  href: string;
+  decorativeIcon: string;
 };
 
 const TOOLS: Tool[] = [
@@ -23,7 +25,8 @@ const TOOLS: Tool[] = [
       "Discover best hooks for your videos. Find patterns and optimize performance based on real world example videos.",
     icon: <Sparkles className="w-6 h-6 text-white" />,
     accent: "bg-violet-500",
-    href: "/ai-hooks-finder", 
+    href: "/ai-hooks-finder",
+    decorativeIcon: "/tools-icons/Icon2.svg",
   },
   {
     title: "Game Design Doc Maker",
@@ -32,28 +35,39 @@ const TOOLS: Tool[] = [
     icon: <FileText className="w-6 h-6 text-white" />,
     accent: "bg-blue-500",
     href: "/ai-game-designer",
-    },
-    {
-        title: "Game Generator",
-        description:
-            "Create 2D playable games instantly from your ideas using our Text-To-Game AI.",
-        icon: <Gamepad2 className="w-6 h-6 text-white" />,
-        accent: "bg-orange-500",
-        href: "/ai-game-creator",
-    },
+    decorativeIcon: "/tools-icons/Icon1.svg",
+  },
+  {
+    title: "Game Generator",
+    description:
+      "Create 2D playable games instantly from your ideas using our Text-To-Game AI.",
+    icon: <Gamepad2 className="w-6 h-6 text-white" />,
+    accent: "bg-orange-500",
+    href: "/ai-game-creator",
+    decorativeIcon: "/tools-icons/Icon.svg",
+  },
 ];
 
 function ToolCard({ tool }: { tool: Tool }) {
   return (
-    <div className="group relative bg-white rounded-2xl border-2 border-black shadow-sm p-8 flex flex-col justify-between h-[360px] transition-all duration-300 hover:shadow-xl hover:-translate-y-2">
+    <div className="group relative overflow-hidden bg-white rounded-2xl border-2 border-black shadow-sm p-8 flex flex-col justify-between h-[360px] transition-all duration-300 hover:shadow-xl hover:-translate-y-2">
       
-      {/* Accent glow */}
+      {/* Decorative SVG (Top Right Corner) */}
+      <Image
+        src={tool.decorativeIcon}
+        alt=""
+        width={120}
+        height={120}
+        className="absolute -top-2 -right-2 opacity-100 pointer-events-none select-none transition-transform duration-500 group-hover:scale-110"
+      />
+
+      {/* Accent Glow */}
       <div className="absolute -top-10 -right-10 w-40 h-40 opacity-10 rounded-full blur-2xl group-hover:opacity-20 transition">
         <div className={`w-full h-full ${tool.accent}`} />
       </div>
 
       <div>
-        {/* Icon */}
+        {/* Main Icon */}
         <div
           className={`w-14 h-14 rounded-xl flex items-center justify-center ${tool.accent} mb-6`}
         >
@@ -69,10 +83,10 @@ function ToolCard({ tool }: { tool: Tool }) {
         </p>
       </div>
 
-      {/* ✅ Now it's a Link instead of button */}
+      {/* CTA */}
       <Link
         href={tool.href}
-        className="mt-6 inline-flex items-center cursor-pointer text-black gap-2 font-medium border-2 border-black rounded-lg px-5 py-2 transition-all hover:bg-black hover:text-white"
+        className="mt-6 inline-flex items-center justify-center cursor-pointer text-black gap-2 font-medium border-2 border-black rounded-lg px-5 py-2 transition-all hover:bg-black hover:text-white"
       >
         Try It Now
         <ArrowRight className="w-4 h-4" />

@@ -152,9 +152,9 @@ export default function GeneratorCenter({
           setInput={setInput}
           onSubmit={handleSubmit}
           isLoading={isLoading}
-          title="Hooks Finder"
-          subtitle="Turn your video idea into scroll-stopping hooks — fast."
-          placeholder="Describe your TikTok idea, niche, vibe or paste a draft script"
+          title="Game Design Document Maker"
+          subtitle="Write your idea of a simple, single player, 2D game.  Answer a few simple questions. And a simple game design document with description of your game, and an ASCII representation will be ready."
+          placeholder="What game do you want to make?"
         />
       ) : (
         <>
