@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 
 /* -----------------------------
@@ -82,7 +83,7 @@ export default function FAQs() {
                 </span>
 
                 <span className="text-xl font-bold text-black">
-                  {openId === faq.id ? "−" : "+"}
+                  {openId === faq.id ? <ChevronDown/> : <ChevronUp/>}
                 </span>
               </button>
 
