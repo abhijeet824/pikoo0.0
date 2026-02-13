@@ -9,6 +9,7 @@ import {
   User,
   MessageSquarePlus,
   WandSparkles,
+  Search,
 } from "lucide-react";
 
 type NavItem = {
@@ -159,20 +160,29 @@ export default function Sidebar({
 
         {/* Chat History header (LEFT aligned) + search (VISIBLE text) */}
         <div className="mt-3 px-[2px]">
-          <div className="w-full px-[10px] py-2">
-            <span className="text-[#404040] text-[16px] font-normal leading-6">
-              Chat History
-            </span>
-          </div>
+          
 
           <div className="mt-2">
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search chats..."
-              className="w-full px-3 py-2 rounded-md border border-black/10 text-sm outline-none focus:border-black bg-white text-[#404040] placeholder:text-[#9a9a9a]"
-            />
+            <div className="flex items-center justify-between px-3 py-2 rounded-lg border border-[#E5E5E5] bg-white focus-within:border-black transition-colors">
+
+              <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Chat History"
+                className="w-full bg-transparent text-[16px] leading-5 text-[#737373] placeholder:text-[#737373] outline-none"
+              />
+
+              <Search
+                size={20}
+                strokeWidth={2}
+                className="text-[#737373] flex-shrink-0"
+              />
+
+            </div>
           </div>
+
+
+
         </div>
 
         {/* Sessions list */}
@@ -185,7 +195,7 @@ export default function Sidebar({
                 type="button"
                 onClick={() => selectSession(s.id)}
                 className={[
-                  "w-full text-left px-[10px] py-2 rounded-[6px] transition",
+                  "w-full text-left px-[10px] py-2 rounded-[6px] transition cursor-pointer",
                   isActive
                     ? "bg-black text-white"
                     : "bg-white text-[#404040] hover:bg-[#f5f5f5]",
