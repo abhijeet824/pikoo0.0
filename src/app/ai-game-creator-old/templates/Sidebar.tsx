@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { Plus, Search, X, MessageSquare, LogOut, LogIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/useAuth';
 
 interface SidebarContentProps {
   createNewSession: () => void;
@@ -26,6 +26,8 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
   const { user, signOutUser, signInWithGoogle } = useAuth();
   const [showMenu, setShowMenu] = useState(false);
   const router = useRouter();
+
+  console.log('SidebarContent: user =', user);
 
   return (
     <div className="flex flex-col h-full bg-white border-r border-gray-100">
@@ -119,7 +121,10 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
               className="absolute bottom-[90px] left-4 right-4 bg-white border border-black/10 rounded-2xl shadow-2xl z-50 overflow-hidden"
             >
               <button 
-                onClick={() => { signOutUser(); setShowMenu(false); }}
+                onClick={() => { 
+                  signOutUser(); 
+                  setShowMenu(false); 
+                }}
                 className="w-full flex items-center gap-3 px-4 py-4 text-xs font-black uppercase tracking-widest text-red-500 hover:bg-red-50 transition-colors"
               >
                 <LogOut className="w-4 h-4" /> Log Out

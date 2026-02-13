@@ -27,6 +27,7 @@ import type { Components } from "react-markdown";
 import Header from "@/components/Header";
 import { useGameLogic } from "./logic/useGameLogic";
 import SidebarContent from "./templates/Sidebar";
+import { useAuth } from "@/hooks/useAuth";
 
 import { BundleExport } from "./templates/BundleExports";
 
@@ -59,6 +60,8 @@ export default function App() {
   } = useGameLogic();
 
   const { user } = useAuth();
+
+  console.log('App: user =', user);
 
   if (!isMounted) return <div className="flex h-screen bg-white" />;
 
