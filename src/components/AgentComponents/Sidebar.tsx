@@ -92,54 +92,54 @@ export default function Sidebar({
       ),
       onClick: createNewSession,
     },
-    {
-      label: "Game Generator",
-      href: "#",
-      icon: (
-        <IconBox>
-          <Gamepad2 size={20} />
-        </IconBox>
-      ),
-    },
-    {
-      label: "Content Creators",
-      href: "#",
-      icon: (
-        <IconBox>
-          <WandSparkles size={20} />
-        </IconBox>
-      ),
-    },
+    // {
+    //   label: "Game Generator",
+    //   href: "#",
+    //   icon: (
+    //     <IconBox>
+    //       <Gamepad2 size={20} />
+    //     </IconBox>
+    //   ),
+    // },
+    // {
+    //   label: "Content Creators",
+    //   href: "#",
+    //   icon: (
+    //     <IconBox>
+    //       <WandSparkles size={20} />
+    //     </IconBox>
+    //   ),
+    // },
   ];
 
   const BOTTOM_ITEMS: NavItem[] = [
-    {
-      label: "Explore",
-      href: "#",
-      icon: (
-        <IconBox>
-          <Compass size={20} />
-        </IconBox>
-      ),
-    },
-    {
-      label: "Book a call",
-      href: "#",
-      icon: (
-        <IconBox>
-          <Calendar size={20} />
-        </IconBox>
-      ),
-    },
-    {
-      label: "Profile",
-      href: "#",
-      icon: (
-        <IconBox>
-          <User size={20} />
-        </IconBox>
-      ),
-    },
+    // {
+    //   label: "Explore",
+    //   href: "#",
+    //   icon: (
+    //     <IconBox>
+    //       <Compass size={20} />
+    //     </IconBox>
+    //   ),
+    // },
+    // {
+    //   label: "Book a call",
+    //   href: "#",
+    //   icon: (
+    //     <IconBox>
+    //       <Calendar size={20} />
+    //     </IconBox>
+    //   ),
+    // },
+    // {
+    //   label: "Profile",
+    //   href: "#",
+    //   icon: (
+    //     <IconBox>
+    //       <User size={20} />
+    //     </IconBox>
+    //   ),
+    // },
   ];
 
   return (
