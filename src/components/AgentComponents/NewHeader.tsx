@@ -123,7 +123,7 @@ export default function PikooNavbar() {
             <HoverDropdown
               label="For Creators"
               items={[
-                // { label: "Description Generator", href: "/video-to-interactive" },
+                 { label: "Quiz Generator", href: "/ai-quiz-generator" },
                 { label: "Hooks Finder", href: "/ai-hooks-finder" },
               ]}
             />

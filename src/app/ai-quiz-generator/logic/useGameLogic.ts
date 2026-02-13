@@ -23,15 +23,21 @@ export interface ChatSession {
   deployedUrl?: string;
 }
 
-const SESSIONS_KEY = "pikooSessions";
-const ACTIVE_SESSION_KEY = "pikooActiveSessionId";
+/**
+ * 🔥 IMPORTANT:
+ * Unique storage keys for THIS tool only
+ * This prevents session mixing with other tools.
+ */
+const SESSIONS_KEY = "pikooQuizSessions";
+const ACTIVE_SESSION_KEY = "pikooQuizActiveSessionId";
 
 export function createDefaultSession(): ChatSession {
   const id = Date.now().toString();
   const uuid = nanoid(8);
+
   return {
     id,
-    title: "New Game Project",
+    title: "New Quiz",
     messages: [],
     generatedHtml: null,
     generatedConfig: null,
@@ -44,7 +50,7 @@ export function createDefaultSession(): ChatSession {
 
 export function makeTitleFromPrompt(prompt: string): string {
   const trimmed = prompt.trim();
-  if (!trimmed) return "New Game Project";
+  if (!trimmed) return "New Quiz";
   const slice = trimmed.slice(0, 40);
   return trimmed.length > 40 ? slice + "..." : slice;
 }
@@ -58,14 +64,17 @@ export function useGameLogic() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const chatTextareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId);
+
   const hasStarted =
     !!activeSession?.messages?.length &&
     activeSession.messages.some((m) => m.role === "user");
+
   const messages: Message[] = activeSession?.messages ?? [];
   const generatedHtml = activeSession?.generatedHtml ?? null;
   const generatedConfig = activeSession?.generatedConfig ?? null;
@@ -73,8 +82,10 @@ export function useGameLogic() {
 
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [filteredSessions, setFilteredSessions] = useState<ChatSession[]>([]);
-  const [isSearching, setIsSearching] = useState<boolean>(false);
 
+  /* =========================
+     SEARCH FILTER
+  ========================== */
   useEffect(() => {
     if (!searchQuery.trim()) {
       setFilteredSessions(sessions);
@@ -91,18 +102,24 @@ export function useGameLogic() {
     setFilteredSessions(filtered);
   }, [searchQuery, sessions]);
 
+  /* =========================
+     LOAD FROM LOCAL STORAGE
+  ========================== */
   useEffect(() => {
     setIsMounted(true);
+
     try {
       const saved = localStorage.getItem(SESSIONS_KEY);
       const active = localStorage.getItem(ACTIVE_SESSION_KEY);
 
       if (saved) {
         const parsed: ChatSession[] = JSON.parse(saved);
+
         const updatedParsed = parsed.map((s) => ({
           ...s,
           uuid: s.uuid || nanoid(8),
         }));
+
         setSessions(updatedParsed);
         setActiveSessionId(active || updatedParsed[0]?.id || null);
       } else {
@@ -118,22 +135,26 @@ export function useGameLogic() {
     }
   }, []);
 
+  /* =========================
+     SAVE TO LOCAL STORAGE
+  ========================== */
   useEffect(() => {
-    if (isMounted) {
-      const validSessions = sessions.filter((s) =>
-        s.messages.some((m) => m.role === "user")
-      );
+    if (!isMounted) return;
 
-      if (validSessions.length > 0) {
-        localStorage.setItem(SESSIONS_KEY, JSON.stringify(validSessions));
-      }
+    const validSessions = sessions.filter((s) =>
+      s.messages.some((m) => m.role === "user")
+    );
 
-      if (activeSessionId) {
-        localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
-      }
+    localStorage.setItem(SESSIONS_KEY, JSON.stringify(validSessions));
+
+    if (activeSessionId) {
+      localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
     }
   }, [sessions, activeSessionId, isMounted]);
 
+  /* =========================
+     AUTO RESIZE TEXTAREA
+  ========================== */
   useEffect(() => {
     const resizeTextarea = (textarea: HTMLTextAreaElement | null) => {
       if (textarea) {
@@ -141,16 +162,25 @@ export function useGameLogic() {
         textarea.style.height = `${textarea.scrollHeight}px`;
       }
     };
+
     resizeTextarea(textareaRef.current);
     resizeTextarea(chatTextareaRef.current);
   }, [input]);
 
+  /* =========================
+     AUTO SCROLL
+  ========================== */
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, activeSessionId]);
 
+  /* =========================
+     CREATE NEW SESSION
+  ========================== */
   const createNewSession = () => {
-    const currentIsEmpty = activeSession?.messages.every((m) => m.role !== "user");
+    const currentIsEmpty = activeSession?.messages.every(
+      (m) => m.role !== "user"
+    );
 
     if (currentIsEmpty) {
       setInput("");
@@ -178,33 +208,59 @@ export function useGameLogic() {
     url?: string;
   }
 
+  /* =========================
+     HANDLE SUBMIT
+  ========================== */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading || !activeSessionId) return;
 
+    
+    if (activeSession?.deployedUrl) {
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === activeSessionId
+            ? {
+                ...s,
+                messages: [
+                  ...s.messages,
+                  {
+                    role: "ai",
+                    content:
+                      "Your quiz is already generated. Please start a new session to create a different quiz.",
+                  },
+                ],
+                updatedAt: Date.now(),
+              }
+            : s
+        )
+      );
+      setInput("");
+      return;
+    }
+
     const sessionId = activeSessionId;
-    const currentSession =
-      sessions.find((s) => s.id === sessionId) || activeSession;
+    const currentSession = sessions.find((s) => s.id === sessionId);
     if (!currentSession) return;
 
     const userMessage: Message = { role: "user", content: input };
-    const previousMessages = currentSession.messages || [];
-    const updatedMessages = [...previousMessages, userMessage];
+
+    const updatedMessages = [...currentSession.messages, userMessage];
 
     setSessions((prev) =>
-      prev.map((s) => {
-        if (s.id !== sessionId) return s;
-        const hadUserBefore =
-          s.messages.filter((m) => m.role === "user").length > 0;
-        const newTitle = hadUserBefore ? s.title : makeTitleFromPrompt(input);
-
-        return {
-          ...s,
-          title: newTitle,
-          messages: updatedMessages,
-          updatedAt: Date.now(),
-        };
-      })
+      prev.map((s) =>
+        s.id === sessionId
+          ? {
+              ...s,
+              title:
+                s.messages.filter((m) => m.role === "user").length === 0
+                  ? makeTitleFromPrompt(input)
+                  : s.title,
+              messages: updatedMessages,
+              updatedAt: Date.now(),
+            }
+          : s
+      )
     );
 
     setInput("");
@@ -214,47 +270,17 @@ export function useGameLogic() {
       const endpoint =
         "https://backend.pikoo.ai/api/quiz/from-transcript/";
 
-      // ✅ ONLY CHANGE IS HERE
       const { data } = await axiosInstance.post<GameApiResponse>(endpoint, {
         input_as_text: userMessage.content,
-        edit_mode: currentSession.editMode,
-        uuid: currentSession.uuid,
       });
 
-      const html = data.html;
-      const config = data.config;
-      const details = data.details;
       const url = data.url;
 
-      let shareUrl: string | undefined = undefined;
+      let shareUrl: string | undefined;
+
       if (url) {
         const parsed = new URL(url);
         shareUrl = `https://pikoo.ai/g${parsed.pathname}`;
-      }
-
-      const isFirstHtml =
-        !currentSession.generatedHtml && html.trim() !== "";
-
-      const newMessages = [...updatedMessages];
-
-      if (html.trim() === "" && config.trim() === "") {
-        const aiContent =
-          details.trim() !== ""
-            ? details
-            : "The backend did not return any response.";
-        newMessages.push({ role: "ai", content: aiContent });
-      } else {
-        if (details.trim() !== "")
-          newMessages.push({ role: "ai", content: details });
-
-        let aiReplyContent =
-          "Your game has been generated/updated. Scroll down to play it in the preview below. 🎮👇";
-
-        if (shareUrl) {
-          aiReplyContent = `Your game has been generated/updated and deployed! Share it here: ${shareUrl}. Scroll down to play it in the preview below. 🎮👇`;
-        }
-
-        newMessages.push({ role: "ai", content: aiReplyContent });
       }
 
       setSessions((prev) =>
@@ -262,13 +288,7 @@ export function useGameLogic() {
           s.id === sessionId
             ? {
                 ...s,
-                messages: newMessages,
-                generatedHtml:
-                  html.trim() !== "" ? html : s.generatedHtml,
-                generatedConfig:
-                  config.trim() !== "" ? config : s.generatedConfig,
                 deployedUrl: shareUrl || s.deployedUrl,
-                editMode: isFirstHtml ? true : s.editMode,
                 updatedAt: Date.now(),
               }
             : s
@@ -279,7 +299,8 @@ export function useGameLogic() {
       const errBody = err?.response?.data;
 
       let errorContent =
-        "Error: Failed to connect to the game generator backend.";
+        "Error: Failed to connect to the quiz generator backend.";
+
       if (errBody?.raw) errorContent = errBody.raw;
       else if (errBody?.details) errorContent = errBody.details;
       else if (typeof errBody === "string") errorContent = errBody;
