@@ -153,8 +153,8 @@ export default function GeneratorCenter({
           onSubmit={handleSubmit}
           isLoading={isLoading}
           title="Hooks Finder"
-          subtitle="Turn your video idea into scroll-stopping hooks — fast."
-          placeholder="Describe your TikTok idea, niche, vibe or paste a draft script"
+          subtitle="Write your script or idea of an Instagram Reel, TikTok, or a YouTube Short. Pikoo’s Hooks Finder will find 5 great hooks that you can use and with examples of videos that got millions of views using those hooks."
+          placeholder="What video are you planning?"
         />
       ) : (
         <>
