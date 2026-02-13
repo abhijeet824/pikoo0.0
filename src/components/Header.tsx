@@ -1,8 +1,10 @@
+//components/Header.tsx
+
 "use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/hooks/useAuth";
 import AuthModal from "./AuthModal";
 import { usePathname } from "next/navigation";
 import { Gamepad2, Sparkles, ArrowUpRight } from "lucide-react";
@@ -112,7 +114,7 @@ const Header: React.FC = () => {
               <button className="relative group flex items-center gap-3 bg-black text-white px-6 py-2.5 rounded-full border border-white/10 overflow-hidden transition-all duration-300 active:scale-95 shadow-xl">
                 
                 {/* Minimalist Shimmer Effect */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-[shimmer_2s_infinite] pointer-events-none" />
+                <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-[shimmer_2s_infinite] pointer-events-none" />
                 
                 {/* Icon Container - Matches Floating Button */}
                 <div className="flex items-center justify-center w-6 h-6 bg-white/10 rounded-lg group-hover:bg-white/20 transition-colors">

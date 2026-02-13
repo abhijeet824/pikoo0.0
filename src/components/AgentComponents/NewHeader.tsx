@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, User } from "lucide-react";
+import { ChevronDown, Menu, User, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
 type MenuItem = { label: string; href: string };
 
@@ -55,7 +56,7 @@ function HoverDropdown({ label, items }: { label: string; items: MenuItem[] }) {
           open ? "block" : "hidden"
         }`}
       >
-        <div className="w-[280px] px-2 py-3 bg-[#F5F5F5] shadow-[0px_8px_24px_rgba(0,0,0,0.12)] rounded-[10px] outline outline-[0.04px] outline-[#404040] flex flex-col gap-2">
+        <div className="w-[280px] px-2 py-3 bg-[#F5F5F5] shadow-[0px_8px_24px_rgba(0,0,0,0.12)] rounded-[10px] outline  outline-[#404040] flex flex-col gap-2">
           {items.map((it) => (
             <Link
               key={it.label}
@@ -72,8 +73,81 @@ function HoverDropdown({ label, items }: { label: string; items: MenuItem[] }) {
   );
 }
 
+function UserMenu() {
+  const { user, isAuthenticated, signOutUser } = useAuth();
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef<number | null>(null);
+
+  const openNow = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+
+  const closeSoon = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(false), 120);
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <Link
+        href="/login"
+        className="bg-black text-white px-6 py-2 rounded-lg font-medium hover:bg-gray-900 transition"
+      >
+        Sign Up
+      </Link>
+    );
+  }
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={openNow}
+      onMouseLeave={closeSoon}
+      onFocus={openNow}
+      onBlur={closeSoon}
+    >
+      <button
+        className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-lg transition"
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <User size={18} className="text-gray-700" />
+        <span className="text-sm font-medium text-gray-700 max-w-[150px] truncate">
+          {user?.displayName || user?.email || "User"}
+        </span>
+      </button>
+
+      <div
+        className={`absolute right-0 top-full z-50 pt-2 ${
+          open ? "block" : "hidden"
+        }`}
+      >
+        <div className="w-[200px] px-2 py-3 bg-[#F5F5F5] shadow-[0px_8px_24px_rgba(0,0,0,0.12)] rounded-[10px] outline  outline-[#404040] flex flex-col gap-2">
+          <div className="px-3 py-2 text-xs text-gray-500 border-b border-gray-300">
+            {user?.email}
+          </div>
+          <button
+            onClick={() => {
+              signOutUser();
+              setOpen(false);
+            }}
+            className="flex items-center gap-2 px-3 py-2 rounded-md text-[#404040] hover:bg-white/70 transition text-left"
+          >
+            <LogOut size={16} />
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function PikooNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, isAuthenticated, signOutUser } = useAuth();
 
   // Close mobile menu on resize to desktop
   useEffect(() => {
@@ -97,7 +171,7 @@ export default function PikooNavbar() {
   const closeMobile = () => setMobileOpen(false);
 
   return (
-    <header className="sticky top-0 z-[50] bg-white">
+    <header className="sticky top-0 z-50 bg-white">
 
    
       {/* Desktop (lg+) layout aligns with Sidebar column */}
@@ -137,12 +211,8 @@ export default function PikooNavbar() {
               ]}
             />
 
-            <Link
-              href="/login"
-              className="bg-black text-white px-6 py-2 rounded-lg font-medium hover:bg-gray-900 transition"
-            >
-              Sign Up
-            </Link>
+            {/* User Menu with Sign Up / User Info */}
+            <UserMenu />
           </nav>
         </div>
       </div>
@@ -150,7 +220,7 @@ export default function PikooNavbar() {
       {/* Mobile / Tablet */}
       <div className="lg:hidden">
         {/* Top bar: left hamburger (always), center Pikoo, right profile */}
-        <div className="h-14 px-3 flex items-center bg-white relative z-[70]">
+        <div className="h-14 px-3 flex items-center bg-white relative z-70">
           {/* Left */}
           <button
             type="button"
@@ -170,22 +240,29 @@ export default function PikooNavbar() {
             </Link>
           </div>
 
-          {/* Right */}
-        
-          <Link
-            href="/login"
-            className="p-2 rounded-md bg-black"
-            aria-label="Profile"
-          >
-            <User size={22} className="text-white" />
-          </Link>
-
-
+          {/* Right - User Icon */}
+          {isAuthenticated ? (
+            <button
+              className="p-2 rounded-md bg-black"
+              aria-label="User menu"
+              onClick={() => {/* Could open a mobile user menu */}}
+            >
+              <User size={22} className="text-white" />
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="p-2 rounded-md bg-black"
+              aria-label="Sign in"
+            >
+              <User size={22} className="text-white" />
+            </Link>
+          )}
         </div>
 
         {/* Drawer overlay */}
         <div
-          className={`fixed inset-0 z-[60] lg:hidden ${
+          className={`fixed inset-0 z-60 lg:hidden ${
             mobileOpen ? "pointer-events-auto" : "pointer-events-none"
           }`}
           aria-hidden={!mobileOpen}
@@ -277,7 +354,17 @@ export default function PikooNavbar() {
               </div>
 
               {/* Bottom pinned section */}
-              <div className="mt-auto pt-4  flex flex-col gap-2">
+              <div className="mt-auto pt-4 flex flex-col gap-2">
+                {/* User Info if authenticated */}
+                {isAuthenticated && user && (
+                  <div className="px-3 py-2 bg-white/50 rounded-lg mb-2">
+                    <div className="text-xs text-gray-500">Signed in as</div>
+                    <div className="text-sm font-medium text-gray-900 truncate">
+                      {user.email}
+                    </div>
+                  </div>
+                )}
+
                 <Link
                   className="pt-5 pb-1 font-semibold text-gray-900"
                   href="/book"
@@ -293,14 +380,27 @@ export default function PikooNavbar() {
                   Explore
                 </Link>
 
-                {/* Optional */}
-                {/* <Link
-                  href="/login"
-                  onClick={closeMobile}
-                  className="mt-2 bg-black text-white px-6 py-2 rounded-lg font-medium hover:bg-gray-900 transition inline-flex justify-center"
-                >
-                  Sign Up
-                </Link> */}
+                {/* Sign Out button if authenticated */}
+                {isAuthenticated ? (
+                  <button
+                    onClick={() => {
+                      signOutUser();
+                      closeMobile();
+                    }}
+                    className="mt-2 bg-gray-200 text-gray-900 px-6 py-2 rounded-lg font-medium hover:bg-gray-300 transition inline-flex items-center justify-center gap-2"
+                  >
+                    <LogOut size={16} />
+                    Sign Out
+                  </button>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={closeMobile}
+                    className="mt-2 bg-black text-white px-6 py-2 rounded-lg font-medium hover:bg-gray-900 transition inline-flex justify-center"
+                  >
+                    Sign Up
+                  </Link>
+                )}
               </div>
             </nav>
           </aside>
