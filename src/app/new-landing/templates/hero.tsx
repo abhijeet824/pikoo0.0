@@ -37,7 +37,7 @@ export default function HeroSection({
     items-center
     justify-center
     gap-3
-    rounded-[12px]
+    rounded-xl
     border
     border-black
     bg-black
