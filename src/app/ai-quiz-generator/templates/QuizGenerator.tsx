@@ -70,10 +70,9 @@ export default function GeneratorCenter({
           setInput={setInput}
           onSubmit={handleSubmit}
           isLoading={isLoading}
-          title="Game Generator"
-          subtitle="Write your idea of a simple, single player, 2D game. Answer a few simple
-      questions. And your playable shareable game will be ready in minutes."
-          placeholder="What game do you want to make?"
+          title="Quiz Generator"
+          subtitle="Write your detailed video script or your blog details and your quiz is ready"
+          placeholder="What Quiz do you want to make?"
         />
 
 
@@ -90,7 +89,7 @@ export default function GeneratorCenter({
                     className={`flex ${isUser ? "justify-end" : "justify-start"}`}
                   >
                     {isUser ? (
-                      // ✅ USER (black bubble)
+                     
                       <div
                         className={[
                           "w-fit",

@@ -2,7 +2,7 @@
 
 import NewHeader from "@/components/AgentComponents/NewHeader";
 import Sidebar from "@/components/AgentComponents/Sidebar";
-import GeneratorCenter from "./templates/GameGenerator";
+import GeneratorCenter from "./templates/QuizGenerator";
 import { useGameLogic } from "./logic/useGameLogic";
 
 export default function Home() {
