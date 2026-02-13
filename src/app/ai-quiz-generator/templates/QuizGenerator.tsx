@@ -70,9 +70,9 @@ export default function GeneratorCenter({
           setInput={setInput}
           onSubmit={handleSubmit}
           isLoading={isLoading}
-          title="Quiz Generator"
-          subtitle="Write your detailed video script or your blog details and your quiz is ready"
-          placeholder="What Quiz do you want to make?"
+          title="Quiz Maker"
+          subtitle="Write your blog, script, story, idea or content of a video. Pikoo’s Quiz Maker will create a simple quiz that will complement your content very well."
+          placeholder="What video are you planning?"
         />
 
 
