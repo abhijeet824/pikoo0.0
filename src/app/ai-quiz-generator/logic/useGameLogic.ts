@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { nanoid } from "nanoid";
-import axiosInstance from "@/lib/axiosInstance"; // ✅ interceptor instance
+import axiosInstance from "@/lib/axiosInstance";
 
 export interface Message {
   role: "user" | "ai";
@@ -183,7 +183,8 @@ export function useGameLogic() {
     if (!input.trim() || isLoading || !activeSessionId) return;
 
     const sessionId = activeSessionId;
-    const currentSession = sessions.find((s) => s.id === sessionId) || activeSession;
+    const currentSession =
+      sessions.find((s) => s.id === sessionId) || activeSession;
     if (!currentSession) return;
 
     const userMessage: Message = { role: "user", content: input };
@@ -193,7 +194,8 @@ export function useGameLogic() {
     setSessions((prev) =>
       prev.map((s) => {
         if (s.id !== sessionId) return s;
-        const hadUserBefore = s.messages.filter((m) => m.role === "user").length > 0;
+        const hadUserBefore =
+          s.messages.filter((m) => m.role === "user").length > 0;
         const newTitle = hadUserBefore ? s.title : makeTitleFromPrompt(input);
 
         return {
@@ -209,49 +211,12 @@ export function useGameLogic() {
     setIsLoading(true);
 
     try {
-     
-      // const endpoint =
-      //   (process.env.NEXT_PUBLIC_GAME_API_URL &&
-      //     new URL(process.env.NEXT_PUBLIC_GAME_API_URL).pathname) ||
-      //   "/game-html/";
+      const endpoint =
+        "https://backend.pikoo.ai/api/quiz/from-transcript/";
 
-        const endpoint = "https://backend.pikoo.ai/api/quiz/from-transcript/";
-      let apiMessages: { role: string; content: string }[];
-
-      if (currentSession.editMode && currentSession.generatedHtml) {
-        const generationMsgIndex = updatedMessages.findIndex(
-          (msg) =>
-            msg.role === "ai" &&
-            msg.content.startsWith("Your game has been generated/updated. Scroll down")
-        );
-
-        const startIndex =
-          generationMsgIndex !== -1 ? generationMsgIndex : updatedMessages.length - 10;
-
-        const recentMessages = updatedMessages.slice(Math.max(0, startIndex));
-
-        apiMessages = [
-          {
-            role: "assistant",
-            content: `CURRENT GAME CODE (full index.html):\n\n${currentSession.generatedHtml.trim()}\n\nCURRENT CONFIG (full config.json):\n\n${
-              currentSession.generatedConfig?.trim() ?? ""
-            }`,
-          },
-          ...recentMessages.map((m) => ({
-            role: m.role === "user" ? "user" : "assistant",
-            content: m.content,
-          })),
-        ];
-      } else {
-        apiMessages = updatedMessages.map((m) => ({
-          role: m.role === "user" ? "user" : "assistant",
-          content: m.content,
-        }));
-      }
-
-      //  Axios call (interceptor adds x-firebase-uid automatically)
+      // ✅ ONLY CHANGE IS HERE
       const { data } = await axiosInstance.post<GameApiResponse>(endpoint, {
-        messages: apiMessages,
+        input_as_text: userMessage.content,
         edit_mode: currentSession.editMode,
         uuid: currentSession.uuid,
       });
@@ -267,21 +232,28 @@ export function useGameLogic() {
         shareUrl = `https://pikoo.ai/g${parsed.pathname}`;
       }
 
-      const isFirstHtml = !currentSession.generatedHtml && html.trim() !== "";
+      const isFirstHtml =
+        !currentSession.generatedHtml && html.trim() !== "";
 
       const newMessages = [...updatedMessages];
+
       if (html.trim() === "" && config.trim() === "") {
         const aiContent =
-          details.trim() !== "" ? details : "The backend did not return any response.";
+          details.trim() !== ""
+            ? details
+            : "The backend did not return any response.";
         newMessages.push({ role: "ai", content: aiContent });
       } else {
-        if (details.trim() !== "") newMessages.push({ role: "ai", content: details });
+        if (details.trim() !== "")
+          newMessages.push({ role: "ai", content: details });
 
         let aiReplyContent =
           "Your game has been generated/updated. Scroll down to play it in the preview below. 🎮👇";
+
         if (shareUrl) {
           aiReplyContent = `Your game has been generated/updated and deployed! Share it here: ${shareUrl}. Scroll down to play it in the preview below. 🎮👇`;
         }
+
         newMessages.push({ role: "ai", content: aiReplyContent });
       }
 
@@ -291,8 +263,10 @@ export function useGameLogic() {
             ? {
                 ...s,
                 messages: newMessages,
-                generatedHtml: html.trim() !== "" ? html : s.generatedHtml,
-                generatedConfig: config.trim() !== "" ? config : s.generatedConfig,
+                generatedHtml:
+                  html.trim() !== "" ? html : s.generatedHtml,
+                generatedConfig:
+                  config.trim() !== "" ? config : s.generatedConfig,
                 deployedUrl: shareUrl || s.deployedUrl,
                 editMode: isFirstHtml ? true : s.editMode,
                 updatedAt: Date.now(),
@@ -301,11 +275,11 @@ export function useGameLogic() {
         )
       );
     } catch (err: any) {
-      // Axios error shape
       const status = err?.response?.status;
       const errBody = err?.response?.data;
 
-      let errorContent = "Error: Failed to connect to the game generator backend.";
+      let errorContent =
+        "Error: Failed to connect to the game generator backend.";
       if (errBody?.raw) errorContent = errBody.raw;
       else if (errBody?.details) errorContent = errBody.details;
       else if (typeof errBody === "string") errorContent = errBody;
@@ -316,7 +290,10 @@ export function useGameLogic() {
           s.id === sessionId
             ? {
                 ...s,
-                messages: [...s.messages, { role: "ai", content: errorContent }],
+                messages: [
+                  ...s.messages,
+                  { role: "ai", content: errorContent },
+                ],
                 updatedAt: Date.now(),
               }
             : s
