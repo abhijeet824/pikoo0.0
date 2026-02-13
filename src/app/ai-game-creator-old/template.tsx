@@ -27,7 +27,7 @@ import type { Components } from "react-markdown";
 import Header from "@/components/Header";
 import { useGameLogic } from "./logic/useGameLogic";
 import SidebarContent from "./templates/Sidebar";
-import { useAuth } from '@/contexts/AuthContext';
+
 import { BundleExport } from "./templates/BundleExports";
 
 export default function App() {

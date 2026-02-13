@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Plus, Search, X, MessageSquare, LogOut, LogIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useAuth } from '@/contexts/AuthContext'; 
+
 import { useRouter } from 'next/navigation';
 
 interface SidebarContentProps {
