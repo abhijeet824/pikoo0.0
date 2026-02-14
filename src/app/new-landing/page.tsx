@@ -10,7 +10,7 @@ import NewFooter from "@/components/AgentComponents/NewFooter";
 export default function HomePage() {
     return (
         <>
-            <NewHeader />
+            
 
             <Hero />
 
