@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import NewHeader from "@/components/AgentComponents/NewHeader";
+import NewHeader from "@/components/AgentComponents/AgentHeader";
 import Sidebar from "@/components/AgentComponents/Sidebar";
 import GeneratorCenter from "./templates/GameGenerator";
 import { useGameLogic } from "./logic/useGameLogic";

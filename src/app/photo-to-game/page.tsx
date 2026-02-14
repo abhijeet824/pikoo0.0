@@ -16,7 +16,8 @@ import {
 } from "lucide-react";
 
 import { uploadToS3Action } from "./upload";
-import NewHeader from "@/components/AgentComponents/NewHeader";
+
+import HomeHeader from "@/components/AgentComponents/Header";
 
 const INTERNAL_SIZE = 512;
 const MIN_CELL = 2; 
@@ -196,7 +197,7 @@ export default function DotRevealPage() {
 
   return (
     <div className="bg-white min-h-screen text-black font-sans selection:bg-black selection:text-white flex flex-col">
-      <NewHeader />
+      <HomeHeader />
       <main className="flex-grow max-w-4xl mx-auto px-6 pt-24 pb-12 w-full flex flex-col items-center">
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-100 mb-4">
