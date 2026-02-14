@@ -1,6 +1,6 @@
 "use client";
 
-import NewHeader from "@/components/AgentComponents/NewHeader";
+import NewHeader from "@/components/AgentComponents/AgentHeader";
 
 import GeneratorCenter from "./templates/HooksFinder";
 import { useHooksLogic } from "./logic/useHooksLogic";

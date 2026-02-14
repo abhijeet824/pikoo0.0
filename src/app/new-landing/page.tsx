@@ -1,6 +1,6 @@
 "use client";
 
-import NewHeader from "@/components/AgentComponents/NewHeader";
+import NewHeader from "@/components/AgentComponents/AgentHeader";
 import FAQs from "./templates/faqs";
 import ToolsSection from "./templates/tools";
 import Hero from "./templates/hero";
