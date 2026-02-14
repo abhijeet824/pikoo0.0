@@ -1,7 +1,9 @@
+//components/AuthModal.tsx
+
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/hooks/useAuth';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -26,7 +28,7 @@ export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClos
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-hidden">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 overflow-hidden">
           {/* Backdrop with dark overlay for focus */}
           <motion.div 
             initial={{ opacity: 0 }} 
@@ -95,7 +97,7 @@ export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClos
 
 
           <p className="text-gray-500 mb-5 mt-5 text-sm">
-            Before using this app, you can review Pikoo AI’s{" "}
+            Before using this app, you can review Pikoo AI's{" "}
             <a
               href="privacy-policy"
               target="_blank"

@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { Inter, Martian_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import { AuthProvider } from "@/contexts/AuthContext";
+import AuthInitializer from "@/components/AuthInitializer";
 
 import FloatingGenerateButton from "@/components/FloatingButton";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
 const martianMono = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "700", "800"],
   display: "swap",
 });
 
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   },
   title: "Make Your Own AI Game Generated From Text for Free with Pikoo.ai",
   description:
-    "Create your own game for free with Pikoo.ai. Turn text into playable games instantly using our powerful AI game generator. No coding required — it’s easy, fast, and fun.",
+    "Create your own game for free with Pikoo.ai. Turn text into playable games instantly using our powerful AI game generator. No coding required — it's easy, fast, and fun.",
 };
 
 const organizationSchema = {
@@ -83,13 +83,13 @@ export default function RootLayout({
       </head>
 
       <body className={martianMono.className}>
-        <AuthProvider>
-          
-          {children}
+        {/* Initialize Firebase auth listener */}
+        <AuthInitializer />
+        
+        {children}
 
-          {/* 2. Place it here so it's on every page */}
+        {/* 2. Place it here so it's on every page */}
       
-        </AuthProvider>
         <Script
           src="https://cdn.platform.openai.com/deployments/chatkit/chatkit.js"
           strategy="afterInteractive"

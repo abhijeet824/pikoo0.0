@@ -1,12 +1,16 @@
+//components/SidebarProfile.tsx
+
 'use client';
 
 import { useState } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/hooks/useAuth';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function SidebarProfile() {
   const { user, signOutUser } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  console.log('SidebarProfile: user =', user);
 
   if (!user) return null;
 
@@ -31,13 +35,16 @@ export default function SidebarProfile() {
               My Profile
             </button>
             
-            <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 rounded-2xl transition-colors text-blue-600">
+            <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-blue-600 hover:bg-slate-50 rounded-2xl transition-colors text-blue-600">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
               Upgrade Plan
             </button>
 
             <button 
-              onClick={() => signOutUser()}
+              onClick={() => {
+                signOutUser();
+                setIsMenuOpen(false);
+              }}
               className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-red-500 hover:bg-red-50 rounded-2xl transition-colors mt-1"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>

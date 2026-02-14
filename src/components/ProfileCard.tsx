@@ -1,12 +1,17 @@
+//components/ProfileCard.tsx
+
 'use client';
 
-import { useAuth } from '@/contexts/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function ProfileCard() {
   const { user, signOutUser, loading } = useAuth();
   const router = useRouter();
+
+  console.log('ProfileCard: user =', user);
+  console.log('ProfileCard: loading =', loading);
 
   // 1. While the app is checking the cookie/Firebase session
   if (loading) {
@@ -25,10 +30,10 @@ export default function ProfileCard() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="bg-white/70 backdrop-blur-2xl border border-slate-200/60 p-3 pr-4 rounded-[1.5rem] shadow-sm flex items-center gap-3"
+            className="bg-white/70 backdrop-blur-2xl border border-slate-200/60 p-3 pr-4 rounded-3xl shadow-sm flex items-center gap-3"
           >
             <div className="relative w-10 h-10">
-              <div className="absolute -inset-0.5 bg-gradient-to-tr from-blue-600 to-purple-500 rounded-full opacity-40 blur-[1px]"></div>
+              <div className="absolute -inset-0.5 bg-linear-to-tr from-blue-600 to-purple-500 rounded-full opacity-40 blur-[1px]"></div>
               <img 
                 src={user.photoURL || ''} 
                 alt="Profile" 
