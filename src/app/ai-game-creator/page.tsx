@@ -1,11 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import NewHeader from "@/components/AgentComponents/NewHeader";
 import Sidebar from "@/components/AgentComponents/Sidebar";
 import GeneratorCenter from "./templates/GameGenerator";
 import { useGameLogic } from "./logic/useGameLogic";
 
 export default function Home() {
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
   const {
     // sidebar
     sessions,
@@ -43,19 +46,23 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white">
-      <NewHeader />
+      {/* Header */}
+      <NewHeader setMobileSidebarOpen={setMobileSidebarOpen} />
 
       <div className="flex">
+        {/* Sidebar */}
         <Sidebar
+          mobileOpen={mobileSidebarOpen}
+          setMobileOpen={setMobileSidebarOpen}
           createNewSession={createNewSession}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
-          sessions={sessions}
           filteredSessions={filteredSessions}
           activeSessionId={activeSessionId}
           selectSession={selectSession}
         />
 
+        {/* Main Content */}
         <GeneratorCenter
           input={input}
           setInput={setInput}

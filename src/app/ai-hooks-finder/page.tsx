@@ -5,8 +5,13 @@ import NewHeader from "@/components/AgentComponents/NewHeader";
 import GeneratorCenter from "./templates/HooksFinder";
 import { useHooksLogic } from "./logic/useHooksLogic";
 import Sidebar from "@/components/AgentComponents/Sidebar";
+import { useState } from "react";
 
 export default function Home() {
+
+      const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  
+  
   const {
     // sidebar
     sessions,
@@ -41,14 +46,16 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white">
-      <NewHeader />
+      <NewHeader setMobileSidebarOpen={setMobileSidebarOpen} />
 
       <div className="flex">
         <Sidebar
+         mobileOpen={mobileSidebarOpen}
+          setMobileOpen={setMobileSidebarOpen}
           createNewSession={createNewSession}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
-          sessions={sessions}
+          
           filteredSessions={filteredSessions}
           activeSessionId={activeSessionId}
           selectSession={selectSession}
