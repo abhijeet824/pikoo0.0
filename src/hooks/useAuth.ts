@@ -5,11 +5,43 @@ import { useAuthStore } from '@/store/authStore';
 import { auth } from '@/lib/firebase';
 import { signInWithPopup, signOut as firebaseSignOut, GoogleAuthProvider } from 'firebase/auth';
 import { initializeTokenExpiry, startTokenRefreshTimer, stopTokenRefreshTimer } from '@/lib/authUtils';
+import axiosInstance from '@/lib/axiosInstance'; // Add this import
 
 export function useAuth() {
   const { user, isAuthenticated, loading } = useAuthStore();
   const setUser = useAuthStore((state) => state.setUser);
   const signOutStore = useAuthStore((state) => state.signOut);
+
+  /**
+   * Send user data to backend after Google sign-in
+   */
+  const sendGoogleSignInToBackend = async (user: any) => {
+    try {
+      // Get IP address
+      let ipAddress = "unknown";
+      try {
+        const ipResponse = await fetch("https://api.ipify.org?format=json");
+        const ipData = await ipResponse.json();
+        ipAddress = ipData.ip;
+      } catch (ipError) {
+        console.error("Failed to fetch IP:", ipError);
+      }
+
+      // Send to backend
+      await axiosInstance.post("/signin-google/", {
+        firebase_uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        photoURL: user.photoURL,
+        ip_address: ipAddress,
+      });
+      
+      console.log("useAuth: User info sent to backend successfully");
+    } catch (error) {
+      console.error("useAuth: Failed to send user info to backend:", error);
+      // Don't throw - allow sign-in to continue even if backend fails
+    }
+  };
 
   /**
    * Sign in with Google
@@ -30,6 +62,12 @@ export function useAuth() {
       
       // Update Zustand store
       setUser(result.user);
+      
+      // ✅ ADD THIS: Send user data to backend (async, non-blocking)
+      sendGoogleSignInToBackend(result.user)
+        .catch((err) => {
+          console.error("useAuth: Backend sync failed but continuing:", err);
+        });
       
       return result.user;
       
