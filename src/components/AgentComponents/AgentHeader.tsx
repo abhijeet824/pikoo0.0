@@ -178,6 +178,8 @@ export default function PikooNavbar({
               items={[
                 { label: "Quiz Generator", href: "/ai-quiz-generator" },
                 { label: "Hooks Finder", href: "/ai-hooks-finder" },
+                { label: "Explainer Maker", href: "/ai-explainer-maker" },
+
               ]}
             />
 
