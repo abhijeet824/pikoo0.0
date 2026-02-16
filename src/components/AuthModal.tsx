@@ -1,25 +1,63 @@
-//components/AuthModal.tsx
-
+// components/AuthModal.tsx
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/hooks/useAuth';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import axiosInstance from '@/lib/axiosInstance'; // ✅ Add this import
 
 export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { signInWithGoogle, loading } = useAuth();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const router = useRouter();
+
+  /**
+   * Send user data to backend after Google sign-in
+   */
+  const sendGoogleSignInToBackend = async (user: any) => {
+    try {
+      // Get IP address
+      let ipAddress = "unknown";
+      try {
+        const ipResponse = await fetch("https://api.ipify.org?format=json");
+        const ipData = await ipResponse.json();
+        ipAddress = ipData.ip;
+      } catch (ipError) {
+        console.error("AuthModal: Failed to fetch IP:", ipError);
+      }
+
+      console.log('AuthModal: Sending user data to backend...');
+
+      // Send to backend
+      await axiosInstance.post("/signin-google/", {
+        firebase_uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        photoURL: user.photoURL,
+        ip_address: ipAddress,
+      });
+      
+      console.log("AuthModal: User info sent to backend successfully");
+    } catch (error) {
+      console.error("AuthModal: Failed to send user info to backend:", error);
+      // Don't throw - allow sign-in to continue even if backend fails
+    }
+  };
 
   const handleLogin = async () => {
     setIsLoggingIn(true);
     try {
-      await signInWithGoogle();
+      const user = await signInWithGoogle();
+      
+      // ✅ Send user data to backend after successful login
+      if (user) {
+        sendGoogleSignInToBackend(user).catch((err) => {
+          console.error("AuthModal: Backend sync failed but continuing:", err);
+        });
+      }
+      
       onClose(); // Close modal on success
-      router.push('/ai-game-creator');
     } catch (error) {
-      console.error('Login failed:', error);
+      console.error('AuthModal: Login failed:', error);
     } finally {
       setIsLoggingIn(false);
     }
@@ -28,7 +66,7 @@ export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClos
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 overflow-hidden">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-hidden">
           {/* Backdrop with dark overlay for focus */}
           <motion.div 
             initial={{ opacity: 0 }} 
@@ -95,28 +133,26 @@ export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClos
                 )}
               </button>
 
-
-          <p className="text-gray-500 mb-5 mt-5 text-sm">
-            Before using this app, you can review Pikoo AI's{" "}
-            <a
-              href="privacy-policy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-500 underline hover:text-blue-600"
-            >
-              Privacy Policy
-            </a>{" "}
-            and{" "}
-            <a
-              href="terms-and-services"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-500 underline hover:text-blue-600"
-            >
-              Terms & Services
-            </a>.
-          </p>
-
+              <p className="text-gray-500 mb-5 mt-5 text-sm">
+                Before using this app, you can review Pikoo AI's{" "}
+                <a
+                  href="privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-500 underline hover:text-blue-600"
+                >
+                  Privacy Policy
+                </a>{" "}
+                and{" "}
+                <a
+                  href="terms-and-services"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-500 underline hover:text-blue-600"
+                >
+                  Terms & Services
+                </a>.
+              </p>
 
               <button
                 onClick={onClose}
