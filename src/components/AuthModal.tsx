@@ -154,12 +154,12 @@ export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClos
                 </a>.
               </p>
 
-              <button
+              {/* <button
                 onClick={onClose}
                 className="mt-6 text-xs font-bold text-gray-400 hover:text-black transition-colors uppercase tracking-[0.2em]"
               >
                 Maybe Later
-              </button>
+              </button> */}
             </div>
           </motion.div>
         </div>
