@@ -3,35 +3,35 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
-  // Protected paths - add routes that require authentication
-  const protectedPaths = [
+  // For client-side protected routes, we don't check cookies in middleware
+  // Instead, we let the page load and handle auth checking on the client
+  // This is because Firebase auth state is stored in localStorage, not cookies
+  
+  // Only protect true server-side routes here if needed
+  const serverProtectedPaths = [
     "/dashboard",
     "/protected",
-    "/ai-explainer-maker"
-
   ];
 
-  const isProtectedPath = protectedPaths.some((path) =>
+  const isServerProtectedPath = serverProtectedPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path)
   );
 
-  if (isProtectedPath) {
-    // Check if Firebase auth cookie exists (set by Firebase client SDK)
-    // Firebase stores auth in localStorage, but we can check for session cookie if set
+  if (isServerProtectedPath) {
     const sessionCookie = request.cookies.get("__session")?.value;
 
-    // If no session cookie, redirect to login/home
-    // Note: Client-side Firebase auth will handle most auth checks
-    // This middleware is mainly for SSR/initial page load protection
     if (!sessionCookie) {
       console.log("Middleware: No session cookie, redirecting to home");
-      return NextResponse.redirect(new URL("/login", request.url));
+      return NextResponse.redirect(new URL("/", request.url));
     }
   }
 
+  // ✅ Allow /ai-explainer-maker to pass through
+  // Client-side auth check will handle protection
   return NextResponse.next();
 }
 
 export const config = {
   matcher: ["/dashboard/:path*", "/protected/:path*"],
+  // ✅ Remove /ai-explainer-maker from matcher
 };

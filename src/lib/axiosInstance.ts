@@ -6,7 +6,8 @@ import { getValidToken, refreshUserToken } from '@/lib/authUtils';
 import { useAuthStore } from '@/store/authStore';
 
 const axiosInstance = axios.create({
- baseURL: 'https://backend.pikoo.ai',
+//  baseURL: 'https://backend.pikoo.ai',
+  baseURL:'http://localhost:8000/',
   headers: {
     'Content-Type': 'application/json',
   },
