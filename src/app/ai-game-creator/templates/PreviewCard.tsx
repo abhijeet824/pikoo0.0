@@ -27,7 +27,7 @@ export default function DeployedPreviewCard({
   return (
     <div className="mt-12 space-y-4 animate-in fade-in duration-500">
       <div className="border border-zinc-200 rounded-xl overflow-hidden bg-white shadow-sm">
-        {/* ✅ Figma header converted to Tailwind (responsive, same essence) */}
+       
         <div className="w-full bg-[#F5F5F5] px-2 sm:px-3 py-2 rounded-t-[8px]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             {/* URL */}

@@ -90,7 +90,7 @@ export default function GeneratorCenter({
                     className={`flex ${isUser ? "justify-end" : "justify-start"}`}
                   >
                     {isUser ? (
-                      // ✅ USER (black bubble)
+                      
                       <div
                         className={[
                           "w-fit",
