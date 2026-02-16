@@ -116,7 +116,7 @@ axiosInstance.interceptors.response.use(
           
           // Redirect to home
           if (typeof window !== 'undefined') {
-            window.location.href = '/';
+            window.location.href = '/login';
           }
           
           return Promise.reject(error);
@@ -130,7 +130,7 @@ axiosInstance.interceptors.response.use(
         useAuthStore.getState().signOut();
         
         if (typeof window !== 'undefined') {
-          window.location.href = '/';
+          window.location.href = '/login';
         }
         
         return Promise.reject(refreshError);

@@ -7,7 +7,8 @@ export async function middleware(request: NextRequest) {
   const protectedPaths = [
     "/dashboard",
     "/protected",
-    // "/ai-game-creator", // Uncomment if you want to protect this route
+    "/ai-explainer-maker"
+
   ];
 
   const isProtectedPath = protectedPaths.some((path) =>
@@ -24,7 +25,7 @@ export async function middleware(request: NextRequest) {
     // This middleware is mainly for SSR/initial page load protection
     if (!sessionCookie) {
       console.log("Middleware: No session cookie, redirecting to home");
-      return NextResponse.redirect(new URL("/", request.url));
+      return NextResponse.redirect(new URL("/login", request.url));
     }
   }
 
