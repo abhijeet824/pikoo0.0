@@ -268,7 +268,7 @@ export function useGameLogic() {
 
     try {
       const endpoint =
-        "https://backend.pikoo.ai/api/interactive/from-transcript/";
+        "/api/interactive/from-transcript/";
 
       const { data } = await axiosInstance.post<GameApiResponse>(endpoint, {
         input_as_text: userMessage.content,
