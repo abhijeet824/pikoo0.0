@@ -20,7 +20,7 @@ const FAQS: FAQItemType[] = [
     id: 1,
     question: "What is Pikoo?",
     answer:
-      "Pikoo is an AI-powered platform that turns simple text ideas into fully playable games in seconds. It allows anyone to create, edit, and share games without writing code.",
+      "Pikoo is the result of engineers building great AI products for video and gaming creators. We believe that generative AI models will make things easier for game developers and creators.",
   },
   {
     id: 2,
