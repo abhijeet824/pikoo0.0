@@ -20,10 +20,10 @@ export default function Home() {
       if (!isAuthenticated) {
         setShowAuthModal(true);
       } else {
-        setShowAuthModal(false); // ✅ Close modal when authenticated
+        setShowAuthModal(false); 
       }
     }
-  }, [authLoading, isAuthenticated]); // ✅ Watch both loading and auth state
+  }, [authLoading, isAuthenticated]); 
 
   const {
     // sidebar
