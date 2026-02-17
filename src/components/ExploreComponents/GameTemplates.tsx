@@ -34,7 +34,7 @@ export default function GameTemplatesPage() {
     <div className="bg-neutral-50 min-h-screen text-neutral-900 font-sans">
       <Header />
 
-      <main className="max-w-[1300px] mx-auto px-4 sm:px-6 pt-6 pb-10">
+      <main className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-6 pb-10">
         {loading ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
