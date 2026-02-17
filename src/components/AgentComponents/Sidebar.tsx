@@ -117,15 +117,15 @@ export default function Sidebar({
   ];
 
   const BOTTOM_ITEMS: NavItem[] = [
-    // {
-    //   label: "Explore",
-    //   href: "#",
-    //   icon: (
-    //     <IconBox>
-    //       <Compass size={20} />
-    //     </IconBox>
-    //   ),
-    // },
+    {
+      label: "Explore",
+      href: "/explore",
+      icon: (
+        <IconBox>
+          <Compass size={20} />
+        </IconBox>
+      ),
+    },
     // {
     //   label: "Book a call",
     //   href: "#",

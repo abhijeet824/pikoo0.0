@@ -1,5 +1,6 @@
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+
+import Header from "@/components/AgentComponents/Header";
+import Footer from "@/components/AgentComponents/Footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

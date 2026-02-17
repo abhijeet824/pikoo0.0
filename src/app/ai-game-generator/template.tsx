@@ -1,12 +1,14 @@
 "use client";
 
-import Header from "@/components/Header";
+
 import Image from "next/image";
 import { ChevronDown } from "lucide-react";
-import Footer from "@/components/Footer";
+
 import { useState } from "react";
 import Script from "next/script";
 import type { FAQPage, Question, Answer, WithContext } from "schema-dts";
+import Header from "@/components/AgentComponents/Header";
+import Footer from "@/components/AgentComponents/Footer";
 
 const faqs = [
   {

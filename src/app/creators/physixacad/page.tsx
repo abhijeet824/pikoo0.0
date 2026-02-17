@@ -1,10 +1,11 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+
 import Image from "next/image";
 import type { Metadata } from "next";
 import { LEARNING_SESSIONS, PLAYLIST_DETAILS, CREATOR_DETAILS } from "./const";
 // Import icons from lucide
 import { Instagram, Youtube, Twitter, Linkedin, Globe, ExternalLink } from "lucide-react";
+import Header from "@/components/AgentComponents/Header";
+import Footer from "@/components/AgentComponents/Footer";
 
 export const metadata: Metadata = {
   title: "Interactive Learning - pikoo.ai",

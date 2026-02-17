@@ -60,6 +60,12 @@ export default function Footer() {
               >
                 Contact
               </Link>
+              <Link
+                href="explore"
+                className="text-black text-base font-medium hover:opacity-70 transition"
+              >
+                Explore
+              </Link>
             </div>
 
             {/* Social Icons */}
