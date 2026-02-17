@@ -1,8 +1,9 @@
 // src/app/about-us/page.tsx
 import Image from "next/image";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+
 import type { Metadata } from "next";
+import Header from "@/components/AgentComponents/Header";
+import Footer from "@/components/AgentComponents/Footer";
 
 export const metadata: Metadata = {
   title: "About us - pikoo.ai",

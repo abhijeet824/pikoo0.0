@@ -1,7 +1,5 @@
 // app/blog/[slug]/page.tsx
 
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,6 +12,8 @@ import {
   FaTiktok,
   FaFacebookF,
 } from "react-icons/fa";
+import Header from "@/components/AgentComponents/Header";
+import Footer from "@/components/AgentComponents/Footer";
 
 export async function generateStaticParams() {
   const res = await fetch(

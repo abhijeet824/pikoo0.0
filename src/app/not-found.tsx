@@ -1,6 +1,6 @@
 "use client";
 
-import Header from "@/components/Header";
+
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -18,7 +18,7 @@ export default function NotFound() {
 
   return (
     <>
-      <Header />
+     
 
       <section className="relative min-h-screen bg-white overflow-hidden flex items-center justify-center">
         {/* Background Image – subtle, centered */}

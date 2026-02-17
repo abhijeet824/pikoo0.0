@@ -13,32 +13,59 @@ export type FAQItemType = {
   answer: string;
 };
 
+
+
 const FAQS: FAQItemType[] = [
   {
     id: 1,
-    question: "What is Pikoo AI?",
+    question: "What is Pikoo?",
     answer:
-      "Pikoo is the result of engineers building powerful AI tools for video and gaming creators. We believe generative AI will make storytelling and game creation dramatically easier.",
+      "Pikoo is an AI-powered platform that turns simple text ideas into fully playable games in seconds. It allows anyone to create, edit, and share games without writing code.",
   },
   {
     id: 2,
-    question: "Who is Pikoo AI for?",
+    question: "How does Pikoo create a game from text?",
     answer:
-      "Pikoo AI is built for creators, indie game developers, storytellers, and anyone experimenting with AI-powered content tools.",
+      "When you describe your idea, Pikoo’s AI interprets your prompt, identifies the genre, characters, and rules, and instantly generates the game code and assets to produce a complete playable experience.",
   },
   {
     id: 3,
-    question: "How do we come up with ideas on what to build?",
+    question: "Do I need coding or game development experience?",
     answer:
-      "We explore real creator workflows, test emerging AI capabilities, and build tools that solve practical storytelling and game development challenges.",
+      "No experience is required. Pikoo is built as a no-code platform where you simply type your idea, then customize the game using intuitive editing tools.",
+  },
+  // {
+  //   id: 4,
+  //   question: "Can I add my friends as characters in the game?",
+  //   answer:
+  //     "Yes. You can upload photos of your friends and turn them into in-game avatars. The AI transforms them into fun, cute, or heroic characters that become part of your game.",
+  // },
+  // {
+  //   id: 5,
+  //   question: "Can I edit the game after it is generated?",
+  //   answer:
+  //     "Absolutely. After the game is created, you can tweak levels, move objects, adjust gameplay elements, and personalize the experience without writing any code.",
+  // },
+  {
+    id: 6,
+    question: "What types of games can I create?",
+    answer:
+      "You can create a wide range of games including adventure games, platformers, simple racers, and more. The type of game depends entirely on the idea you provide.",
   },
   {
-    id: 4,
-    question: "Do I need coding skills to use the Game Generator AI?",
+    id: 7,
+    question: "Is Pikoo free to use?",
     answer:
-      "No coding is required. Our goal is to empower creators of all skill levels to build interactive experiences easily.",
+      "Yes. You can create and share games without cost using the platform.",
+  },
+  {
+    id: 8,
+    question: "How do I share my game once it’s ready?",
+    answer:
+      "Once your game is complete, you can instantly share it with friends and challenge them to play. The platform makes publishing and sharing simple.",
   },
 ];
+
 
 /* -----------------------------
    FAQ Component
