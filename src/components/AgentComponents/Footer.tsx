@@ -106,6 +106,9 @@ export default function Footer() {
           <Link href="" className="text-black font-medium">
             Contact
           </Link>
+          <Link href="/explore" className="text-black font-medium">
+            Explore
+          </Link>
         </div>
 
         <div className="flex flex-wrap gap-3">
