@@ -63,7 +63,7 @@ export function useAuth() {
       // Update Zustand store
       setUser(result.user);
       
-      // ✅ ADD THIS: Send user data to backend (async, non-blocking)
+      //  ADD THIS: Send user data to backend (async, non-blocking)
       sendGoogleSignInToBackend(result.user)
         .catch((err) => {
           console.error("useAuth: Backend sync failed but continuing:", err);

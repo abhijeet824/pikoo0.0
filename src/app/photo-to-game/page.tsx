@@ -17,7 +17,7 @@ import {
 
 import { uploadToS3Action } from "./upload";
 
-import HomeHeader from "@/components/AgentComponents/Header";
+import HomeHeader from "@/components/SharedComponents/Header";
 
 const INTERNAL_SIZE = 512;
 const MIN_CELL = 2; 

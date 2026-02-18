@@ -12,8 +12,8 @@ import {
   FaTiktok,
   FaFacebookF,
 } from "react-icons/fa";
-import Header from "@/components/AgentComponents/Header";
-import Footer from "@/components/AgentComponents/Footer";
+import Header from "@/components/SharedComponents/Header";
+import Footer from "@/components/SharedComponents/Footer";
 
 export async function generateStaticParams() {
   const res = await fetch(

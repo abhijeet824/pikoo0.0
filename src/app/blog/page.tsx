@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Metadata } from "next";
 
 import BlogListClient from "@/components/BlogListClient"; // New client component
-import Header from "@/components/AgentComponents/Header";
-import Footer from "@/components/AgentComponents/Footer";
+import Header from "@/components/SharedComponents/Header";
+import Footer from "@/components/SharedComponents/Footer";
 
 export const metadata: Metadata = {
   title: "All Blog Posts | pikoo AI",
