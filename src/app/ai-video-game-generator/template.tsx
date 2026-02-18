@@ -2,8 +2,8 @@
 import Link from "next/link";
 import Head from "next/head"; // ← Add this import
 import React from "react";
-import Header from "@/components/AgentComponents/Header";
-import Footer from "@/components/AgentComponents/Footer";
+import Header from "@/components/SharedComponents/Header";
+import Footer from "@/components/SharedComponents/Footer";
 
 export default function PikooPage() {
   return (

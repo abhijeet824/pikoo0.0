@@ -2,8 +2,8 @@
 import Image from "next/image";
 
 import type { Metadata } from "next";
-import Header from "@/components/AgentComponents/Header";
-import Footer from "@/components/AgentComponents/Footer";
+import Header from "@/components/SharedComponents/Header";
+import Footer from "@/components/SharedComponents/Footer";
 
 export const metadata: Metadata = {
   title: "About us - pikoo.ai",

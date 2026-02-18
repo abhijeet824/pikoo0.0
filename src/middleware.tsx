@@ -26,12 +26,12 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // ✅ Allow /ai-explainer-maker to pass through
+  //  Allow /ai-explainer-maker to pass through
   // Client-side auth check will handle protection
   return NextResponse.next();
 }
 
 export const config = {
   matcher: ["/dashboard/:path*", "/protected/:path*"],
-  // ✅ Remove /ai-explainer-maker from matcher
+  //  Remove /ai-explainer-maker from matcher
 };

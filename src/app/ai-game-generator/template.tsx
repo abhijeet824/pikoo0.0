@@ -7,8 +7,8 @@ import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import Script from "next/script";
 import type { FAQPage, Question, Answer, WithContext } from "schema-dts";
-import Header from "@/components/AgentComponents/Header";
-import Footer from "@/components/AgentComponents/Footer";
+import Header from "@/components/SharedComponents/Header";
+import Footer from "@/components/SharedComponents/Footer";
 
 const faqs = [
   {
