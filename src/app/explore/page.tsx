@@ -8,16 +8,22 @@ import Header from "@/components/SharedComponents/Header";
 
 
 export default function ExplorePage() {
- 
 
- 
 
   return (
-  <>
-    <Header/>
-    <GameTemplatesPage />
-    <Footer/>
-</>
+    <>
+      <div className="bg-neutral-50 min-h-screen flex flex-col text-neutral-900 font-sans">
+        <Header />
+
+        <main className="flex-1">
+          <GameTemplatesPage />
+        </main>
+
+        <Footer />
+      </div>
+      );
+
+    </>
 
   );
 }

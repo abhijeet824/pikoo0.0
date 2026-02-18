@@ -1,80 +1,55 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 type HeroSectionProps = {
-    title?: string;
-    description?: string;
-    ctaText?: string;
-    onCtaClick?: () => void;
+  title?: string;
+  description?: string;
+  ctaText?: string;
 };
 
 export default function HeroSection({
-    title = "Technology Experiments For Storytelling",
-    description = `Experiments on the bleeding edge of technology to empower video and
+  title = "Technology Experiments For Storytelling",
+  description = `Experiments on the bleeding edge of technology to empower video and
   gaming content creators. Some tools include Hooks Finder, Game Design
   Document Maker and AI Game Generator from Text.`,
-    ctaText = "Sign Up",
-    onCtaClick,
+  ctaText = "Sign Up",
 }: HeroSectionProps) {
-    return (
-        <section className="w-full bg-[#DAEF68] border border-black/10">
-            <div className="max-w-7xl mx-auto px-6 py-28">
 
-                <div className="grid lg:grid-cols-2 gap-16 items-center">
+  const router = useRouter();
 
-                    {/* Left Content */}
-                    <div className="space-y-8">
-                        <h1 className="text-4xl md:text-6xl font-semibold leading-tight text-black">
-                            {title}
-                        </h1>
+  return (
+    <section className="w-full bg-[#DAEF68] border border-black/10">
+      <div className="max-w-7xl mx-auto px-6 py-28">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
 
+          <div className="space-y-8">
+            <h1 className="text-4xl md:text-6xl font-semibold leading-tight text-black">
+              {title}
+            </h1>
 
-<button
-  onClick={onCtaClick}
-  className="
-    inline-flex
-    h-14
-    px-30
-    items-center
-    justify-center
-    gap-3
-    rounded-xl
-    border
-    border-black
-    bg-black
-    text-white
-    text-lg
-    font-semibold
-    cursor-pointer
-    transition-all
-    duration-200
-    ease-in-out
-    hover:bg-white
-    hover:text-black
-    hover:scale-105
-    hover:shadow-xl
-    active:scale-95
-  "
->
-  {ctaText}
-</button>
+            <button
+              onClick={() => router.push("/login")}
+              className="
+                inline-flex h-14 px-30 items-center justify-center gap-3
+                rounded-xl border border-black bg-black text-white
+                text-lg font-semibold cursor-pointer transition-all
+                duration-200 ease-in-out
+                hover:bg-white hover:text-black hover:scale-105
+                hover:shadow-xl active:scale-95
+              "
+            >
+              {ctaText}
+            </button>
 
+          </div>
 
+          <div className="text-lg md:text-xl font-medium leading-relaxed text-black/90">
+            {description}
+          </div>
 
-
-
-
-
-
-
-                    </div>
-
-                    {/* Right Content */}
-                    <div className="text-lg md:text-xl font-medium leading-relaxed text-black/90">
-                        {description}
-                    </div>
-
-                </div>
-            </div>
-        </section>
-    );
+        </div>
+      </div>
+    </section>
+  );
 }
