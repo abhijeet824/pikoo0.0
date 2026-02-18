@@ -34,8 +34,7 @@ export default function GameTemplatesPage() {
   }, []);
 
   return (
-    <div className="bg-neutral-50 min-h-screen text-neutral-900 font-sans">
-  
+   
 
       <main className="max-w-[1800px] 2xl:max-w-[2000px] mx-auto px-6 lg:px-10 pt-10 pb-20">
         {loading ? (
@@ -93,7 +92,6 @@ export default function GameTemplatesPage() {
         )}
       </main>
 
-    
-    </div>
+
   );
 }
