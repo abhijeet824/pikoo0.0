@@ -55,17 +55,24 @@ export default function Footer() {
                 Blog
               </Link>
               <Link
+                href="/explore"
+                className="text-black text-base font-medium hover:opacity-70 transition"
+              >
+                Explore
+              </Link>
+              <Link
                 href="/"
                 className="text-black text-base font-medium hover:opacity-70 transition"
               >
                 Contact
               </Link>
-              <Link
-                href="explore"
-                className="text-black text-base font-medium hover:opacity-70 transition"
-              >
-                Explore
-              </Link>
+               <Link href="/privacy-policy" className="text-black font-medium">
+            Privacy Policy
+          </Link>
+          <Link href="/terms-and-services" className="text-black font-medium">
+            Terms of Service
+          </Link>
+              
             </div>
 
             {/* Social Icons */}
@@ -100,15 +107,23 @@ export default function Footer() {
         </Link>
 
         <div className="flex flex-col gap-3">
+          <Link href="/explore" className="text-black font-medium">
+            Explore
+          </Link>
           <Link href="/blog" className="text-black font-medium">
             Blog
           </Link>
           <Link href="" className="text-black font-medium">
             Contact
           </Link>
-          <Link href="/explore" className="text-black font-medium">
-            Explore
+           <Link href="/privacy-policy" className="text-black font-medium">
+            Privacy Policy
           </Link>
+          <Link href="/terms-and-services" className="text-black font-medium">
+            Terms of Service
+          </Link>
+          
+          
         </div>
 
         <div className="flex flex-wrap gap-3">
