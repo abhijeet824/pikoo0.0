@@ -47,6 +47,15 @@ const TOOLS: Tool[] = [
     href: "/ai-game-creator",
     decorativeIcon: "/tools-icons/Icon.svg",
   },
+  // {
+  //   title: "Game Generator",
+  //   description:
+  //     "Create 2D playable games instantly from your ideas using our Text-To-Game AI.",
+  //   icon: <Gamepad className="w-6 h-6 text-white" />,
+  //   accent: "bg-orange-500",
+  //   href: "/ai-game-creator",
+  //   decorativeIcon: "/tools-icons/Icon.svg",
+  // },
 ];
 
 function ToolCard({ tool }: { tool: Tool }) {
@@ -101,7 +110,7 @@ export default function ToolsSection() {
     <section className="py-28 bg-neutral-50">
       <div className="max-w-7xl mx-auto px-6">
 
-        <div className="mb-16 ">
+        <div className="mb-16">
           <h2 className="text-4xl md:text-5xl text-black font-bold leading-tight mb-4">
             Tools for Storytellers by Engineers
           </h2>
@@ -111,13 +120,46 @@ export default function ToolsSection() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
-          {TOOLS.map((tool, index) => (
-            <ToolCard key={index} tool={tool} />
-          ))}
-        </div>
+        
+       
+       {/* Carousel Wrapper */}
+<div className="relative -mr-6 lg:-mr-20">
+ <div
+  className="
+    flex gap-6
+    overflow-x-auto
+    overflow-y-hidden
+    [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
+    scroll-smooth
+    cursor-grab active:cursor-grabbing
+    pb-4
+    pt-4 
+    px-2
+  "
+>
+
+    {TOOLS.map((tool, index) => (
+      <div
+        key={index}
+        className="
+          flex-shrink-0
+          w-[85%]
+          md:w-[45%]
+          lg:w-[30%]
+        "
+      >
+        <ToolCard tool={tool} />
+      </div>
+    ))}
+  </div>
+</div>
+
+       
+
 
       </div>
     </section>
+
   );
 }
+
