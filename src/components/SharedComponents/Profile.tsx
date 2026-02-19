@@ -293,15 +293,17 @@ function Section({ title, items = [] }: any) {
 
 function Card({ item }: any) {
   return (
-    <div className="border rounded-xl p-4 flex justify-between items-center hover:shadow-md transition">
-      <Link
-        href={item.url}
-        target="_blank"
-        className="flex items-center gap-2 text-sm text-indigo-600 hover:underline"
-      >
-        <Play size={16} />
-        Open
-      </Link>
-    </div>
+    <Link
+      href={item.url}
+      target="_blank"
+      className="block w-40 aspect-square bg-[#F5F5F5] rounded-2xl 
+                 flex items-center justify-center 
+                 hover:bg-[#eaeaea] hover:shadow-md 
+                 transition-all duration-300 cursor-pointer"
+    >
+      <Play size={28} color="#737373" />
+    </Link>
   );
 }
+
+
