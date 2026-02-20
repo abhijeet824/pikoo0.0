@@ -8,6 +8,9 @@ import {
   Gamepad,
   ArrowRight,
   FileVideo2,
+  FileQuestion,
+  Boxes,
+  SwitchCamera,
 } from "lucide-react";
 
 type Tool = {
@@ -43,19 +46,38 @@ const TOOLS: Tool[] = [
     description:
       "Create 2D playable games instantly from your ideas using our Text-To-Game AI.",
     icon: <Gamepad className="w-6 h-6 text-white" />,
-    accent: "bg-orange-500",
+     accent: "bg-orange-500",
     href: "/ai-game-creator",
     decorativeIcon: "/tools-icons/Icon.svg",
   },
-  // {
-  //   title: "Game Generator",
-  //   description:
-  //     "Create 2D playable games instantly from your ideas using our Text-To-Game AI.",
-  //   icon: <Gamepad className="w-6 h-6 text-white" />,
-  //   accent: "bg-orange-500",
-  //   href: "/ai-game-creator",
-  //   decorativeIcon: "/tools-icons/Icon.svg",
-  // },
+   {
+    title: "Quiz Maker",
+    description:
+      "Create engaging quizzes and assessments for your audience based on your video, blog or any content.",
+    icon: <FileQuestion className="w-6 h-6 text-white" />,
+   
+    accent: "bg-[#48F08B]",
+    href: "/ai-quiz-maker",
+    decorativeIcon: "/tools-icons/Icon5.svg",
+  },
+   {
+    title: "Explainer Maker",
+    description:
+      "Generate fun interactive explainer experience from your content. Transform complex ideas into simple experiences.",
+    icon: <Boxes className="w-6 h-6 text-white" />,
+    accent: "bg-[#FFB1EE]",
+    href: "/ai-explainer-maker",
+    decorativeIcon: "/tools-icons/Icon4.svg",
+  },
+    {
+    title: "Photo to Game Maker",
+    description:
+      "Turn your photos into playable games. Upload an image and watch it transform into interactive fun.",
+    icon: <SwitchCamera className="w-6 h-6 text-white" />,
+    accent: "bg-[#DAEF68]",
+    href: "/photo-to-game",
+    decorativeIcon: "/tools-icons/Icon3.svg",
+  },
 ];
 
 function ToolCard({ tool }: { tool: Tool }) {
@@ -110,7 +132,7 @@ export default function ToolsSection() {
     <section className="py-28 bg-neutral-50">
       <div className="max-w-7xl mx-auto px-6">
 
-        <div className="mb-16">
+        <div className="mb-16 ">
           <h2 className="text-4xl md:text-5xl text-black font-bold leading-tight mb-4">
             Tools for Storytellers by Engineers
           </h2>
@@ -120,46 +142,13 @@ export default function ToolsSection() {
           </p>
         </div>
 
-        
-       
-       {/* Carousel Wrapper */}
-<div className="relative -mr-6 lg:-mr-20">
- <div
-  className="
-    flex gap-6
-    overflow-x-auto
-    overflow-y-hidden
-    [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
-    scroll-smooth
-    cursor-grab active:cursor-grabbing
-    pb-4
-    pt-4 
-    px-2
-  "
->
-
-    {TOOLS.map((tool, index) => (
-      <div
-        key={index}
-        className="
-          flex-shrink-0
-          w-[85%]
-          md:w-[45%]
-          lg:w-[30%]
-        "
-      >
-        <ToolCard tool={tool} />
-      </div>
-    ))}
-  </div>
-</div>
-
-       
-
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+          {TOOLS.map((tool, index) => (
+            <ToolCard key={index} tool={tool} />
+          ))}
+        </div>
 
       </div>
     </section>
-
   );
 }
-
