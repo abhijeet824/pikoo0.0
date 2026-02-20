@@ -3,6 +3,7 @@ import { Inter, Martian_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import AuthInitializer from "@/components/AuthInitializer";
+import MixpanelInitializer from "@/components/MixpanelInitializer"; // ✅ Add this import
 
 import FloatingGenerateButton from "@/components/FloatingButton";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -86,9 +87,10 @@ export default function RootLayout({
         {/* Initialize Firebase auth listener */}
         <AuthInitializer />
         
+        {/* ✅ Initialize Mixpanel with autocapture */}
+        <MixpanelInitializer />
+        
         {children}
-
-        {/* 2. Place it here so it's on every page */}
       
         <Script
           src="https://cdn.platform.openai.com/deployments/chatkit/chatkit.js"
