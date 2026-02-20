@@ -3,7 +3,7 @@
 
 import mixpanel from 'mixpanel-browser';
 
-const MIXPANEL_TOKEN = 'f344f4d8969dddd23b867fff53bb46ed';
+const MIXPANEL_TOKEN = '16e23cfb5424674257e10f81544947d4';
 
 // Initialize Mixpanel with autocapture enabled
 export function initMixpanel() {
