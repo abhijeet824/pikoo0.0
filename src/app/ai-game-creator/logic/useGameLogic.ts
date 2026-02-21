@@ -4,6 +4,7 @@
 import { useState, useEffect, useRef } from "react";
 import { nanoid } from "nanoid";
 import axiosInstance from "@/lib/axiosInstance"; // ✅ interceptor instance
+import { trackEvent } from "@/lib/mixpanel";
 
 export interface Message {
   role: "user" | "ai";
@@ -299,6 +300,15 @@ export function useGameLogic() {
             : s
         )
       );
+
+      if (shareUrl) {
+        trackEvent("Experience Created", {
+          which: "explainer",
+          pikoo_id: currentSession.uuid,
+          url: shareUrl,
+          prompt: userMessage.content,
+        });
+      }
     } catch (err: any) {
       // Axios error shape
       const status = err?.response?.status;

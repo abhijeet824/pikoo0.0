@@ -2,6 +2,7 @@
 "use client";
 
 import { Share2, ExternalLink, Check, Download } from "lucide-react";
+import { trackEvent } from "@/lib/mixpanel";
 
 type Props = {
   deployedUrl: string | null;
@@ -19,10 +20,14 @@ export default function DeployedPreviewCard({
   if (!deployedUrl || isLoading) return null;
 
   const copy = () => {
-    navigator.clipboard.writeText(deployedUrl);
-    setCopiedCode(deployedUrl);
-    setTimeout(() => setCopiedCode(null), 2000);
-  };
+  trackEvent("Experience Shared", {
+    pikoo_id: deployedUrl,
+    which:"explainer"
+  });
+  navigator.clipboard.writeText(deployedUrl);
+  setCopiedCode(deployedUrl);
+  setTimeout(() => setCopiedCode(null), 2000);
+};
 
   return (
     <div className="mt-12 space-y-4 animate-in fade-in duration-500">
@@ -37,8 +42,6 @@ export default function DeployedPreviewCard({
 
             {/* Actions */}
             <div className="flex items-center gap-1 sm:gap-2 flex-wrap sm:flex-nowrap">
-             
-
               {/* Share */}
               <button
                 type="button"
@@ -71,6 +74,11 @@ export default function DeployedPreviewCard({
                            flex items-center justify-center gap-2
                            text-white text-base font-medium leading-5
                            hover:bg-zinc-800 transition"
+                onClick={() => {
+                  trackEvent("FullScreen Button Clicked", {
+                    pikoo_id: deployedUrl,
+                  });
+                }}
               >
                 <ExternalLink className="w-5 h-5" />
                 <span className="hidden sm:inline">Full Screen</span>

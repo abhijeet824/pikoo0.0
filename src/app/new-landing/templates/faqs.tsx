@@ -2,6 +2,7 @@
 
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
+import { trackEvent } from "@/lib/mixpanel"; // ✅ Add this import
 
 /* -----------------------------
    FAQ SCHEMA (Typed Structure)
@@ -12,8 +13,6 @@ export type FAQItemType = {
   question: string;
   answer: string;
 };
-
-
 
 const FAQS: FAQItemType[] = [
   {
@@ -26,7 +25,7 @@ const FAQS: FAQItemType[] = [
     id: 2,
     question: "How does Pikoo create a game from text?",
     answer:
-      "When you describe your idea, Pikoo’s AI interprets your prompt, identifies the genre, characters, and rules, and instantly generates the game code and assets to produce a complete playable experience.",
+      "When you describe your idea, Pikoo's AI interprets your prompt, identifies the genre, characters, and rules, and instantly generates the game code and assets to produce a complete playable experience.",
   },
   {
     id: 3,
@@ -34,18 +33,6 @@ const FAQS: FAQItemType[] = [
     answer:
       "No experience is required. Pikoo is built as a no-code platform where you simply type your idea, then customize the game using intuitive editing tools.",
   },
-  // {
-  //   id: 4,
-  //   question: "Can I add my friends as characters in the game?",
-  //   answer:
-  //     "Yes. You can upload photos of your friends and turn them into in-game avatars. The AI transforms them into fun, cute, or heroic characters that become part of your game.",
-  // },
-  // {
-  //   id: 5,
-  //   question: "Can I edit the game after it is generated?",
-  //   answer:
-  //     "Absolutely. After the game is created, you can tweak levels, move objects, adjust gameplay elements, and personalize the experience without writing any code.",
-  // },
   {
     id: 6,
     question: "What types of games can I create?",
@@ -60,12 +47,11 @@ const FAQS: FAQItemType[] = [
   },
   {
     id: 8,
-    question: "How do I share my game once it’s ready?",
+    question: "How do I share my game once it's ready?",
     answer:
       "Once your game is complete, you can instantly share it with friends and challenge them to play. The platform makes publishing and sharing simple.",
   },
 ];
-
 
 /* -----------------------------
    FAQ Component
@@ -74,22 +60,30 @@ const FAQS: FAQItemType[] = [
 export default function FAQs() {
   const [openId, setOpenId] = useState<number | null>(1);
 
-  const toggleFAQ = (id: number) => {
-    setOpenId(openId === id ? null : id);
+  const toggleFAQ = (faq: FAQItemType) => {
+    const isOpening = openId !== faq.id;
+
+    // ✅ Only track when opening, not closing
+    if (isOpening) {
+      trackEvent("FAQ Clicked", {
+        faq_question: faq.question,
+      });
+    }
+
+    setOpenId(isOpening ? faq.id : null);
   };
 
   return (
     <section className="bg-[#5E9BFF] border-y border-black/10">
       <div className="max-w-7xl mx-auto px-6 py-24">
-
         {/* Header */}
         <div className="mb-12">
           <h2 className="text-4xl md:text-5xl font-bold text-white leading-tight mb-4">
             Frequently Asked Questions
           </h2>
           <p className="text-white text-lg max-w-3xl opacity-90">
-            We’re still too young to honestly have “Frequently Asked Questions”
-            from other people. In fact, we’re so young that we frequently ask
+            We're still too young to honestly have "Frequently Asked Questions"
+            from other people. In fact, we're so young that we frequently ask
             these questions to ourselves.
           </p>
         </div>
@@ -102,13 +96,12 @@ export default function FAQs() {
               className="bg-white rounded-xl overflow-hidden transition"
             >
               <button
-                onClick={() => toggleFAQ(faq.id)}
+                onClick={() => toggleFAQ(faq)}
                 className="w-full flex justify-between items-center px-6 py-4 bg-neutral-100 text-left cursor-pointer"
               >
                 <span className="text-lg font-medium text-black">
                   {faq.question}
                 </span>
-
                 <span className="text-xl font-bold text-black">
                   {openId === faq.id ? <ChevronDown /> : <ChevronUp />}
                 </span>
@@ -122,7 +115,6 @@ export default function FAQs() {
             </div>
           ))}
         </div>
-
       </div>
     </section>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import axiosInstance from "@/lib/axiosInstance"; // ✅ use your interceptor
+import { trackEvent } from "@/lib/mixpanel";
 
 export interface Message {
   role: "user" | "ai";
@@ -34,9 +35,7 @@ export function createDefaultHooksSession(): HooksSession {
     id: Date.now().toString(),
     uuid: uuidv4(),
     title: "New Hooks Session",
-    messages: [
-    
-    ],
+    messages: [],
     isDone: false,
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -87,7 +86,7 @@ export function useHooksLogic() {
 
   const activeSession = useMemo(
     () => sessions.find((s) => s.id === activeSessionId),
-    [sessions, activeSessionId]
+    [sessions, activeSessionId],
   );
 
   // Sidebar compatibility: filtered sessions
@@ -109,7 +108,10 @@ export function useHooksLogic() {
 
       if (saved) {
         const parsed: HooksSession[] = JSON.parse(saved);
-        const normalized = parsed.map((s) => ({ ...s, uuid: s.uuid || uuidv4() }));
+        const normalized = parsed.map((s) => ({
+          ...s,
+          uuid: s.uuid || uuidv4(),
+        }));
         setSessions(normalized);
         setActiveSessionId(active || normalized[0]?.id || null);
       } else {
@@ -128,7 +130,8 @@ export function useHooksLogic() {
   useEffect(() => {
     if (!isMounted) return;
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
-    if (activeSessionId) localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+    if (activeSessionId)
+      localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
   }, [sessions, activeSessionId, isMounted]);
 
   // Auto-resize textareas
@@ -192,8 +195,8 @@ export function useHooksLogic() {
                 ],
                 updatedAt: Date.now(),
               }
-            : s
-        )
+            : s,
+        ),
       );
       setInput("");
       return;
@@ -213,7 +216,7 @@ export function useHooksLogic() {
           messages: updatedMessages,
           updatedAt: Date.now(),
         };
-      })
+      }),
     );
 
     const userText = input.trim();
@@ -249,8 +252,7 @@ export function useHooksLogic() {
         aiContent =
           "Here are 5 strong hooks that fit your idea:\n\n" +
           data.hooks
-             .map((h, i) => `${i + 1}. **${h.hook}**\n ${h.link}`)
-            
+            .map((h, i) => `${i + 1}. **${h.hook}**\n ${h.link}`)
 
             .join("\n\n") +
           "\n\nPick one and adapt it to your style & voice!";
@@ -265,12 +267,22 @@ export function useHooksLogic() {
             ? {
                 ...s,
                 isDone: data.type === "hooks",
-                messages: [...updatedMessages, { role: "ai", content: aiContent }],
+                messages: [
+                  ...updatedMessages,
+                  { role: "ai", content: aiContent },
+                ],
                 updatedAt: Date.now(),
               }
-            : s
-        )
+            : s,
+        ),
       );
+      if (data.type === "hooks") {
+        trackEvent("Experience Created", {
+          pikoo_id: current.uuid,
+          prompt: userText,
+          which: "hook",
+        });
+      }
     } catch (err: any) {
       console.error(err);
       const errorMsg = err?.message?.includes("Failed to fetch")
@@ -285,8 +297,8 @@ export function useHooksLogic() {
                 messages: [...s.messages, { role: "ai", content: errorMsg }],
                 updatedAt: Date.now(),
               }
-            : s
-        )
+            : s,
+        ),
       );
     } finally {
       setIsLoading(false);

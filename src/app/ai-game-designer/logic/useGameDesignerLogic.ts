@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
-
+import { trackEvent } from "@/lib/mixpanel"; 
 export interface Message {
   role: "user" | "ai";
   content: string;
@@ -34,9 +34,7 @@ export function createDefaultGddSession(): GddSession {
     id: Date.now().toString(),
     uuid: uuidv4(),
     title: "New GDD",
-    messages: [
-      
-    ],
+    messages: [],
     gddPatch: {},
     isDone: false,
     createdAt: Date.now(),
@@ -85,16 +83,14 @@ export function useGddLogic() {
 
   const activeSession = useMemo(
     () => sessions.find((s) => s.id === activeSessionId),
-    [sessions, activeSessionId]
+    [sessions, activeSessionId],
   );
 
   // ✅ Added for Hooks compatibility
   const filteredSessions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return sessions;
-    return sessions.filter((s) =>
-      (s.title || "").toLowerCase().includes(q)
-    );
+    return sessions.filter((s) => (s.title || "").toLowerCase().includes(q));
   }, [sessions, searchQuery]);
 
   const messages: Message[] = activeSession?.messages ?? [];
@@ -153,9 +149,7 @@ export function useGddLogic() {
 
   const createNewSession = () => {
     const current = activeSession;
-    const currentIsEmpty = !current?.messages.some(
-      (m) => m.role === "user"
-    );
+    const currentIsEmpty = !current?.messages.some((m) => m.role === "user");
 
     if (currentIsEmpty) {
       setInput("");
@@ -199,9 +193,10 @@ export function useGddLogic() {
                 ],
                 updatedAt: Date.now(),
               }
-            : s
-        )
+            : s,
+        ),
       );
+      
       setInput("");
       return;
     }
@@ -212,17 +207,17 @@ export function useGddLogic() {
     setSessions((prev) =>
       prev.map((s) => {
         if (s.id !== sessionId) return s;
-        const hadUserBefore = s.messages.some(
-          (m) => m.role === "user"
-        );
+        const hadUserBefore = s.messages.some((m) => m.role === "user");
         return {
           ...s,
           title: hadUserBefore ? s.title : makeTitleFromPrompt(input),
           messages: updatedMessages,
           updatedAt: Date.now(),
         };
-      })
+      }),
     );
+
+   
 
     const userText = input.trim();
     setInput("");
@@ -251,9 +246,7 @@ export function useGddLogic() {
       const data: GddApiResponse = await res.json();
 
       const aiContent =
-        data.type === "question"
-          ? data.question
-          : data.gdd || "GDD generated.";
+        data.type === "question" ? data.question : data.gdd || "GDD generated.";
 
       setSessions((prev) =>
         prev.map((s) =>
@@ -268,9 +261,16 @@ export function useGddLogic() {
                 ],
                 updatedAt: Date.now(),
               }
-            : s
-        )
+            : s,
+        ),
       );
+       if (data.type === "gdd") {
+        trackEvent("Experience Created", {
+          pikoo_id: current.uuid,
+          prompt: userText,
+          which: "gdd",
+        });
+      }
     } catch (err: any) {
       setSessions((prev) =>
         prev.map((s) =>
@@ -281,16 +281,15 @@ export function useGddLogic() {
                   ...s.messages,
                   {
                     role: "ai",
-                    content:
-                      err?.message?.includes("Failed to fetch")
-                        ? "Cannot reach backend. Is it running?"
-                        : `Error: ${err?.message || "Unknown error"}`,
+                    content: err?.message?.includes("Failed to fetch")
+                      ? "Cannot reach backend. Is it running?"
+                      : `Error: ${err?.message || "Unknown error"}`,
                   },
                 ],
                 updatedAt: Date.now(),
               }
-            : s
-        )
+            : s,
+        ),
       );
     } finally {
       setIsLoading(false);

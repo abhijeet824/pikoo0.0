@@ -4,6 +4,7 @@
 import { useState, useEffect, useRef } from "react";
 import { nanoid } from "nanoid";
 import axiosInstance from "@/lib/axiosInstance";
+import { trackEvent } from "@/lib/mixpanel";
 
 export interface Message {
   role: "user" | "ai";
@@ -142,7 +143,7 @@ export function useGameLogic() {
     if (!isMounted) return;
 
     const validSessions = sessions.filter((s) =>
-      s.messages.some((m) => m.role === "user")
+      s.messages.some((m) => m.role === "user"),
     );
 
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(validSessions));
@@ -179,7 +180,7 @@ export function useGameLogic() {
   ========================== */
   const createNewSession = () => {
     const currentIsEmpty = activeSession?.messages.every(
-      (m) => m.role !== "user"
+      (m) => m.role !== "user",
     );
 
     if (currentIsEmpty) {
@@ -215,7 +216,6 @@ export function useGameLogic() {
     e.preventDefault();
     if (!input.trim() || isLoading || !activeSessionId) return;
 
-    
     if (activeSession?.deployedUrl) {
       setSessions((prev) =>
         prev.map((s) =>
@@ -232,8 +232,8 @@ export function useGameLogic() {
                 ],
                 updatedAt: Date.now(),
               }
-            : s
-        )
+            : s,
+        ),
       );
       setInput("");
       return;
@@ -259,16 +259,15 @@ export function useGameLogic() {
               messages: updatedMessages,
               updatedAt: Date.now(),
             }
-          : s
-      )
+          : s,
+      ),
     );
 
     setInput("");
     setIsLoading(true);
 
     try {
-      const endpoint =
-        "/api/interactive/from-transcript/";
+      const endpoint = "/api/interactive/from-transcript/";
 
       const { data } = await axiosInstance.post<GameApiResponse>(endpoint, {
         input_as_text: userMessage.content,
@@ -291,9 +290,17 @@ export function useGameLogic() {
                 deployedUrl: shareUrl || s.deployedUrl,
                 updatedAt: Date.now(),
               }
-            : s
-        )
+            : s,
+        ),
       );
+      if (shareUrl) {
+        trackEvent("Experience Created", {
+          which: "explainer",
+          pikoo_id: currentSession.uuid,
+          url: shareUrl,
+          prompt: userMessage.content,
+        });
+      }
     } catch (err: any) {
       const status = err?.response?.status;
       const errBody = err?.response?.data;
@@ -317,8 +324,8 @@ export function useGameLogic() {
                 ],
                 updatedAt: Date.now(),
               }
-            : s
-        )
+            : s,
+        ),
       );
     } finally {
       setIsLoading(false);

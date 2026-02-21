@@ -9,6 +9,8 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { prism } from "react-syntax-highlighter/dist/esm/styles/prism";
 import StartScreen from "@/components/AgentComponents/StartScreen";
 import TypingIndicator from "@/components/AgentComponents/TypingIndicator";
+import { trackEvent } from "@/lib/mixpanel";
+import { usePathname } from "next/navigation";
 
 type Message = {
   role: "user" | "ai";
@@ -39,8 +41,23 @@ export default function GeneratorCenter({
   messagesEndRef,
 }: Props) {
   const [copiedCode, setCopiedCode] = React.useState<string | null>(null);
+  const pathname = usePathname();
 
-  
+  const handleTrackedSubmit = (e: React.FormEvent) => {
+    if (input.trim()) {
+      trackEvent("Prompt Sent", {
+        prompt: input.trim(),
+        from: getPageName(pathname),
+      });
+    }
+    handleSubmit(e);
+  };
+
+  const getPageName = (path: string): string => {
+    if (path === "/") return "home";
+    return path.replace(/^\//, "").replace(/\//g, "-") || "home";
+  };
+
   const markdownComponents = (isUser: boolean) => ({
     ol: ({ children }: any) => (
       <ol
@@ -60,12 +77,8 @@ export default function GeneratorCenter({
         {children}
       </ul>
     ),
-    li: ({ children }: any) => (
-      <li className="pl-1 leading-7">{children}</li>
-    ),
-    p: ({ children }: any) => (
-      <p className="mb-3 leading-7">{children}</p>
-    ),
+    li: ({ children }: any) => <li className="pl-1 leading-7">{children}</li>,
+    p: ({ children }: any) => <p className="mb-3 leading-7">{children}</p>,
 
     // ✅ Styled hyperlinks
     a: ({ href, children }: any) => (
@@ -113,9 +126,7 @@ export default function GeneratorCenter({
               style={prism}
               customStyle={{
                 margin: 0,
-                background: isUser
-                  ? "rgba(255,255,255,0.06)"
-                  : "#f9fafb",
+                background: isUser ? "rgba(255,255,255,0.06)" : "#f9fafb",
                 padding: "1.5rem",
                 fontSize: "13px",
                 color: isUser ? "white" : "black",
@@ -130,9 +141,7 @@ export default function GeneratorCenter({
       return (
         <code
           className={`px-1.5 py-0.5 rounded text-[13px] font-mono font-bold ${
-            isUser
-              ? "bg-white/10 text-white"
-              : "bg-gray-100 text-black"
+            isUser ? "bg-white/10 text-white" : "bg-gray-100 text-black"
           }`}
           {...props}
         >
@@ -150,7 +159,7 @@ export default function GeneratorCenter({
         <StartScreen
           input={input}
           setInput={setInput}
-          onSubmit={handleSubmit}
+          onSubmit={handleTrackedSubmit}
           isLoading={isLoading}
           title="Game Design Document Maker"
           subtitle="Write your idea of a simple, single player, 2D game.  Answer a few simple questions. And a simple game design document with description of your game, and an ASCII representation will be ready."
@@ -195,7 +204,7 @@ export default function GeneratorCenter({
                 );
               })}
 
-             {isLoading && <TypingIndicator />}
+              {isLoading && <TypingIndicator />}
 
               <div ref={messagesEndRef} />
             </div>
@@ -205,7 +214,7 @@ export default function GeneratorCenter({
           <div className="w-full px-4 md:px-8 pb-8 mt-auto">
             <div className="max-w-3xl mx-auto">
               <form
-                onSubmit={handleSubmit}
+                onSubmit={handleTrackedSubmit}
                 className="w-full rounded-2xl border border-[#E5E5E5] bg-white"
               >
                 <div className="relative px-3 py-2">
@@ -219,15 +228,18 @@ export default function GeneratorCenter({
                       const el = e.currentTarget;
                       el.style.height = "0px";
                       const max = 120;
-                      el.style.height =
-                        Math.min(el.scrollHeight, max) + "px";
+                      el.style.height = Math.min(el.scrollHeight, max) + "px";
+                    }}
+                    onFocus={() => {
+                   
+                      trackEvent("Prompt Box Clicked", {
+                        from: getPageName(pathname),
+                      });
                     }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
                         e.preventDefault();
-                        (
-                          e.currentTarget.form as HTMLFormElement | null
-                        )?.requestSubmit();
+                        handleTrackedSubmit(e);
                       }
                     }}
                     className="w-full bg-transparent outline-none resize-none text-base text-black placeholder:text-[#737373] leading-6 min-h-[48px] py-[12px] max-h-[120px] overflow-y-auto pr-14"

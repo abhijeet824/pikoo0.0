@@ -65,11 +65,14 @@ export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClos
           photo_url: user.photoURL,
         });
         
-        // ✅ Track signup event
+  
         trackEvent('User Signed Up', {
           method: 'google',
           email: user.email,
           display_name: user.displayName,
+          first_name: firstName,
+          last_name: lastName,
+          photo_url: user.photoURL,
         });
         
         // Send user data to backend

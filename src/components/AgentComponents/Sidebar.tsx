@@ -2,15 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import {
-  Gamepad2,
-  Compass,
-  Calendar,
-  User,
-  MessageSquarePlus,
-  WandSparkles,
-  Search,
-} from "lucide-react";
+import { Compass, MessageSquarePlus, Search } from "lucide-react";
+import { usePathname } from "next/navigation"; // ✅ Add this
+import { trackEvent } from "@/lib/mixpanel"; // ✅ Add this
 
 type NavItem = {
   label: string;
@@ -54,7 +48,6 @@ function SidebarItem({ item }: { item: NavItem }) {
       ) : (
         <span className="w-6 h-6 shrink-0" aria-hidden="true" />
       )}
-
       <span className="text-[#404040] text-[16px] font-normal leading-6 truncate group-hover:text-white">
         {item.label}
       </span>
@@ -86,6 +79,22 @@ export default function Sidebar({
   activeSessionId,
   selectSession,
 }: SidebarProps) {
+  const pathname = usePathname(); // ✅ Get current path
+
+  // ✅ Convert pathname to readable page name
+  const getPageName = (path: string): string => {
+    if (path === "/") return "home";
+    return path.replace(/^\//, "").replace(/\//g, "-") || "home";
+  };
+
+  // ✅ Wrapped createNewSession with Mixpanel tracking
+  const handleNewChat = () => {
+    trackEvent("New Chat Clicked", {
+      from: getPageName(pathname),
+    });
+    createNewSession();
+  };
+
   const TOP_ITEMS: NavItem[] = [
     {
       label: "New Chat",
@@ -94,26 +103,8 @@ export default function Sidebar({
           <MessageSquarePlus size={20} />
         </IconBox>
       ),
-      onClick: createNewSession,
+      onClick: handleNewChat,
     },
-    // {
-    //   label: "Game Generator",
-    //   href: "#",
-    //   icon: (
-    //     <IconBox>
-    //       <Gamepad2 size={20} />
-    //     </IconBox>
-    //   ),
-    // },
-    // {
-    //   label: "Content Creators",
-    //   href: "#",
-    //   icon: (
-    //     <IconBox>
-    //       <WandSparkles size={20} />
-    //     </IconBox>
-    //   ),
-    // },
   ];
 
   const BOTTOM_ITEMS: NavItem[] = [
@@ -126,28 +117,10 @@ export default function Sidebar({
         </IconBox>
       ),
     },
-    // {
-    //   label: "Book a call",
-    //   href: "#",
-    //   icon: (
-    //     <IconBox>
-    //       <Calendar size={20} />
-    //     </IconBox>
-    //   ),
-    // },
-    // {
-    //   label: "Profile",
-    //   href: "#",
-    //   icon: (
-    //     <IconBox>
-    //       <User size={20} />
-    //     </IconBox>
-    //   ),
-    // },
   ];
 
   /* =========================
-     DESKTOP SIDEBAR (UNCHANGED)
+     DESKTOP SIDEBAR
   ========================== */
   const DesktopSidebar = (
     <aside
@@ -157,14 +130,14 @@ export default function Sidebar({
         height: `calc(100vh - ${HEADER_HEIGHT_PX}px)`,
       }}
     >
-      <div className="w-full px-2 py-[10px] flex flex-col h-full">
-        <div className="py-[10px] flex flex-col gap-[10px]">
+      <div className="w-full px-2 py-10px flex flex-col h-full">
+        <div className="py-10px flex flex-col gap-10px">
           {TOP_ITEMS.map((item) => (
             <SidebarItem key={item.label} item={item} />
           ))}
         </div>
 
-        <div className="mt-3 px-[2px]">
+        <div className="mt-3 px-2px">
           <div className="mt-2">
             <div className="flex items-center justify-between px-3 py-2 rounded-lg border border-[#E5E5E5] bg-white focus-within:border-black transition-colors">
               <input
@@ -176,22 +149,27 @@ export default function Sidebar({
               <Search
                 size={20}
                 strokeWidth={2}
-                className="text-[#737373] flex-shrink-0"
+                className="text-[#737373] shrink-0"
               />
             </div>
           </div>
         </div>
 
-        <div className="mt-3 px-[2px] flex flex-col gap-1 overflow-y-auto">
+        <div className="mt-3 px-2px flex flex-col gap-1 overflow-y-auto">
           {filteredSessions?.map((s) => {
             const isActive = s.id === activeSessionId;
             return (
               <button
                 key={s.id}
                 type="button"
-                onClick={() => selectSession(s.id)}
+                onClick={() => {
+                  trackEvent("Chat Viewed", {
+                    title: s.title || "New Game Project",
+                  });
+                  selectSession(s.id);
+                }}
                 className={[
-                  "w-full text-left px-[10px] py-2 rounded-[6px] transition cursor-pointer",
+                  "w-full text-left px-10px py-2 rounded-md transition cursor-pointer",
                   isActive
                     ? "bg-black text-white"
                     : "bg-white text-[#404040] hover:bg-[#f5f5f5]",
@@ -207,7 +185,7 @@ export default function Sidebar({
 
         <div className="flex-1" />
 
-        <div className="pb-[10px] flex flex-col gap-[10px]">
+        <div className="pb-10px flex flex-col gap-10px">
           {BOTTOM_ITEMS.map((item) => (
             <SidebarItem key={item.label} item={item} />
           ))}
@@ -217,11 +195,10 @@ export default function Sidebar({
   );
 
   /* =========================
-     MOBILE SIDEBAR (NEW)
+     MOBILE SIDEBAR
   ========================== */
   const MobileSidebar = (
     <>
-      {/* Overlay */}
       {mobileOpen && (
         <div
           className="fixed inset-0 bg-black/40 z-40 lg:hidden"
@@ -229,15 +206,14 @@ export default function Sidebar({
         />
       )}
 
-      {/* Sliding Panel */}
       <aside
         className={`fixed top-0 left-0 z-50 h-full bg-white border-r border-black/10 transform transition-transform duration-300 lg:hidden ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         style={{ width: SIDEBAR_WIDTH }}
       >
-        <div className="w-full px-2 py-[10px] flex flex-col h-full mt-16">
-          <div className="py-[10px] flex flex-col gap-[10px]">
+        <div className="w-full px-2 py-10px flex flex-col h-full mt-16">
+          <div className="py-10px flex flex-col gap-10px">
             {TOP_ITEMS.map((item) => (
               <SidebarItem key={item.label} item={item} />
             ))}
@@ -255,13 +231,13 @@ export default function Sidebar({
                 <Search
                   size={20}
                   strokeWidth={2}
-                  className="text-[#737373] flex-shrink-0"
+                  className="text-[#737373] shrink-0"
                 />
               </div>
             </div>
           </div>
 
-          <div className="mt-3 px-[2px] flex flex-col gap-1 overflow-y-auto">
+          <div className="mt-3 px-2px flex flex-col gap-1 overflow-y-auto">
             {filteredSessions?.map((s) => {
               const isActive = s.id === activeSessionId;
               return (
@@ -269,6 +245,9 @@ export default function Sidebar({
                   key={s.id}
                   type="button"
                   onClick={() => {
+                    trackEvent("Chat Viewed", {
+                      title: s.title || "New Game Project",
+                    });
                     selectSession(s.id);
                     setMobileOpen(false);
                   }}

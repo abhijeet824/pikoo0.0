@@ -8,12 +8,12 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { prism } from "react-syntax-highlighter/dist/esm/styles/prism";
-
+import { trackEvent } from "@/lib/mixpanel";
+import { usePathname } from "next/navigation";
 
 import DeployedPreviewCard from "./PreviewCard";
 import StartScreen from "@/components/AgentComponents/StartScreen";
 import TypingIndicator from "@/components/AgentComponents/TypingIndicator";
-
 
 type Message = {
   role: "user" | "ai";
@@ -58,24 +58,36 @@ export default function GeneratorCenter({
   chatTextareaRef,
   messagesEndRef,
 }: Props) {
+  const pathname = usePathname();
+
+  const getPageName = (path: string): string => {
+    if (path === "/") return "home";
+    return path.replace(/^\//, "").replace(/\//g, "-") || "home";
+  };
+  const handleTrackedSubmit = (e: React.FormEvent) => {
+    if (input.trim()) {
+      trackEvent("Prompt Sent", {
+        prompt: input.trim(),
+        from: getPageName(pathname),
+      });
+    }
+    handleSubmit(e);
+  };
   return (
     <main className="flex-1 relative flex flex-col overflow-hidden">
       {/* Background pattern */}
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
 
       {!hasStarted ? (
-
         <StartScreen
           input={input}
           setInput={setInput}
-          onSubmit={handleSubmit}
+          onSubmit={handleTrackedSubmit}
           isLoading={isLoading}
           title="Quiz Maker"
           subtitle="Write your blog, script, story, idea or content of a video. Pikoo’s Quiz Maker will create a simple quiz that will complement your content very well."
           placeholder="What video are you planning?"
         />
-
-
       ) : (
         <>
           <div className="flex-1 overflow-y-auto pt-10 pb-10 px-4 md:px-8 scroll-smooth">
@@ -89,7 +101,6 @@ export default function GeneratorCenter({
                     className={`flex ${isUser ? "justify-end" : "justify-start"}`}
                   >
                     {isUser ? (
-                     
                       <div
                         className={[
                           "w-fit",
@@ -103,9 +114,19 @@ export default function GeneratorCenter({
                           <ReactMarkdown
                             remarkPlugins={[remarkGfm]}
                             components={{
-                              code: (({ inline, className, children, ...props }: any) => {
-                                const match = /language-(\w+)/.exec(className || "");
-                                const codeString = String(children).replace(/\n$/, "");
+                              code: (({
+                                inline,
+                                className,
+                                children,
+                                ...props
+                              }: any) => {
+                                const match = /language-(\w+)/.exec(
+                                  className || "",
+                                );
+                                const codeString = String(children).replace(
+                                  /\n$/,
+                                  "",
+                                );
 
                                 if (!inline && match) {
                                   return (
@@ -113,14 +134,21 @@ export default function GeneratorCenter({
                                       <button
                                         type="button"
                                         onClick={() => {
-                                          navigator.clipboard.writeText(codeString);
+                                          navigator.clipboard.writeText(
+                                            codeString,
+                                          );
                                           setCopiedCode(codeString);
-                                          setTimeout(() => setCopiedCode(null), 2000);
+                                          setTimeout(
+                                            () => setCopiedCode(null),
+                                            2000,
+                                          );
                                         }}
                                         className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 transition
                                          bg-white text-black text-[10px] px-2 py-1 rounded font-bold z-10"
                                       >
-                                        {copiedCode === codeString ? "COPIED" : "COPY"}
+                                        {copiedCode === codeString
+                                          ? "COPIED"
+                                          : "COPY"}
                                       </button>
 
                                       <SyntaxHighlighter
@@ -156,14 +184,23 @@ export default function GeneratorCenter({
                         </div>
                       </div>
                     ) : (
-                      
                       <div className="max-w-[85%] md:max-w-2xl text-black">
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm]}
                           components={{
-                            code: (({ inline, className, children, ...props }: any) => {
-                              const match = /language-(\w+)/.exec(className || "");
-                              const codeString = String(children).replace(/\n$/, "");
+                            code: (({
+                              inline,
+                              className,
+                              children,
+                              ...props
+                            }: any) => {
+                              const match = /language-(\w+)/.exec(
+                                className || "",
+                              );
+                              const codeString = String(children).replace(
+                                /\n$/,
+                                "",
+                              );
 
                               if (!inline && match) {
                                 return (
@@ -171,13 +208,20 @@ export default function GeneratorCenter({
                                     <button
                                       type="button"
                                       onClick={() => {
-                                        navigator.clipboard.writeText(codeString);
+                                        navigator.clipboard.writeText(
+                                          codeString,
+                                        );
                                         setCopiedCode(codeString);
-                                        setTimeout(() => setCopiedCode(null), 2000);
+                                        setTimeout(
+                                          () => setCopiedCode(null),
+                                          2000,
+                                        );
                                       }}
                                       className="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition bg-black text-white text-[10px] px-2 py-1 rounded font-bold z-10"
                                     >
-                                      {copiedCode === codeString ? "COPIED" : "COPY"}
+                                      {copiedCode === codeString
+                                        ? "COPIED"
+                                        : "COPY"}
                                     </button>
 
                                     <SyntaxHighlighter
@@ -232,7 +276,7 @@ export default function GeneratorCenter({
           <div className="w-full px-4 md:px-8 pb-8 mt-auto">
             <div className="max-w-3xl mx-auto">
               <form
-                onSubmit={handleSubmit}
+                onSubmit={handleTrackedSubmit}
                 className="w-full rounded-2xl border border-[#E5E5E5] bg-white"
               >
                 <div className="relative px-3 py-2">
@@ -254,10 +298,14 @@ export default function GeneratorCenter({
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
                         e.preventDefault();
-                        handleSubmit(e);
+                        handleTrackedSubmit(e);
                       }
                     }}
-
+                    onFocus={() => {
+                      trackEvent("Prompt Box Clicked", {
+                        from: getPageName(pathname),
+                      });
+                    }}
                     className={[
                       "w-full bg-transparent outline-none resize-none",
                       "text-base text-black placeholder:text-[#737373]",
@@ -267,7 +315,6 @@ export default function GeneratorCenter({
                       "pr-14",
                       "[scrollbar-width:thin]",
                     ].join(" ")}
-
                   />
 
                   {/* Send button pinned bottom-right */}
