@@ -304,6 +304,12 @@ export function useGameLogic() {
       const status = err?.response?.status;
       const errBody = err?.response?.data;
 
+      trackEvent("Experience Generation Failed", {
+        which: "quiz",
+        prompt: userMessage.content,
+        error: errBody?.details || errBody?.raw || (status ? `Backend error: ${status}` : "Unknown error"),
+      });
+
       let errorContent =
         "Error: Failed to connect to the quiz generator backend.";
 

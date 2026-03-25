@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { identifyUser, trackEvent } from "@/lib/mixpanel"; 
+import { identifyUser, signUpUser, trackEvent } from "@/lib/mixpanel";
 
 export default function LoginPage() {
   const { user, loading, signInWithGoogle } = useAuth();
@@ -110,24 +110,37 @@ export default function LoginPage() {
                   const firstName = nameParts[0] || "";
                   const lastName = nameParts.slice(1).join(" ") || "";
 
-                  identifyUser(user.uid, {
+                  const seenKey = `pikoo_seen_${user.uid}`;
+                  const isNewUser = !localStorage.getItem(seenKey);
+
+                  const userProperties = {
                     $name: user.displayName,
                     $email: user.email,
                     firebase_uid: user.uid,
                     first_name: firstName,
                     last_name: lastName,
                     photo_url: user.photoURL,
-                  });
+                  };
 
-                  trackEvent("User Signed Up", {
-                    method: "google",
-                    email: user.email,
-                    display_name: user.displayName,
-                    first_name: firstName,
-                    last_name: lastName,
-                    photo_url: user.photoURL,
-                    source: "login_page",
-                  });
+                  if (isNewUser) {
+                    localStorage.setItem(seenKey, "1");
+                    signUpUser(user.uid, userProperties);
+                    trackEvent("User Signed Up", {
+                      method: "google",
+                      email: user.email,
+                      display_name: user.displayName,
+                      first_name: firstName,
+                      last_name: lastName,
+                      source: "login_page",
+                    });
+                  } else {
+                    identifyUser(user.uid, userProperties);
+                    trackEvent("User Logged In", {
+                      method: "google",
+                      email: user.email,
+                      source: "login_page",
+                    });
+                  }
                 }
 
                 router.push("/");

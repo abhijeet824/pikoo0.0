@@ -1,8 +1,9 @@
 import { Metadata } from 'next';
+import GamePageTracker from './GamePageTracker';
 
 export const metadata: Metadata = {
-  title: 'AI Games Maker – Create Free Easy Games with our AI chatbot - Pikoo.ai',
-  description: 'Create AI games instantly with Pikoo’s free AI game creator.',
+  title: 'AI Games Maker - Create Free Easy Games with our AI chatbot - Pikoo.ai',
+  description: "Create AI games instantly with Pikoo's free AI game creator.",
 };
 
 export default async function GamePage({ params }: { params: Promise<{ path: string[] }> }) {
@@ -13,16 +14,17 @@ export default async function GamePage({ params }: { params: Promise<{ path: str
   return (
     <div
       style={{
-        position: 'fixed', // Fixed position locks it to the viewport
+        position: 'fixed',
         top: 0,
         left: 0,
         width: '100vw',
         height: '100vh',
-        overflow: 'hidden', // Strictly disables scrolling on the container
+        overflow: 'hidden',
         margin: 0,
         padding: 0,
       }}
     >
+      <GamePageTracker pikooId={gamePath} />
       <iframe
         src={iframeSrc}
         style={{
@@ -30,9 +32,9 @@ export default async function GamePage({ params }: { params: Promise<{ path: str
           height: '100%',
           border: 'none',
           display: 'block',
-          overflow: 'hidden', // Tells the iframe not to show its own scrollbars
+          overflow: 'hidden',
         }}
-        scrolling="no" // Legacy attribute that still works best for disabling iframe bars
+        scrolling="no"
         title="Game Frame"
         allow="fullscreen; autoplay; keyboard-interactive"
       />

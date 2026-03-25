@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/hooks/useAuth';
 import { useState } from 'react';
 import axiosInstance from '@/lib/axiosInstance';
-import { identifyUser, trackEvent } from '@/lib/mixpanel'; // ✅ Add this import
+import { identifyUser, signUpUser, trackEvent } from '@/lib/mixpanel';
 
 export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { signInWithGoogle, loading } = useAuth();
@@ -50,30 +50,39 @@ export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClos
       const user = await signInWithGoogle();
       
       if (user) {
-        // ✅ Parse name for Mixpanel
         const nameParts = user.displayName?.split(' ') || [];
         const firstName = nameParts[0] || '';
         const lastName = nameParts.slice(1).join(' ') || '';
-        
-        // ✅ Identify user in Mixpanel (with alias to link anonymous events)
-        identifyUser(user.uid, {
+
+        const seenKey = `pikoo_seen_${user.uid}`;
+        const isNewUser = !localStorage.getItem(seenKey);
+
+        const userProperties = {
           $name: user.displayName,
           $email: user.email,
           firebase_uid: user.uid,
           first_name: firstName,
           last_name: lastName,
           photo_url: user.photoURL,
-        });
-        
-  
-        trackEvent('User Signed Up', {
-          method: 'google',
-          email: user.email,
-          display_name: user.displayName,
-          first_name: firstName,
-          last_name: lastName,
-          photo_url: user.photoURL,
-        });
+        };
+
+        if (isNewUser) {
+          localStorage.setItem(seenKey, '1');
+          signUpUser(user.uid, userProperties);
+          trackEvent('User Signed Up', {
+            method: 'google',
+            email: user.email,
+            display_name: user.displayName,
+            first_name: firstName,
+            last_name: lastName,
+          });
+        } else {
+          identifyUser(user.uid, userProperties);
+          trackEvent('User Logged In', {
+            method: 'google',
+            email: user.email,
+          });
+        }
         
         // Send user data to backend
         sendGoogleSignInToBackend(user).catch((err) => {

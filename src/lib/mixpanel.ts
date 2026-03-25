@@ -5,50 +5,69 @@ import mixpanel from 'mixpanel-browser';
 
 const MIXPANEL_TOKEN = '16e23cfb5424674257e10f81544947d4';
 
-// Initialize Mixpanel with autocapture enabled
 export function initMixpanel() {
   if (typeof window !== 'undefined') {
     mixpanel.init(MIXPANEL_TOKEN, {
-      debug: process.env.NODE_ENV === 'development', // Enable debug in dev mode
-      track_pageview: true, // Auto-track page views
-      persistence: 'localStorage', // Store data in localStorage
-      autocapture: true, // ✅ Enable autocapture for all interactions
+      debug: process.env.NODE_ENV === 'development',
+      track_pageview: true,
+      persistence: 'localStorage',
+      autocapture: true,
     });
-    
-    console.log('Mixpanel initialized with autocapture enabled');
+
+    // Register super properties attached to every event
+    mixpanel.register({
+      platform: 'web',
+      is_logged_in: false,
+    });
+
+    // Capture UTM params and attach to all events + user profile (first-touch only)
+    const urlParams = new URLSearchParams(window.location.search);
+    const utmProps: Record<string, string> = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((k) => {
+      const v = urlParams.get(k);
+      if (v) utmProps[k] = v;
+    });
+    if (Object.keys(utmProps).length > 0) {
+      mixpanel.register(utmProps);
+      mixpanel.people.set_once(utmProps);
+    }
   }
 }
 
-// Track custom events
 export function trackEvent(eventName: string, properties?: Record<string, any>) {
   if (typeof window !== 'undefined') {
     mixpanel.track(eventName, properties);
-    console.log('Mixpanel event tracked:', eventName, properties);
   }
 }
 
+// For new users only (first-ever signup) — links anonymous events to the new identity.
+// alias() must only be called ONCE per user, ever. Never call on re-login.
+export function signUpUser(userId: string, userProperties: Record<string, any>) {
+  if (typeof window !== 'undefined') {
+    mixpanel.alias(userId);
+    mixpanel.identify(userId);
+    mixpanel.people.set(userProperties);
+    mixpanel.people.set_once({
+      $created: new Date().toISOString(),
+      signup_date: new Date().toISOString(),
+    });
+    mixpanel.register({ is_logged_in: true });
+  }
+}
 
-// Identify user after login
+// For returning users (login) — re-identifies without alias.
 export function identifyUser(userId: string, userProperties: Record<string, any>) {
   if (typeof window !== 'undefined') {
-    // First, alias to link anonymous events to this user
-    mixpanel.alias(userId);
-    
-    // Then identify the user
     mixpanel.identify(userId);
-    
-    // Set user properties
     mixpanel.people.set(userProperties);
-    
-    console.log('Mixpanel user identified:', userId, userProperties);
+    mixpanel.register({ is_logged_in: true });
   }
 }
 
-// Reset on logout
 export function resetMixpanel() {
   if (typeof window !== 'undefined') {
     mixpanel.reset();
-    console.log('Mixpanel reset');
+    mixpanel.register({ is_logged_in: false });
   }
 }
 

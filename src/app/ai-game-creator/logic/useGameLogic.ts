@@ -301,9 +301,16 @@ export function useGameLogic() {
         )
       );
 
-      if (shareUrl) {
+      if (shareUrl && isFirstHtml) {
         trackEvent("Experience Created", {
-          which: "explainer",
+          which: "game",
+          pikoo_id: currentSession.uuid,
+          url: shareUrl,
+          prompt: userMessage.content,
+        });
+      } else if (shareUrl && !isFirstHtml) {
+        trackEvent("Experience Edited", {
+          which: "game",
           pikoo_id: currentSession.uuid,
           url: shareUrl,
           prompt: userMessage.content,
@@ -313,6 +320,12 @@ export function useGameLogic() {
       // Axios error shape
       const status = err?.response?.status;
       const errBody = err?.response?.data;
+
+      trackEvent("Experience Generation Failed", {
+        which: "game",
+        prompt: userMessage.content,
+        error: errBody?.details || errBody?.raw || (status ? `Backend error: ${status}` : "Unknown error"),
+      });
 
       let errorContent = "Error: Failed to connect to the game generator backend.";
       if (errBody?.raw) errorContent = errBody.raw;
